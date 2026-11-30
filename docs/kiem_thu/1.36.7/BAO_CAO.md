@@ -97,7 +97,11 @@ Xoá 70 cửa sổ "ma" của 1.36.6 bằng tay trong Anki đang chạy: tiến 
 **Không rò khi vườn để yên.** Lần chạy `idle` đầu tiên (lúc máy test chạy cùng lúc 7 Anki — tải 7–10 trên 4 nhân) thấy tổng PSS 381 → 567 MB
 trong 60 phút: phần tăng nằm ở bộ nhớ **dùng chung** giữa tiến trình Anki và trang (khung hình vẽ bằng CPU chờ được ghép) và một khối
 ~75 MB lúc có lúc không trong tiến trình Anki — trang và bộ nhớ JS vẫn đứng yên. Chạy lại khi máy không quá tải (A–D): phẳng.
-{{QUA_TAI}}
+Thử thêm **máy quá tải** (5 tiến trình chiếm hết 4 nhân CPU, 40 phút, Giáng sinh + nhạc): vườn để yên vẫn phẳng (tổng 449 → 422 → 419
+MB, phần riêng của Anki 125 → 127, trang 145 → 145); cửa sổ hoạt hình đối chứng trong Anki **không cài add-on** (canvas 60 khung / giây
++ WebAudio như nhạc nền) cũng phẳng sau một lần nhảy +60 MB lúc bật tải. Bản sao **y hệt tham số lần đầu** (deck 4.000 thẻ, gói đã đóng, 60 phút): tổng 417 → 426 MB (phút 18) → bước nhảy lên ~465 MB đúng lúc tải CPU của phép thử quá tải tắt (phút 21) → đứng yên ~465–470 tới phút 51; phần riêng của Anki 129 → 139 → 142 MB. Kết luận: lần đầu là trạng thái nhất thời của
+trình duyệt nhúng khi máy test bị ép quá sức (bộ đệm khung hình), không phải add-on giữ bộ nhớ — nhưng ghi lại để người dùng để ý
+(mục 7, bước 4).
 
 ## 3. Nguyên nhân + cách sửa
 
@@ -161,4 +165,6 @@ Ghi chú khi chạy:
    Activity Monitor): ghi tổng bộ nhớ của `anki.exe` + các `QtWebEngineProcess.exe`.
 2. Mở vườn → đóng (X hoặc Esc), lặp ~15 lần. Bản 1.36.6: `anki.exe` tăng đều ~3 MB mỗi lần, không giảm. Bản 1.36.7: tăng ít lần đầu
    rồi đứng yên.
-3. (Tuỳ) Học 20–30 phút trong vườn: tăng vài phút đầu rồi đứng yên. Vườn mở thì cao hơn Anki một mình ~250 MB — là bình thường.
+3. (Tuỳ) Học 20–30 phút trong vườn: tăng vài phút đầu rồi đứng yên. Vườn mở thì cao hơn Anki một mình ~250–280 MB — là bình thường.
+4. (Tuỳ) Để vườn mở, không học, 30–60 phút (máy đang làm việc khác cũng được): tổng bộ nhớ nên đứng yên. Nếu thấy tăng đều thì báo lại
+   kèm ảnh Task Manager trước / sau — trên máy test chỉ thấy một lần lúc máy quá tải, 6 lần chạy lại đều phẳng.
