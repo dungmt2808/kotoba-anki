@@ -70,8 +70,8 @@ rác JS mỗi 15 phút.
   `QWebEngineProfile()` không tên = không ghi đĩa). Chênh ~10 KB / thẻ khi có add-on nằm trong dao động giữa các lần chạy:
   tracemalloc 300 lượt chấm ở màn ôn Anki có add-on → Python chỉ +330 KB tổng (phần lớn là `QTimer` của Anki; sổ phần thưởng của
   add-on có trần 60 mục).
-- **Tổng PSS cuối phiên Giáng sinh** cao hơn phút 30 là phần bộ nhớ **dùng chung** giữa tiến trình Anki và trang (vẽ bằng CPU) dao
-  động khi máy test đổi tải; phần riêng và trang đứng yên.
+- **Tổng PSS cuối phiên Giáng sinh** cao hơn phút 30 là phần **dùng chung** đổi cách tính khi các Anki khác trên máy test thoát /
+  đổi tải (mục 2.4); phần riêng và trang đứng yên.
 
 ### 2.3 Mở / đóng cửa sổ vườn (`e2e_ram.js` chế độ `openclose`, mỗi lần xen 3 thẻ ở màn ôn của Anki)
 
@@ -92,16 +92,28 @@ Xoá 70 cửa sổ "ma" của 1.36.6 bằng tay trong Anki đang chạy: tiến 
 | C. như A, không Giáng sinh | 392 → 394 → 392 | 126 → 127 | 140 → 141 | 3,9 → 3,9 |
 | D. như A, không giữ kết nối DevTools giữa hai lần đo | 390 → 396 → 398 | 126 → 126 | 142 → 144 | 4,0 → 4,1 |
 
-\* mẫu đo cuối của B (phút 71: tổng 449, trang 144 MB) rơi đúng lúc bật tải CPU cho phép thử dưới đây — PSS nhảy ngay +65 MB.
+\* mẫu đo cuối của B (phút 71: tổng 449, trang 144 MB) rơi đúng lúc 3 Anki của A / C / D thoát (và bật tải CPU cho phép thử quá tải) —
+PSS nhảy +65 MB vì thư viện dùng chung (xem dưới).
 
-**Không rò khi vườn để yên.** Lần chạy `idle` đầu tiên (lúc máy test chạy cùng lúc 7 Anki — tải 7–10 trên 4 nhân) thấy tổng PSS 381 → 567 MB
-trong 60 phút: phần tăng nằm ở bộ nhớ **dùng chung** giữa tiến trình Anki và trang (khung hình vẽ bằng CPU chờ được ghép) và một khối
-~75 MB lúc có lúc không trong tiến trình Anki — trang và bộ nhớ JS vẫn đứng yên. Chạy lại khi máy không quá tải (A–D): phẳng.
+**Không rò khi vườn để yên.** Lần chạy `idle` đầu tiên thấy tổng PSS 381 → 567 MB trong 60 phút, phần "riêng" (USS) của tiến trình
+Anki nhảy 137 → 214 MB; bản sao y hệt tham số (deck 4.000 thẻ, gói đã đóng) cũng nhảy 142 → 214 MB ở phút 52. **Nguyên nhân là cách đo
+trên máy test, không phải bộ nhớ thật**: các Anki chạy song song trên máy test nạp chung thư viện Qt WebEngine (~200 MB, cùng một file);
+khi **một Anki khác thoát**, các trang thư viện trước kia dùng chung bị tính thành "riêng" của Anki còn lại. Bước nhảy ở bản sao rơi đúng
+phút mình tắt Anki đối chứng (08:35); kiểm chứng trực tiếp — hai Anki, tắt một cái, đo cái còn lại:
+
+| Anki còn lại | PSS | Pss_File (thư viện) | Private_Clean | **Private_Dirty / Pss_Anon (bộ nhớ cấp phát thật)** |
+|---|---|---|---|---|
+| lúc Anki kia còn chạy | 130 MB | 45 MB | 0 MB | **84 MB** |
+| sau khi Anki kia thoát | 175 MB | 89 MB | 70 MB | **84 MB** |
+
+Máy người dùng chỉ chạy một Anki nên không có hiện tượng này. Các bước nhảy nhỏ lúc bật / tắt tải CPU của phép thử quá tải cũng là
+phần dùng chung (khung hình vẽ bằng CPU). Từ 30/11 tối `e2e_ram.js` ghi thêm `Pss_Anon` / `Private_Dirty` (không lệch khi tiến
+trình khác thoát) và `ram_phan_tich.py` có cột "Anki ẩn danh"; các bảng ở trên dùng USS nên có thể lệch lên (không bao giờ lệch xuống)
+— không đổi kết luận "không rò".
+
 Thử thêm **máy quá tải** (5 tiến trình chiếm hết 4 nhân CPU, 40 phút, Giáng sinh + nhạc): vườn để yên vẫn phẳng (tổng 449 → 422 → 419
 MB, phần riêng của Anki 125 → 127, trang 145 → 145); cửa sổ hoạt hình đối chứng trong Anki **không cài add-on** (canvas 60 khung / giây
-+ WebAudio như nhạc nền) cũng phẳng sau một lần nhảy +60 MB lúc bật tải. Bản sao **y hệt tham số lần đầu** (deck 4.000 thẻ, gói đã đóng, 60 phút): tổng 417 → 426 MB (phút 18) → bước nhảy lên ~465 MB đúng lúc tải CPU của phép thử quá tải tắt (phút 21) → đứng yên ~465–470 tới phút 51; phần riêng của Anki 129 → 139 → 142 MB. Kết luận: lần đầu là trạng thái nhất thời của
-trình duyệt nhúng khi máy test bị ép quá sức (bộ đệm khung hình), không phải add-on giữ bộ nhớ — nhưng ghi lại để người dùng để ý
-(mục 7, bước 4).
++ WebAudio như nhạc nền) cũng phẳng.
 
 ## 3. Nguyên nhân + cách sửa
 
@@ -151,6 +163,8 @@ Ghi chú khi chạy:
 
 ## 6. Thêm: những điều tìm thấy khi đo
 
+- **Đo bộ nhớ khi chạy nhiều Anki song song**: USS (Private_Clean + Private_Dirty) của một Anki nhảy +70 MB khi Anki khác thoát (thư viện
+  dùng chung thành "riêng") — dùng Pss_Anon / Private_Dirty để so (mục 2.4).
 - **Môi trường test**: `col.decks.update_config` với giới hạn 99.999 thẻ mới / ngày bị Anki bỏ qua lặng lẽ (tối đa 9.999) — deck của
   kịch bản ở lại 20 thẻ / ngày. `e2e_ram.js` dùng 9.999 và kiểm lại sau khi đặt.
 - Ở màn ôn của Anki, khi ことば畑 hiện chú thích nổi (cây lên giai đoạn, xong nhiệm vụ) thì `tooltip()` của Anki cũng để lại một
@@ -167,4 +181,4 @@ Ghi chú khi chạy:
    rồi đứng yên.
 3. (Tuỳ) Học 20–30 phút trong vườn: tăng vài phút đầu rồi đứng yên. Vườn mở thì cao hơn Anki một mình ~250–280 MB — là bình thường.
 4. (Tuỳ) Để vườn mở, không học, 30–60 phút (máy đang làm việc khác cũng được): tổng bộ nhớ nên đứng yên. Nếu thấy tăng đều thì báo lại
-   kèm ảnh Task Manager trước / sau — trên máy test chỉ thấy một lần lúc máy quá tải, 6 lần chạy lại đều phẳng.
+   kèm ảnh Task Manager trước / sau.

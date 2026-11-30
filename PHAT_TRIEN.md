@@ -470,6 +470,7 @@ Báo cáo + biểu đồ + cách tự kiểm trên máy thật: `docs/kiem_thu/1
   60 lần mở / đóng: 110 → 132 MB, 0 cửa sổ còn sống.
 - **Của Anki, không sửa hộ**: mỗi `CollectionOp` (mọi lượt chấm, cả màn ôn Anki, cả khi không có add-on) để lại 2 `QTimer(mw)`
   (`ProgressManager.start` / `finish`), `tooltip()` thêm 1 — ~1,7 KB mỗi cái, ~3,4 MB / 1.000 thẻ.
+- **Đo bộ nhớ khi chạy nhiều Anki song song**: USS (Private_Clean + Private_Dirty) của một Anki nhảy +70 MB khi Anki khác thoát (thư viện Qt WebEngine thôi dùng chung) — lần đo "vườn để yên" đầu tiên tưởng rò vì vậy; so bằng `Pss_Anon` / `Private_Dirty` (`e2e_ram.js` ghi từ 30/11 tối).
 - Test (ngoài bộ có sẵn): `anki/e2e_ram.js` (+ `run_ram_pure.sh`, `ram_phan_tich.py`, `ram_bieu_do.py`), `anki/e2e_1367.js` (lặp từng
   thao tác: Tưới ↔ Dừng, bảng, đổi cảnh, đổi cỡ, mở / đóng vườn, đóng lúc đang lưu / hoàn tác / lượt chấm lỗi, Esc — 1.36.6 đỏ 7),
   `anki/e2e_1367b.js` (bấm bừa có hạt), `core/test_1367.py` (hàm thật `_release_closed` với Qt giả, hợp đồng dữ liệu = 1.36.6).

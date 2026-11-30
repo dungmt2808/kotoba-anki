@@ -1,6 +1,7 @@
 """Tóm tắt file đo của e2e_ram.js (1.36.7): mỗi file ram_<chế độ>.jsonl → bảng bộ nhớ theo thời gian + độ dốc (MB / giờ) từ phút
 KB_TU (mặc định 30, bỏ phần ảnh / trang còn đang nạp lần đầu) tới cuối, cho tổng PSS cả cây tiến trình, tiến trình Anki (Python + Qt +
-trình duyệt chính), các renderer, trang lớn nhất.
+trình duyệt chính), các renderer, trang lớn nhất. USS gồm cả trang thư viện "riêng sạch" — nhảy +70 MB khi một Anki KHÁC trên cùng máy
+thoát (thư viện Qt WebEngine thôi dùng chung); cột Pss_Anon (có từ 30/11 tối) không bị lệch kiểu đó.
 Chạy: python3 ram_phan_tich.py OUT/…/ram_garden.jsonl OUT/…/ram_anki.jsonl … [--md]   (--md: in bảng Markdown cho báo cáo)
 """
 import json
@@ -37,7 +38,7 @@ def series(rows, f):
 
 def main(paths, md):
     head = ["chế độ", "phút", "thẻ", "tổng PSS đầu → 30′ → cuối (MB)", "dốc từ 30′ (MB/giờ)", "Anki đầu → cuối", "dốc Anki",
-            "Anki riêng (USS) 30′ → cuối", "trang lớn nhất 30′ → cuối", "JS sau dọn rác"]
+            "Anki riêng (USS) 30′ → cuối", "Anki ẩn danh (Pss_Anon) 30′ → cuối", "trang lớn nhất 30′ → cuối", "JS sau dọn rác"]
     lines = []
     for p in paths:
         rows = [json.loads(x) for x in open(p, encoding="utf-8") if x.strip()]
@@ -60,6 +61,8 @@ def main(paths, md):
                       "%.0f → %.0f → %.0f" % (tot[0][1], at30["mem"]["totalPss"], tot[-1][1]), fmt(s_tot),
                       "%.0f → %.0f" % (anki[0][1], anki[-1][1]) if anki else "—", fmt(s_anki),
                       "%.0f → %.0f" % (uss(at30), uss(last)),
+                      ("%.0f → %.0f" % (at30["mem"]["by"]["anki"]["anon"], last["mem"]["by"]["anki"]["anon"])
+                       if "anon" in at30["mem"]["by"]["anki"] and "anon" in last["mem"]["by"]["anki"] else "—"),
                       "%.0f → %.0f" % (top(at30), top(last)) if top(at30) and top(last) else "—",
                       (" → ".join("%.1f" % g for g in gcs[:1] + gcs[-1:])) if gcs else "—"])
     if md:

@@ -2,7 +2,8 @@
 // (mặc định 120 phút giờ thật), như người dùng: bấm phím Space lật thẻ, 1–4 chấm, thẻ có ảnh JPEG lớn + [sound:], nhạc nền / âm
 // thanh / hiệu ứng bật như cài đặt mặc định. Mỗi KB_RAM_EVERY giây ghi một dòng JSON (OUT/ram_<chế độ>.jsonl):
 //   - PSS / phần riêng (USS) / RSS của từng tiến trình: Anki (Python + Qt), QtWebEngineProcess renderer / gpu / utility / zygote
-//     (đọc /proc/<pid>/smaps_rollup — tổng PSS = bộ nhớ thật cả cây tiến trình, không đếm hai lần phần dùng chung);
+//     (đọc /proc/<pid>/smaps_rollup — tổng PSS = bộ nhớ thật cả cây tiến trình, không đếm hai lần phần dùng chung) + Pss_Anon /
+//     Private_Dirty (bộ nhớ cấp phát thật — không nhảy khi một Anki KHÁC trên cùng máy thoát, xem memOf);
 //   - trang vườn: bộ nhớ JS (Runtime.getHeapUsage, không ép dọn rác), số phần tử DOM, canvas, phần tử của khung thẻ;
 //   - Python: số đối tượng gc, số GardenDialog / AnkiWebView / QWebEnginePage còn sống, số QObject con của mw.
 //   Mỗi KB_RAM_GC giây thêm một lần ép dọn rác JS (HeapProfiler.collectGarbage) rồi đo "sau dọn rác".
@@ -97,7 +98,10 @@ function memOf(pid) {
     const cmd = fs.readFileSync('/proc/' + pid + '/cmdline', 'utf8').split('\0');
     const ty = (cmd.find((x) => x.startsWith('--type=')) || '').slice(7) || (cmd[0].includes('QtWebEngineProcess') ? 'qtwe' : 'anki');
     const sub = (cmd.find((x) => x.startsWith('--utility-sub-type=')) || '').slice(19);
-    return { pid, type: ty + (sub ? ':' + sub.split('.').pop() : ''), rss: g('Rss'), pss: g('Pss'), uss: g('Private_Clean') + g('Private_Dirty') };
+    // uss = Private_Clean + Private_Dirty: Private_Clean gồm cả trang thư viện (libQt6WebEngineCore…) chỉ còn tiến trình này dùng — một
+    // Anki khác trên cùng máy thoát là nhảy +70 MB dù không cấp phát gì. anon (Pss_Anon) / dirty (Private_Dirty) = bộ nhớ thật sự cấp phát
+    return { pid, type: ty + (sub ? ':' + sub.split('.').pop() : ''), rss: g('Rss'), pss: g('Pss'), uss: g('Private_Clean') + g('Private_Dirty'),
+      anon: g('Pss_Anon'), dirty: g('Private_Dirty') };
   } catch (e) { return null; }
 }
 let ROOT = 0, BROWSER = null;
@@ -115,11 +119,11 @@ async function memAll() {
   const list = procs(ROOT).map(memOf).filter(Boolean);
   for (const m of list) { if (ty[m.pid]) { m.type = ty[m.pid].type; m.cpu = ty[m.pid].cpu; } }
   const by = {};
-  for (const m of list) { const k = m.type; by[k] = by[k] || { n: 0, pss: 0, uss: 0, rss: 0 }; by[k].n++; by[k].pss += m.pss; by[k].uss += m.uss; by[k].rss += m.rss; }
-  for (const k in by) for (const f of ['pss', 'uss', 'rss']) by[k][f] = +by[k][f].toFixed(1);
-  const tot = list.reduce((a, m) => a + m.pss, 0);
+  for (const m of list) { const k = m.type; by[k] = by[k] || { n: 0, pss: 0, uss: 0, rss: 0, anon: 0, dirty: 0 }; by[k].n++; for (const f of ['pss', 'uss', 'rss', 'anon', 'dirty']) by[k][f] += m[f]; }
+  for (const k in by) for (const f of ['pss', 'uss', 'rss', 'anon', 'dirty']) by[k][f] = +by[k][f].toFixed(1);
+  const tot = list.reduce((a, m) => a + m.pss, 0), anonTot = list.reduce((a, m) => a + m.anon, 0);
   const rend = list.filter((m) => m.type === 'renderer').sort((a, b) => b.pss - a.pss);
-  return { totalPss: +tot.toFixed(1), by, top: rend[0] ? { pid: rend[0].pid, pss: +rend[0].pss.toFixed(1), uss: +rend[0].uss.toFixed(1), cpu: rend[0].cpu } : null,
+  return { totalPss: +tot.toFixed(1), totalAnon: +anonTot.toFixed(1), by, top: rend[0] ? { pid: rend[0].pid, pss: +rend[0].pss.toFixed(1), uss: +rend[0].uss.toFixed(1), cpu: rend[0].cpu } : null,
     procs: list.map((m) => [m.pid, m.type, +m.pss.toFixed(1), +m.uss.toFixed(1)]) };
 }
 
