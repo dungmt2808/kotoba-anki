@@ -236,6 +236,22 @@ ANKI_PY=~/.venv-anki/bin/python tests/anki/run_ui.sh /tmp/kb_src/kotoba_batake /
 ```
 Cần Node ≥ 22 (có sẵn `fetch` và `WebSocket`). Cổng: `KB_CDP_PORT` (9333), `KB_CTRL_PORT` (9444). `kill_anki.sh` tắt Anki đang chạy từ các script này.
 
+## Kết quả lần chạy gần nhất (bản 1.36.7, 30/11/2026) — RAM khi học lâu, đóng vườn là trả lại bộ nhớ
+- Môi trường dựng mới: `uv venv --python 3.13 ~/.venv-anki` + `uv pip install "aqt[qt6]==26.9.4" "anki==26.9.4"` (aqt 26.9.4 không còn
+  extra `qt6` nhưng vẫn kéo PyQt6 6.12 + WebEngine), `ln -s ~/.venv-anki ~/venvs/aqt-26.9.4`; venv `aqt-23.10.1` như cũ (Python 3.9 +
+  PyQt6 6.6.0); `apt-get install` thư viện Qt + `faketime`; `uv pip install pillow` vào `~/.venv-anki` cho `e2e_nhayanh` (`KB_PIL_PY`).
+- **Giới hạn thẻ / ngày của deck tối đa 9.999** — `col.decks.update_config` với 99.999 bị Anki bỏ qua lặng lẽ (deck ở lại 20 thẻ / ngày).
+- **Mỗi lô `run_versions.sh` một `KB_SLOT` riêng, không chạy lô mới trên slot còn đang chạy** (trùng cổng điều khiển → `zz_kbtest` không
+  mở được cổng, kịch bản điều khiển nhầm Anki kia — lần này 3 kịch bản đỏ giả vì vậy).
+- `e2e_126` "thú đi chơi" chấp nhận mùa Giáng sinh (15/11 → 31/12: tin tủ lịch chiếm một trong 3 chỗ tin của màn chào).
+- Trên gói 1.36.7: `run_all.sh` **86 mục TẤT CẢ OK** (`core/test_1367.py` 36/36); `run_capnhat.sh` 1.36.6 → 1.36.7 và 1.31.3 → 1.36.7
+  18/18; `dong_bo/run_e2e.sh` 47/47; 26.9.4: `e2e_1367` 36/36 (gói 1.36.6: đỏ 7), `e2e_1367b` 8/8 × 3 hạt, `e2e_dongvuon` 10, `e2e_tour` 12,
+  `e2e_134` 87, `e2e_1314` 53, `e2e_1322` 40, `e2e_1355` 25, `e2e_1362` 40, `e2e_1354` 75, `e2e_136` 66, `e2e_1361` 81, `e2e_126` 39,
+  `e2e_fuzz` 6, `e2e_fuzz_noel` 5, `e2e_nhayanh` 5, `e2e_1303` 49, `e2e_1311` 42, `e2e_131` 89, `e2e_phiendai` 14; 23.10.1: `e2e_1367` 36,
+  `e2e_1367b` 8, `e2e_tour` 12, `e2e_134` 87, `e2e_1314` 53, `e2e_dongvuon` 10. Đo bộ nhớ (`e2e_ram.js`): học 2 giờ ở 4 chế độ, 1.500
+  ảnh, Giáng sinh như máy thật, vườn để yên 70 phút × 4 biến thể + quá tải, mở / đóng 60 lần 1.36.6 / 1.36.7. Báo cáo:
+  `docs/kiem_thu/1.36.7/BAO_CAO.md`.
+
 ## Kết quả lần chạy gần nhất (bản 1.36.6, 27/11/2026) — ảnh trong thẻ "nháy" khi sang thẻ
 - `run_versions.sh` / `run_anki.sh` nay `unset RUST_BACKTRACE` (máy test cloud đặt sẵn → mỗi lần Anki báo "không có khoá" tốn ~60 ms, vườn dựng lại ~2 giây mỗi lượt chấm — máy người dùng ~45 ms). Các số đo thời gian trước 1.36.6 trong phiên 27/11 chạy khi còn biến này.
 - `core/test_1366.js` 12/12 (1.36.5: đỏ 6/12). Trên gói 1.36.6: `run_all.sh` **85 mục TẤT CẢ OK**; `e2e_nhayanh` 5/5 (26.9.4 + 23.10.1: 0 khung ảnh trống, 0 khung thiếu ảnh; 1.36.5: 3 + 8 / 5 lần); hồi quy bảng ôn 26.9.4: `e2e_tour` 12, `e2e_134` 87, `e2e_1322` 40, `e2e_1314` 53, `e2e_1354` 75, `e2e_1361` 81; 23.10.1: `e2e_tour` 12, `e2e_134` 87, `e2e_1322` 40, `e2e_1314` 53. Báo cáo: `docs/kiem_thu/1.36.6/BAO_CAO.md`.

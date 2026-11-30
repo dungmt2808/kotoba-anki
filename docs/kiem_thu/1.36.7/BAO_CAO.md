@@ -15,7 +15,7 @@ ngoài bộ test đã có sẵn". Bản gốc: **1.36.6** (đã phát hành). S�
 2. **Học một mạch 2 tiếng không rò.** Học liên tục trong bảng ôn của vườn (Tưới ngay), thẻ có ảnh JPEG lớn, nhạc / âm thanh / hiệu
    ứng bật như mặc định: bộ nhớ tăng trong ~5 phút đầu (ảnh của thẻ vào bộ nhớ đệm của trình duyệt nhúng — màn ôn của Anki cũng vậy)
    rồi **đứng yên** tới hết 2 tiếng. Bộ thẻ 1.500 ảnh khác nhau (mỗi thẻ một ảnh mới) cũng chững lại sau ~170 thẻ.
-3. **Vườn đang mở tốn thêm ~250 MB so với Anki một mình** (trang vườn: cảnh vẽ pixel, khung vẽ, nhạc, StackChan…). Đây là mức cố
+3. **Vườn đang mở tốn thêm ~250–280 MB so với Anki một mình** (trang vườn: cảnh vẽ pixel, khung vẽ, nhạc, StackChan…). Đây là mức cố
    định, không tăng theo thời gian — đóng vườn (1.36.7) là trả lại.
 4. **Chính Anki cũng rò rất ít** — mỗi lượt chấm (cả ở màn ôn của Anki, cả khi gỡ ことば畑) để lại 2 bộ hẹn giờ `QTimer` dưới cửa sổ
    chính (`aqt/progress.py` `ProgressManager.start` tạo `QTimer(self.mw)` mà `finish` không xoá): ~1,7 KB mỗi cái → **~3,4 MB mỗi
@@ -83,6 +83,22 @@ rác JS mỗi 15 phút.
 Không xen thẻ (chỉ mở / đóng): 1.36.6 +2,85 MB mỗi lần, đều như đường thẳng; 1.36.7 116 → 125 MB sau 10 lần rồi đứng yên tới 60.
 Xoá 70 cửa sổ "ma" của 1.36.6 bằng tay trong Anki đang chạy: tiến trình Anki 349 → 187 MB — chứng tỏ bộ nhớ nằm ở các cửa sổ đó.
 
+### 2.4 Vườn để yên, không học (`e2e_ram.js` chế độ `idle`, 70 phút, đo mỗi phút)
+
+| Biến thể | Tổng PSS: đầu → phút 30 → hết (MB) | Tiến trình Anki, phần riêng: phút 30 → hết | Trang vườn: phút 30 → hết | Bộ nhớ JS sau dọn rác |
+|---|---|---|---|---|
+| A. Giáng sinh 12/12 + StackChan + nhạc (như máy thật) | 390 → 395 → 390 | 126 → 126 | 141 → 141 | 3,9 → 4,0 |
+| B. như A, tắt nhạc | 386 → 386 → 383 (phút 69)* | 125 → 126 | 133 → 134 | 4,0 → 4,0 |
+| C. như A, không Giáng sinh | 392 → 394 → 392 | 126 → 127 | 140 → 141 | 3,9 → 3,9 |
+| D. như A, không giữ kết nối DevTools giữa hai lần đo | 390 → 396 → 398 | 126 → 126 | 142 → 144 | 4,0 → 4,1 |
+
+\* mẫu đo cuối của B (phút 71: tổng 449, trang 144 MB) rơi đúng lúc bật tải CPU cho phép thử dưới đây — PSS nhảy ngay +65 MB.
+
+**Không rò khi vườn để yên.** Lần chạy `idle` đầu tiên (lúc máy test chạy cùng lúc 7 Anki — tải 7–10 trên 4 nhân) thấy tổng PSS 381 → 567 MB
+trong 60 phút: phần tăng nằm ở bộ nhớ **dùng chung** giữa tiến trình Anki và trang (khung hình vẽ bằng CPU chờ được ghép) và một khối
+~75 MB lúc có lúc không trong tiến trình Anki — trang và bộ nhớ JS vẫn đứng yên. Chạy lại khi máy không quá tải (A–D): phẳng.
+{{QUA_TAI}}
+
 ## 3. Nguyên nhân + cách sửa
 
 `GardenDialog.__init__` gọi `super().__init__(mw, …)` — cửa sổ chính làm cha, Qt giữ cửa sổ con tới khi cha bị xoá; `closeEvent` chỉ
@@ -135,8 +151,8 @@ Ghi chú khi chạy:
   kịch bản ở lại 20 thẻ / ngày. `e2e_ram.js` dùng 9.999 và kiểm lại sau khi đặt.
 - Ở màn ôn của Anki, khi ことば畑 hiện chú thích nổi (cây lên giai đoạn, xong nhiệm vụ) thì `tooltip()` của Anki cũng để lại một
   `QTimer` dưới cửa sổ chính (`progress.timer(parent=aw)`) — cùng loại với mục 1.4, rất nhỏ.
-- Vòng vẽ của vườn đã tự giảm nhịp khi cửa sổ không được chọn (`document.hasFocus()`) và dừng vẽ khi trang ẩn — học ở màn ôn của Anki
-  với vườn mở phía sau không tốn thêm bộ nhớ (chế độ `anki_bg` = `garden`).
+- Vòng vẽ của vườn đã tự giảm nhịp khi cửa sổ không được chọn (`document.hasFocus()`) và dừng vẽ khi trang ẩn. Học ở màn ôn của Anki
+  với vườn mở phía sau tốn ngang học trong vườn (~600 MB) và cũng không tăng theo thời gian (chế độ `anki_bg`).
 - Bộ nhớ đệm trong mã (từ của báo, cây thông, đèn sân, đồ của StackChan, hàng đợi thông báo ≤ 5, hiệu ứng…) đều có giới hạn.
 
 ## 7. Người dùng kiểm tra trên máy thật (~5 phút)
