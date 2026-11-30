@@ -118,9 +118,10 @@ d = st.load(); d["more"]["pets"]["neko"]["fed"] = int(mw.col.sched.today) - 3; s
   await waitFor('GardenGreet.isGreeting()', 4000); await sleep(1000);
   const s4 = await greetState();
   // 1.31.2: màn chào chỉ có 3 tin; ngày có gánh hàng rong (thứ Tư, Chủ nhật) tin "Cho ăn" nhường chỗ cho tin gánh hàng —
-  // câu chào của StackChan vẫn nhắc cho ăn (ca này từng trượt khi chạy đúng Chủ nhật, cả trên mã 1.31.1)
+  // câu chào của StackChan vẫn nhắc cho ăn (ca này từng trượt khi chạy đúng Chủ nhật, cả trên mã 1.31.1).
+  // 1.36.7: mùa Giáng sinh (15/11 → 31/12) tin tủ lịch đứng trước — chạy 30/11 thì 3 tin là "Mai mở Lịch chờ Giáng sinh", báo, khách
   ok(s4 && s4.who === 'stack' && /Mít đi chơi rồi — cho ăn là về nhé\./.test(s4.vi)
-    && (s4.news.some((x) => /Cho ăn/.test(x)) || (s4.news.length === 3 && s4.news.some((x) => /[Gg]ánh hàng/.test(x)))),
+    && (s4.news.some((x) => /Cho ăn/.test(x)) || (s4.news.length === 3 && s4.news.some((x) => /[Gg]ánh hàng|Giáng sinh|[Tt]ủ lịch/.test(x)))),
     'thú đi chơi → StackChan báo nhẹ: ' + (s4 && s4.vi) + ' · tin: ' + JSON.stringify(s4 && s4.news));
   await page.shot(SHOTS + '/126_02_thu_di_choi.png');
   await js('GardenGreet.leave(); return 1;'); await sleep(900);

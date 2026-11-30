@@ -124,6 +124,18 @@ Sau khi trả lời có hiện cách đọc, Hán Việt, nghĩa (và cách dùn
 - **Hiệu ứng thành tích** (`web/joy.js`, Python tính `data.joy` = `more_core.joy_view`): **xong hết thẻ hôm nay** trong deck đang xem (`deck_due_tree` = 0 và hôm nay đã ôn ≥ 1 lượt) → cầu vồng trên ruộng và trên trời sân, giọt sương lấp lánh; **đạt mục tiêu ngày**; **cả vườn xanh tốt / ra hoa / trĩu quả** (≥ 5 cây, không cây nào héo, mọi cây từ Cây non / Ra hoa / Ra quả) → lá lấp lánh / cánh hoa anh đào bay / đốm sáng vàng bay lên; **mốc chuỗi ngày** (7, 14, 21, 30, 50, 75, 100, 150, 200, 250, 300, 365, 500, 730, 1000) → pháo hoa trên trời sân; **xong 3 nhiệm vụ** → đèn trời bay lên. Huy hiệu cạnh chú thích ruộng; dải chúc mừng + linh vật chúc mỗi thành tích **một lần mỗi ngày** (nhớ ở `localStorage kb-joy-<ngày>-<loại>`), đang ôn thẻ thì để dành tới khi đóng bảng ôn.
 - **Lưu trữ**: khoá collection mới `kotoba_batake_more` (`more_core.MORE_KEY`) — mục 4. Bản ≤ 1.13 ở máy khác không đọc khoá này nên không xoá được gì.
 
+### Mới ở 1.36.7: đóng cửa sổ vườn là trả lại bộ nhớ (30/11)
+- Góp ý người dùng: "học lâu, RAM càng ngày càng tăng thì phải". Đo trong Anki thật (`tests/anki/e2e_ram.js`, 2 giờ học liên tục,
+  ảnh JPEG lớn, nhạc / âm thanh bật): **học một mạch không rò** — bảng ôn của vườn, màn ôn của Anki (có / không mở vườn phía sau)
+  đều chững lại sau ~30 phút (ảnh của thẻ nằm trong bộ nhớ đệm của trình duyệt nhúng, như màn ôn của Anki). Rò thật ở chỗ **mở /
+  đóng cửa sổ vườn**: `GardenDialog` có cha là cửa sổ chính nên đóng xong vẫn còn nguyên (trình duyệt nhúng, khung vẽ, danh sách
+  cây) tới khi tắt Anki — mỗi lần mở / đóng +~2,9 MB (60 lần: +170 MB).
+- Sửa: đóng vườn → `_release_closed` xoá hẳn cửa sổ (`deleteLater`); lượt chấm / hoàn tác đang lưu ở luồng nền hoặc đang xuất PDF
+  thì đợi xong (mỗi giây xét lại, tối đa 2 phút) rồi mới xoá; `closeEvent` chỉ dọn một lần (`_closed`) và chỉ bỏ `_dialog` khi đúng
+  là cửa sổ này; các chỗ gọi lại muộn (Esc, sửa điều ước bằng Gemini) không đụng cửa sổ đã xoá. Mở / đóng 40 lần: 1.36.6 còn 40 cửa
+  sổ sống, tiến trình Anki +66 MB; 1.36.7 không còn cửa sổ nào, không tăng (`tests/anki/e2e_1367.js`).
+- Không đổi lưu trữ (khoá collection, config.json y như 1.36.6), chỉ đổi `__init__.py`.
+
 ### Mới ở 1.36.6: ảnh trong thẻ không còn "nháy" khi sang thẻ (27/11)
 - Góp ý người dùng: "lúc học lâu lâu nó giật giật kiểu mất ảnh cái hiện lại". Bảng ôn của vườn thay nội dung khung thẻ ngay, nên
   thẻ mới hiện chữ trước còn ảnh "bật" vào sau (đo trong Anki thật: 3 khung ảnh trống + 8 khung có chữ mà ảnh chưa tải / 5 lần sang

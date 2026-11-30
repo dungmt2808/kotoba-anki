@@ -8,6 +8,8 @@ Cập nhật: 2026-11-17. Add-on **1.34.1** (1.34.1: Đuổi quạ so đáp án 
 
 ## 0. Đọc nhanh (cho phiên chat mới)
 
+> 30/11: **1.36.7 — đóng cửa sổ vườn là trả lại bộ nhớ** (mục 2.6z32). Người dùng: "học lâu, RAM càng ngày càng tăng thì phải … học thử 1-2 tiếng xem … test các bộ test ngoài bộ test đã có sẵn". Đo Anki thật 2 giờ (`tests/anki/e2e_ram.js`): **học một mạch không rò** (vườn / màn ôn Anki / Anki không add-on đều chững lại sau ~5 phút — ảnh thẻ vào bộ nhớ đệm); **rò thật ở mở / đóng vườn**: `GardenDialog` có cha là `mw`, đóng xong còn nguyên tới khi tắt Anki → ~3 MB mỗi lần (60 lần: 109 → 307 MB). Sửa: `closeEvent` → `_release_closed` xoá hẳn cửa sổ, đợi lượt chấm / hoàn tác / PDF / hộp thoại con xong (60 lần: 110 → 132 MB). Anki tự rò 2 `QTimer` / lượt chấm (~3,4 MB / 1.000 thẻ, `ProgressManager.start`) — không sửa hộ. Không đổi lưu trữ. Báo cáo: `docs/kiem_thu/1.36.7/BAO_CAO.md`.
+>
 > 27/11 (tối): **1.36.6 — ảnh trong thẻ "nháy" khi sang thẻ** (mục 2.6z31). Góp ý người chơi: "lúc t học lâu lâu nó giật giật kiểu mất ảnh cái hiện lại" → bảng ôn của vườn thay nội dung thẻ ngay nên chữ hiện trước, ảnh bật vào sau (Anki thật: 3 khung trống + 8 khung thiếu ảnh / 5 lần sang thẻ; màn ôn Anki 0). Sửa: tải sẵn + giải mã ảnh (≤ 200 ms) như Anki → 0 / 0. Không đổi lưu trữ. **Phát hành 1.36.6 thay 1.36.5.** Báo cáo + câu trả lời gợi ý cho người chơi: `docs/kiem_thu/1.36.6/BAO_CAO.md`.
 >
 > 27/11: **1.36.5 — kiểm tra 1.36.4 lần 2 trước phát hành cuối tuần** (mục 2.6z30). Người dùng: "review, kiểm tra kỹ addon lần cuối, cuối tuần này sẽ release. kiểm tra các kịch bản, test ngoài bộ test đã có sẵn. đánh giá mức độ hoàn thiện. về phần mỗi từ là 1 cây, tớ thấy addon này làm rất đẹp, ta có thể tham khảo không https://ankiweb.net/shared/info/1255432496" → bộ có sẵn đạt; kịch bản mới: **Anki 26.11 beta** + 4 bản ở giữa, giờ đổi ngày 0 / 23 giờ (đồng hồ máy giả), ngày rất xa / đồng hồ lùi, phiên ôn dài 310 lượt (không rò rỉ), ổ đĩa đầy, cài chung 6 add-on (đọc mã). **1 lỗi thật, đã sửa**: đóng cửa sổ vườn không dừng đồng hồ 60 giây → cửa sổ ma sang ngày mới nhận quà / cất đồ Giáng sinh thay người dùng. **Memory Forest** = một ngày học một cây (không phải mỗi từ), MIT — tham khảo ý tưởng, không chép (mục 10.0d). Báo cáo + đánh giá ~96%: `docs/kiem_thu/1.36.5/BAO_CAO.md`. **Phát hành 1.36.5 thay 1.36.4.**
@@ -447,6 +449,32 @@ Giờ thật / giờ game / cố định, 6 buổi trong ngày, thời tiết đ
 - **Tên gọi** (thử thật 09/11: Gemini đặt tên "Soncho" — phiên âm 村長 — cho ông trưởng làng, gọi quán là "Kotobaya", rồi báo Anh in "Mayor Soncho", "Grandma Hana"): lời nhắc dặn ông trưởng làng không có tên riêng, quán là "Quán Kotoba"; bảng tên của bước kể lại ghi Hana khoảng 30 tuổi (không "Grandma" / おばあさん); `story_core.fix_names_vi` đưa "Soncho" / "Kotobaya" về đúng tên trong bản gốc (truyện, tóm tắt, tin, mục thứ ba) trước khi lưu và kể lại; `clean_episode` sửa luôn phần tiếng Việt của bộ nhớ cũ (tóm tắt "quán trọ Kotobaya" của kỳ trước chính là chỗ Gemini học theo).
 - **Nhận xét Hay / Nhạt** (`ai.feedback_bases`): số viết từ truyện chung mang `"truyen_chung": true` trong `bao.json` → nhận xét vào `bao_chung/truyen.json`; số cũ (trước 1.25.2) → thư mục của báo đó, và cả `bao_chung` nếu kỳ ấy đã được chép sang (cùng kỳ, ngày, tóm tắt). Không bao giờ tạo `bao_chung` từ một nhận xét — trước đây bấm Nhạt ở số cũ trước lần viết đầu của 1.25.2 tạo `truyen.json` chung chỉ có một dòng, `migrate_story` thấy đã có nên không chép truyện cũ sang → truyện bắt đầu lại (tìm thấy khi chạy lại `e2e_123`).
 - Test: `core/test_1251.py` (viết lại: bản gốc + 3 báo cùng ngày với Gemini giả, thời tiết khớp `sky.js` 80 khung, nối kỳ / nối tin hôm sau, dự phòng khi bận / kể lại hỏng, chép bộ nhớ), `anki/e2e_1251.js` (48 kiểm tra), Gemini thật một ngày (bản gốc → Nhật N4 + Anh A2 + Việt) — `docs/kiem_thu/1.25.2/BAO_CAO.md`.
+
+### 2.6z32 Bản 1.36.7 — đóng cửa sổ vườn là trả lại bộ nhớ (30/11)
+
+Người dùng 30/11 (sau khi phát hành 1.36.6): "tớ nhận ra 1 lỗi hình như học lâu, RAM càng ngày càng tăng thì phải, bạn tìm thử xem có
+đúng không, hoặc học thử 1-2 tiếng xem. có thể do máy tớ. tìm thêm xem còn lỗi gì không, test các bộ test ngoài bộ test đã có sẵn".
+Báo cáo + biểu đồ + cách tự kiểm trên máy thật: `docs/kiem_thu/1.36.7/BAO_CAO.md`.
+
+- **Đo** (`tests/anki/e2e_ram.js`, Anki thật, PSS cả cây tiến trình ở `/proc`, loại tiến trình qua DevTools `SystemInfo`): học 2 giờ
+  bằng phím trong bảng ôn của vườn / màn ôn Anki (vườn đóng, vườn mở phía sau) / Anki không cài add-on (`run_ram_pure.sh`), thẻ có ảnh
+  JPEG lớn + `[sound:]`, nhạc / âm thanh bật; 1.500 ảnh khác nhau; Giáng sinh + StackChan + màn chào như máy thật (`KB_RAM_REAL`).
+  **Mọi chế độ chững lại sau ~5 phút** (ảnh vào bộ nhớ đệm của trình duyệt nhúng), không tăng tới hết giờ. Vườn mở ≈ +250 MB cố định.
+- **Rò thật (có từ khi có cửa sổ vườn)**: `GardenDialog` có cha là `mw`, `closeEvent` chỉ `web.cleanup()` → mỗi lần mở / đóng vườn để
+  lại cả cửa sổ (trình duyệt nhúng, khung vẽ, `_plants`) tới khi tắt Anki: ~3 MB mỗi lần (60 lần + 3 thẻ mỗi lần: tiến trình Anki
+  109 → 307 MB). 1.36.5 đã ghi "không xoá cửa sổ … để sau phát hành" (thao tác chấm thẻ chạy nền giữ cửa sổ làm cha).
+- **Sửa**: `closeEvent` dọn một lần (`_closed`), chỉ bỏ `_dialog` khi đúng là cửa sổ này, rồi `_release_closed(self)`: còn `_busy`
+  (lượt chấm / hoàn tác đang lưu), trang PDF con, hay hộp thoại con đang hiện → hẹn 1 giây xét lại (tối đa `RELEASE_WAIT` = 120 lần, quá
+  thì để yên như cũ); hết bận → bỏ `_plants` / thẻ, `deleteLater()`. Gọi lại muộn không đụng cửa sổ đã xoá (`_qt_deleted` qua `sip` của
+  `aqt.qt`): Esc, sửa điều ước Gemini xong; lượt chấm lỗi lúc vườn vừa đóng → hộp báo lỗi của cửa sổ chính, không bảo "bấm chấm lại".
+  60 lần mở / đóng: 110 → 132 MB, 0 cửa sổ còn sống.
+- **Của Anki, không sửa hộ**: mỗi `CollectionOp` (mọi lượt chấm, cả màn ôn Anki, cả khi không có add-on) để lại 2 `QTimer(mw)`
+  (`ProgressManager.start` / `finish`), `tooltip()` thêm 1 — ~1,7 KB mỗi cái, ~3,4 MB / 1.000 thẻ.
+- Test (ngoài bộ có sẵn): `anki/e2e_ram.js` (+ `run_ram_pure.sh`, `ram_phan_tich.py`, `ram_bieu_do.py`), `anki/e2e_1367.js` (lặp từng
+  thao tác: Tưới ↔ Dừng, bảng, đổi cảnh, đổi cỡ, mở / đóng vườn, đóng lúc đang lưu / hoàn tác / lượt chấm lỗi, Esc — 1.36.6 đỏ 7),
+  `anki/e2e_1367b.js` (bấm bừa có hạt), `core/test_1367.py` (hàm thật `_release_closed` với Qt giả, hợp đồng dữ liệu = 1.36.6).
+- Không đổi lưu trữ (khoá collection, config.json y như 1.36.6); chỉ đổi `__init__.py` (+ README, manifest). **Cách sửa Claude chọn,
+  người dùng chưa xem.**
 
 ### 2.6z31 Bản 1.36.6 — ảnh trong thẻ không còn "nháy" khi sang thẻ ở bảng ôn của vườn (27/11)
 
@@ -1905,6 +1933,7 @@ Kế hoạch + cách làm: **`KE_HOACH_VUON_3D.md`**. Phạm vi người dùng c
 ---
 
 ## 11. Lịch sử phiên bản
+- **1.36.7**: đóng cửa sổ vườn là trả lại bộ nhớ — trước đây mỗi lần mở / đóng vườn để lại ~3 MB tới khi tắt Anki (người dùng 30/11: "học lâu, RAM càng ngày càng tăng"); học liên tục 2 giờ đo trong Anki thật không rò — mục 2.6z32.
 - **1.36.6**: ảnh trong thẻ không còn "nháy" khi sang thẻ ở bảng ôn của vườn — tải sẵn + giải mã ảnh (tối đa 200 ms) rồi mới thay nội dung, như màn ôn của Anki (góp ý người chơi 27/11) — mục 2.6z31.
 - **1.36.5**: kiểm tra lần 2 trước phát hành — cửa sổ vườn đã đóng không còn chạy ngầm (sang ngày mới không nhận quà / cất đồ Giáng sinh thay người dùng, không lỗi "Garden is not defined"); kịch bản mới: Anki 26.11 beta + 4 bản ở giữa, giờ đổi ngày 0 / 23 giờ, ngày rất xa, phiên ôn dài, cài chung với add-on phổ biến — mục 2.6z30.
 - **1.36.4**: kiểm tra lần cuối trước phát hành — người mới cài trong mùa Giáng sinh có hướng dẫn 3 bước, cảnh ông già Noel tối 24 / thư sáng 25 chờ màn chào xong; 6 kịch bản test mới (đồng hồ máy giả, quét giao diện, bấm bừa, người mới, dữ liệu tối đa, cập nhật từ 1.35.6) — mục 2.6z29.

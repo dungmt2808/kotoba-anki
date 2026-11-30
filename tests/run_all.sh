@@ -228,6 +228,9 @@ echo "$OUT" | grep -E "✗|KẾT QUẢ|Traceback"; [ $RC = 0 ] || FAIL=1
 echo "== core/test_1365.py (1.36.5: cửa sổ vườn đã đóng không chạy ngầm, hợp đồng dữ liệu = 1.36.4; kiểm tra 1.36.4 lần 2: ổ đĩa đầy khi ghi sổ Giáng sinh, giờ đổi ngày 0 / 4 / 23, ngày rất xa / đồng hồ lùi)"
 OUT=$(python3 -W ignore "$HERE/core/test_1365.py" "$ADDON" 2>&1); RC=$?
 echo "$OUT" | grep -E "✗|KẾT QUẢ"; [ $RC = 0 ] || FAIL=1
+echo "== core/test_1367.py (1.36.7: đóng cửa sổ vườn là xoá hẳn — đợi lượt chấm / hoàn tác / PDF đang chạy nền xong, gọi lại muộn không đụng cửa sổ đã xoá; hợp đồng dữ liệu = 1.36.6)"
+OUT=$(python3 -W ignore "$HERE/core/test_1367.py" "$ADDON" 2>&1); RC=$?
+echo "$OUT" | grep -E "✗|KẾT QUẢ|Traceback"; [ $RC = 0 ] || FAIL=1
 echo "== trang/test_trang.py (trang web: đăng / gỡ mã, biểu mẫu issue, GitHub Actions, dữ liệu khớp add-on)"
 OUT=$(python3 "$HERE/trang/test_trang.py" "$ADDON" 2>&1); RC=$?
 echo "$OUT" | grep -E "✗|KẾT QUẢ"; [ $RC = 0 ] || FAIL=1

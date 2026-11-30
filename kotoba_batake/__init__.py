@@ -3489,7 +3489,7 @@ class GardenDialog(QDialog):
 
     def _on_esc(self) -> None:
         def done(used: Any) -> None:
-            if not used:
+            if not used and not _qt_deleted(self):       # 1.36.7: cửa sổ đã đóng + xoá trong lúc chờ trang trả lời
                 self.close()
         try:
             # 1.35.4: mỗi lần Esc lấy một mục của hàng đợi __kbEscQ (Esc trang đã dùng trong 10 giây) — bấm Esc hai lần nhanh
@@ -3696,7 +3696,10 @@ class GardenDialog(QDialog):
                     self._js("reviewRetry", {"cid": card.id})
                 else:
                     self._next_card()
-            showWarning(f"ことば畑: không lưu được câu trả lời. Bấm chấm lại để thử lần nữa.\n\n{err!r}", parent=self)
+            # 1.36.7: vườn đã đóng trong lúc lưu → hộp báo lỗi lấy cửa sổ chính làm cha (cửa sổ vườn sắp được xoá)
+            showWarning(f"ことば畑: không lưu được câu trả lời.\n\n{err!r}" if _dialog is not self else
+                        f"ことば畑: không lưu được câu trả lời. Bấm chấm lại để thử lần nữa.\n\n{err!r}",
+                        parent=self if _dialog is self else mw)
 
         answer_card(parent=self, answer=answer).success(after).failure(failed).run_in_background()
 
@@ -5197,7 +5200,7 @@ class GardenDialog(QDialog):
             out["le"] = le_view(STATE.load(), None)
         except Exception as err:
             _warn("sự kiện mùa", err)
-        if self.isVisible():
+        if _dialog is self and not _qt_deleted(self) and self.isVisible():     # 1.36.7: cửa sổ đã đóng (có thể đã xoá)
             self._js("le", out)
 
     # -- 1.21: khách ghé vườn ------------------------------------------------------
@@ -5829,9 +5832,14 @@ class GardenDialog(QDialog):
 
     def closeEvent(self, event: Any) -> None:
         global _dialog
+        if getattr(self, "_closed", False):     # 1.36.7: đã dọn ở lần đóng trước (cửa sổ chờ giải phóng) — không dọn lại
+            super().closeEvent(event)
+            return
+        self._closed = True
         self._day_timer.stop()          # 1.36.5: cửa sổ đã đóng không tự dựng lại vườn khi sang ngày (xem _check_day)
         self.flush_unsaved()            # 1.23 (KB-01): chữ vừa gõ trong Lịch hoa không mất khi bấm X ngay
-        _dialog = None
+        if _dialog is self:
+            _dialog = None
         try:
             if not self.isFullScreen():
                 saveGeom(self, GEOM_KEY)
@@ -5840,9 +5848,58 @@ class GardenDialog(QDialog):
         self._stop_review()
         self.web.cleanup()
         super().closeEvent(event)
+        _release_closed(self)           # 1.36.7: giải phóng hẳn cửa sổ (trước đây còn nằm trong bộ nhớ tới khi tắt Anki)
 
 
 _dialog: GardenDialog | None = None
+
+try:
+    from aqt.qt import sip
+except ImportError:      # pragma: no cover — mọi bản Anki add-on hỗ trợ đều có
+    sip = None  # type: ignore[assignment]
+
+
+def _qt_deleted(obj: Any) -> bool:
+    """Đối tượng Qt đã bị xoá (phần C++), chỉ còn vỏ Python."""
+    try:
+        return sip is not None and bool(sip.isdeleted(obj))
+    except Exception:
+        return False
+
+
+RELEASE_WAIT = 120      # lần thử (mỗi lần 1 giây) chờ lượt chấm / hoàn tác / xuất PDF đang chạy nền xong rồi mới giải phóng
+
+
+def _release_closed(dlg: Any, tries: int = 0) -> None:
+    """1.36.7 (người dùng 30/11: "học lâu, RAM càng ngày càng tăng"): cửa sổ vườn có cha là cửa sổ chính, đóng xong vẫn còn
+    nguyên trong bộ nhớ — trình duyệt nhúng, khung vẽ, danh sách cây… (~2,9 MB mỗi lần đóng / mở, đo trong Anki thật: mở / đóng
+    60 lần +170 MB, không bao giờ trả lại tới khi tắt Anki). Nay xoá hẳn sau khi đóng. Lượt chấm / hoàn tác đang lưu ở luồng nền
+    (cửa sổ là cha của thao tác đó), đang xuất PDF hoặc còn hộp thoại con đang mở thì đợi xong mới xoá; quá RELEASE_WAIT giây vẫn
+    chưa xong thì để yên như trước (không xoá cửa sổ mà việc nền / hộp thoại còn cần)."""
+    try:
+        if _qt_deleted(dlg) or _dialog is dlg:
+            return
+        busy = bool(getattr(dlg, "_busy", False))
+        if not busy:
+            for page in list(_pdf_jobs):
+                if not _qt_deleted(page) and page.parent() is dlg:
+                    busy = True
+                    break
+        if not busy:      # hộp thoại con còn đang mở (báo lỗi, chọn file…) — xoá cha lúc đó là xoá luôn hộp đang chờ người dùng
+            from aqt.qt import QWidget
+            for w in dlg.findChildren(QWidget):
+                if w.isWindow() and w.isVisible():
+                    busy = True
+                    break
+        if busy:
+            if tries < RELEASE_WAIT:
+                mw.progress.single_shot(1000, lambda: _release_closed(dlg, tries + 1), False)
+            return
+        dlg._plants = None          # phần Python lớn nhất (danh sách cây) — không đợi lần dọn rác 15 phút của Anki
+        dlg._card = dlg._shown_card = None
+        dlg.deleteLater()
+    except Exception as err:
+        _warn("giải phóng cửa sổ vườn", err)
 
 
 def open_garden() -> None:

@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="330" viewBox="0 0 760 330" role="img" aria-label="Học liên tục 2 giờ: tổng bộ nhớ của Anki">
+<style>svg{font-family:system-ui,-apple-system,'Segoe UI',sans-serif}.bg{fill:#ffffff}.t1{fill:#191919}.t2{fill:#666666}.grid{stroke:#e6e6e6}.axis{stroke:#bdbdbd}.s0{stroke:#257de0}.f0{fill:#257de0}.s1{stroke:#f47230}.f1{fill:#f47230}.s2{stroke:#00b894}.f2{fill:#00b894}@media (prefers-color-scheme: dark){.bg{fill:#191919}.t1{fill:#efefef}.t2{fill:#9c9c9c}.grid{stroke:#333333}.axis{stroke:#555555}.s0{stroke:#338ced}.f0{fill:#338ced}.s1{stroke:#e76624}.f1{fill:#e76624}.s2{stroke:#00a888}.f2{fill:#00a888}}</style>
+<rect class="bg" width="760" height="330" rx="8"/>
+<text class="t1" x="62" y="24" font-size="15" font-weight="600">Học liên tục 2 giờ: tổng bộ nhớ của Anki</text>
+<line class="grid" x1="62" x2="560" y1="286.0" y2="286.0" stroke-width="1"/>
+<text class="t2" x="54" y="290.0" font-size="11" text-anchor="end">0</text>
+<line class="grid" x1="62" x2="560" y1="252.6" y2="252.6" stroke-width="1"/>
+<text class="t2" x="54" y="256.6" font-size="11" text-anchor="end">100</text>
+<line class="grid" x1="62" x2="560" y1="219.1" y2="219.1" stroke-width="1"/>
+<text class="t2" x="54" y="223.1" font-size="11" text-anchor="end">200</text>
+<line class="grid" x1="62" x2="560" y1="185.7" y2="185.7" stroke-width="1"/>
+<text class="t2" x="54" y="189.7" font-size="11" text-anchor="end">300</text>
+<line class="grid" x1="62" x2="560" y1="152.3" y2="152.3" stroke-width="1"/>
+<text class="t2" x="54" y="156.3" font-size="11" text-anchor="end">400</text>
+<line class="grid" x1="62" x2="560" y1="118.9" y2="118.9" stroke-width="1"/>
+<text class="t2" x="54" y="122.9" font-size="11" text-anchor="end">500</text>
+<line class="grid" x1="62" x2="560" y1="85.4" y2="85.4" stroke-width="1"/>
+<text class="t2" x="54" y="89.4" font-size="11" text-anchor="end">600</text>
+<line class="grid" x1="62" x2="560" y1="52.0" y2="52.0" stroke-width="1"/>
+<text class="t2" x="54" y="56.0" font-size="11" text-anchor="end">700</text>
+<text class="t2" x="62.0" y="302" font-size="11" text-anchor="middle">0</text>
+<text class="t2" x="124.3" y="302" font-size="11" text-anchor="middle">15</text>
+<text class="t2" x="186.7" y="302" font-size="11" text-anchor="middle">30</text>
+<text class="t2" x="249.0" y="302" font-size="11" text-anchor="middle">45</text>
+<text class="t2" x="311.3" y="302" font-size="11" text-anchor="middle">60</text>
+<text class="t2" x="373.6" y="302" font-size="11" text-anchor="middle">75</text>
+<text class="t2" x="436.0" y="302" font-size="11" text-anchor="middle">90</text>
+<text class="t2" x="498.3" y="302" font-size="11" text-anchor="middle">105</text>
+<line class="axis" x1="62" x2="560" y1="286.0" y2="286.0" stroke-width="1"/>
+<text class="t2" x="62" y="322" font-size="11">phút học</text>
+<text class="t2" x="14" y="169" font-size="11" transform="rotate(-90 14 169)" text-anchor="middle">MB (PSS)</text>
+<line class="s0" x1="62" x2="78" y1="40" y2="40" stroke-width="2" stroke-linecap="round"/>
+<text class="t1" x="84" y="44" font-size="12">Bảng ôn của vườn</text>
+<line class="s1" x1="208" x2="224" y1="40" y2="40" stroke-width="2" stroke-linecap="round"/>
+<text class="t1" x="230" y="44" font-size="12">Màn ôn Anki</text>
+<line class="s2" x1="319" x2="335" y1="40" y2="40" stroke-width="2" stroke-linecap="round"/>
+<text class="t1" x="341" y="44" font-size="12">Anki không add-on</text>
+<path class="s0" d="M62.0 146.3 L66.2 131.5 L70.4 117.9 L74.6 107.8 L78.8 97.0 L82.9 89.4 L87.1 88.1 L91.3 91.0 L95.4 90.5 L99.7 90.2 L103.9 85.8 L108.1 88.9 L112.3 87.8 L116.6 87.7 L120.9 86.0 L125.1 83.6 L129.4 92.9 L133.7 87.6 L137.9 85.0 L142.1 83.2 L146.3 81.9 L150.6 88.0 L154.8 91.7 L159.0 87.7 L163.2 84.4 L167.5 88.0 L171.6 86.6 L175.9 83.9 L180.1 81.0 L184.3 85.4 L188.5 85.5 L192.8 91.0 L197.0 92.7 L201.3 91.8 L205.6 90.5 L209.9 88.1 L214.1 86.7 L218.4 86.2 L222.7 87.1 L226.9 84.3 L231.0 79.0 L235.3 86.6 L239.6 84.7 L243.9 86.1 L248.3 83.5 L252.5 83.7 L256.8 92.7 L261.2 86.8 L265.4 82.1 L269.7 82.2 L273.8 84.9 L278.2 88.1 L282.5 91.2 L286.8 91.4 L291.0 90.6 L295.2 89.8 L299.5 90.1 L303.8 90.7 L307.9 90.3 L312.2 89.4 L316.5 90.5 L320.7 97.8 L325.0 89.6 L329.2 87.0 L333.5 86.7 L337.7 89.2 L342.1 88.8 L346.4 91.6 L350.7 85.8 L354.9 85.6 L359.2 86.3 L363.5 86.7 L367.8 82.9 L372.0 84.5 L376.3 85.3 L380.6 84.0 L384.8 91.8 L389.0 85.2 L393.3 86.7 L397.5 84.1 L401.8 84.3 L406.1 86.5 L410.4 84.7 L414.7 86.5 L418.9 85.7 L423.2 86.0 L427.4 86.4 L431.7 85.5 L436.0 82.2 L440.3 78.9 L444.4 79.4 L448.6 93.2 L452.8 89.0 L457.0 89.4 L461.2 94.5 L465.5 93.4 L469.8 89.4 L474.0 88.7 L478.1 88.7 L482.4 85.5 L486.7 78.1 L490.9 84.7 L495.2 82.8 L499.3 84.5 L503.6 87.7 L507.9 88.6 L512.1 97.3 L516.3 89.6 L520.5 84.5 L524.9 86.9 L529.2 84.6 L533.5 81.3 L537.8 76.1 L542.0 77.0 L546.3 76.6 L550.6 74.7 L554.7 76.6 L558.9 77.7" fill="none" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path class="s1" d="M62.0 218.1 L66.3 209.4 L70.5 197.7 L74.7 187.0 L78.8 177.5 L83.1 168.4 L87.2 170.6 L91.4 175.5 L95.6 174.9 L99.7 170.8 L104.0 172.1 L108.1 172.3 L112.3 174.7 L116.5 172.6 L120.7 169.0 L125.0 170.7 L129.1 171.6 L133.3 173.4 L137.5 173.4 L141.7 179.1 L145.9 174.1 L150.1 174.8 L154.3 174.0 L158.5 169.8 L162.7 173.9 L166.8 172.0 L171.1 171.5 L175.2 173.2 L179.5 170.4 L183.7 171.3 L187.8 171.3 L192.1 170.8 L196.2 172.6 L200.4 175.8 L204.7 176.2 L208.9 175.2 L213.1 177.5 L217.3 176.5 L221.6 172.8 L225.7 170.9 L229.9 170.1 L234.2 171.9 L238.4 171.9 L242.6 173.7 L246.8 176.8 L251.1 175.2 L255.2 178.9 L259.4 179.6 L263.7 174.2 L267.9 175.0 L272.1 174.0 L276.3 173.2 L280.6 176.9 L284.9 173.6 L289.2 170.6 L293.4 171.7 L297.7 171.2 L301.9 170.5 L306.2 170.3 L310.4 167.0 L314.7 166.2 L319.0 169.6 L323.2 171.7 L327.4 166.6 L331.7 165.4 L335.9 169.6 L340.1 170.2 L344.4 170.7 L348.7 178.7 L353.0 180.0 L357.2 180.5 L361.5 176.8 L365.8 176.1 L370.0 173.6 L374.3 177.6 L378.4 175.5 L382.6 176.8 L386.9 176.1 L391.1 179.4 L395.3 177.6 L399.5 179.9 L403.7 177.6 L407.9 173.2 L412.1 174.8 L416.4 173.9 L420.6 170.3 L424.8 172.1 L429.0 171.2 L433.3 169.8 L437.4 173.2 L441.6 174.7 L445.9 175.4 L450.2 169.8 L454.4 169.5 L458.6 168.8 L462.8 168.4 L467.0 172.3 L471.2 170.8 L475.4 170.7 L479.7 170.2 L483.9 173.8 L488.0 169.1 L492.3 176.3 L496.6 174.7 L500.9 171.9 L505.1 172.3 L509.3 172.9 L513.5 169.8 L517.8 169.8 L522.0 169.5 L526.3 166.1 L530.4 164.7 L534.7 166.6 L538.9 164.5 L543.1 165.5 L547.3 161.7 L551.6 167.0 L555.8 161.7 L560.0 165.1" fill="none" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path class="s2" d="M62.0 225.3 L66.3 216.4 L70.5 204.7 L74.7 193.3 L78.8 186.3 L83.1 176.4 L87.2 176.3 L91.4 177.3 L95.6 177.1 L99.8 177.6 L104.0 176.6 L108.2 178.3 L112.3 177.9 L116.5 180.5 L120.7 180.7 L124.9 178.9 L129.1 180.2 L133.3 178.8 L137.4 178.6 L141.6 179.0 L145.8 178.2 L150.0 179.5 L154.2 179.4 L158.3 179.7 L162.6 180.9 L166.7 180.9 L170.9 183.8 L175.1 183.9 L179.3 183.8 L183.5 182.0 L187.7 182.3 L191.9 183.6 L196.1 180.1 L200.3 181.3 L204.5 183.0 L208.7 180.8 L212.8 181.9 L217.1 187.2 L221.2 182.9 L225.4 183.0 L229.6 185.5 L233.8 180.6 L238.0 177.4 L242.2 178.3 L246.4 180.5 L250.6 180.3 L254.8 183.4 L259.0 183.9 L263.2 181.4 L267.4 184.3 L271.6 182.0 L275.9 180.7 L280.1 178.7 L284.3 177.2 L288.5 173.7 L292.7 176.4 L296.9 176.1 L301.1 173.3 L305.4 171.3 L309.5 173.7 L313.7 172.7 L318.0 173.2 L322.2 173.8 L326.4 179.1 L330.6 179.6 L334.9 175.0 L339.1 174.3 L343.3 173.3 L347.5 174.7 L351.7 173.1 L355.9 168.9 L360.1 175.0 L364.3 178.4 L368.4 174.9 L372.7 177.3 L376.8 176.7 L381.0 175.6 L385.3 175.9 L389.4 178.5 L393.7 176.9 L397.8 175.2 L402.0 176.4 L406.2 171.7 L410.4 173.4 L414.6 176.2 L418.8 173.3 L423.0 171.6 L427.2 173.3 L431.4 172.5 L435.6 170.9 L439.8 171.5 L443.9 169.0 L448.2 168.0 L452.3 173.6 L456.5 172.3 L460.7 172.8 L464.9 174.0 L469.1 176.4 L473.4 180.3 L477.5 178.8 L481.7 176.4 L486.0 176.0 L490.2 174.9 L494.3 178.1 L498.6 174.9 L502.8 173.0 L507.0 172.7 L511.2 168.9 L515.4 170.1 L519.6 172.6 L523.8 173.1 L528.0 174.8 L532.2 177.2 L536.4 175.0 L540.6 164.9 L544.8 154.1 L548.9 151.2 L553.1 171.9 L557.3 176.2" fill="none" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<circle class="f0" cx="558.9" cy="77.7" r="4"/>
+<text class="t1" x="567.9" y="81.7" font-size="12">Bảng ôn của vườn · 623 MB</text>
+<circle class="f1" cx="560.0" cy="165.1" r="4"/>
+<text class="t1" x="569.0" y="169.1" font-size="12">Màn ôn Anki · 362 MB</text>
+<circle class="f2" cx="557.3" cy="176.2" r="4"/>
+<text class="t1" x="566.3" y="184.1" font-size="12">Anki không add-on · 328 MB</text>
+</svg>
