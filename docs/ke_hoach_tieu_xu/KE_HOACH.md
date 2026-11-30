@@ -65,3 +65,32 @@ gánh hàng rong bán công thức; Tin làng báo việc mới; dữ liệu m�
 2. Bạn trong làng là **khách ghé vườn** (mèo, tanuki, cáo…) như ảnh, hay thêm cả nhân vật trong truyện báo (chị Hana…)?
 3. Thư tim viết sẵn (máy, không tốn lượt Gemini) hay nhờ Gemini viết theo trình độ của bạn?
 4. Giá có cần nặng / nhẹ hơn không?
+
+## Việc mới của StackChan (đề xuất 30/11 — người dùng hỏi "ví dụ thêm công việc của stack-chan")
+
+Hiện có 67 việc (`life_core.ACTS`: nhà 29, sân 11, bãi biển 5, lễ hội 6, đền 4, rừng tre 4, suối nước nóng 3, ga 4, ngâm chân 1).
+Thêm theo cùng luật: mỗi việc một câu tiếng Nhật (có kana + nghĩa), chỉ xảy ra khi có đồ / công trình / mùa cần thiết, ghi vào Sổ
+sinh hoạt. Không trùng 67 việc cũ. **Chưa làm, chờ người dùng chọn.**
+
+| Nhóm | Việc | Tiếng Nhật | Khi nào / cần gì |
+|---|---|---|---|
+| Làng | Gõ chuông tháp đồng hồ | 鐘を鳴らす (かねをならす) | 12:00, tháp đồng hồ đã sửa (Kho bạc) |
+| Làng | Chèo thuyền | 舟をこぐ (ふねをこぐ) | bến thuyền đã sửa, trời không mưa |
+| Làng | Phụ bác Tanuki đóng đinh | 大工さんを手伝う (だいくさんをてつだう) | chỉ những ngày đang có giàn giáo |
+| Làng | Mượn sách ở thư viện | 本を借りる (ほんをかりる) | thư viện đã sửa |
+| Làng | Hái cà chua trong nhà kính | トマトを収穫する (しゅうかくする) | nhà kính, quanh năm |
+| Làng | Ngắm guồng nước | 水車を眺める (すいしゃをながめる) | guồng nước đã sửa |
+| Làng | Xem bảng việc làng | 掲示板を見る (けいじばんをみる) | sáng thứ Hai (việc tuần mới) |
+| Tính năng mới | Ép hoa vào sổ | 花を押す (はなをおす) | hôm đó người chơi có ép hoa |
+| Tính năng mới | Nếm thử món bạn nấu | 味見をする (あじみをする) | gian Bếp, có món mới nấu |
+| Tính năng mới | Trộn hũ cám ủ dưa | ぬか床を混ぜる (ぬかどこをまぜる) | hầm ủ có hũ đang ủ |
+| Tính năng mới | Đánh bóng bình tưới | じょうろを磨く (じょうろをみがく) | vừa nâng bình tưới ở lò rèn |
+| Tính năng mới | Mang quà cho bạn | 友達にプレゼントを渡す (ともだちにわたす) | ngày người chơi tặng quà khách |
+| Tính năng mới | Đọc thư của bạn | 手紙を読む (てがみをよむ) | có thư tim chưa đọc |
+| Tính năng mới | Lau tượng vàng | 像を磨く (ぞうをみがく) | đã dựng tượng StackChan vàng |
+| Theo mùa | Thả diều đầu năm | 凧をあげる (たこをあげる) | 1–7/1, trời gió |
+| Theo mùa | Ném đậu Setsubun | 豆をまく (まめをまく) | 3/2 |
+| Theo mùa | Treo giấy ước Tanabata | 短冊を飾る (たんざくをかざる) | 1–7/7, có cây tre / rừng tre |
+| Theo mùa | Ngắm trăng Tsukimi | 月見をする (つきみをする) | rằm tháng 8 âm lịch, tối trời quang |
+| Theo mùa | Ngắm lá đỏ | 紅葉狩りをする (もみじがりをする) | tháng 11, có cây phong |
+| Theo mùa | Giã bánh mochi | 餅をつく (もちをつく) | 28–31/12 |
