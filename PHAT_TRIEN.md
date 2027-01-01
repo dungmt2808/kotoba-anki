@@ -1845,8 +1845,8 @@ giả 240 ngày ôn. Cài chung cả hai với ことば畑: `e2e_1314` 53/53, k
   ("Next visitor: Owl · 188 / 190 trees"). Cây chỉ theo phút học, không biết từ nào đang nhớ hay quên. Cần card đồ hoạ; thanh AI mở trang
   ChatGPT… khi bắt đầu ôn; tác giả ghi chưa thử Windows / Linux.
 - **303879458 "Realm Empires" (0.70, beta)**: chiến thuật kiểu Civilization, ván 1–2 tuần, chơi với máy hoặc bạn; thẻ ôn sinh sản lượng / lương
-  thực / khoa học / vàng. Mức "một ngày" = **trung vị lượt ôn các ngày có ôn trong 30 ngày qua** (sàn 20), chốt lúc vào ván; quá hai lần
-  mức đó thì mỗi thẻ được ít hơn ("A full day every day beats one huge day"). Mục tiêu nhỏ gắn với cách ôn ("15 thẻ đúng liền" → giảm 30% giá nghiên cứu).
+  thực / khoa học / vàng. Mức "một ngày" = **trung vị lượt ôn các ngày có ôn trong 30 ngày qua** (sàn 20), chốt lúc vào ván; quá
+  mức đó thì mỗi thẻ được một nửa, quá 2,5 lần thì một phần tư ("A full day every day beats one huge day"). Mục tiêu nhỏ gắn với cách ôn ("15 thẻ đúng liền" → giảm 30% giá nghiên cứu).
   Mỗi lần vào đều có một lựa chọn. Cần máy chủ của tác giả; sau beta 12 / 20 nước tốn tiền.
 - **Claude đề xuất cho vườn** (chờ người dùng chọn): (1) **Công trình của làng theo đợt ~2 tuần** — mỗi đợt chọn một trong ba công trình, tiến
   độ tính theo mức ôn thường ngày của chính mình (trung vị 30 ngày), xong thì đứng mãi trong vườn; chưa xong thì làm tiếp, không phạt —
