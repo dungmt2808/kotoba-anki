@@ -90,6 +90,9 @@ result = {"today": today.isoformat(), "yday": (today - datetime.timedelta(days=1
 
   await js('GardenCal.open({}); return 1;');
   await waitFor('document.querySelector(".kb-cal-freeze")', 6000);
+  if (!(await js(`return !!document.querySelector('.kb-cal-day[data-d="${setup.yday}"]');`))) {      // ngày 1: hôm qua ở tháng trước
+    await js('document.querySelector(".kb-cal-nav button").click(); return 1;'); await waitFor(`document.querySelector('.kb-cal-day[data-d="${setup.yday}"]')`, 6000);
+  }
   const cal = await js(`const r = document.querySelector(".kb-cal-freeze"), b = r && r.querySelector("button"), c = document.querySelector('.kb-cal-day[data-d="${setup.yday}"]');
     return { text: r && r.textContent, btn: b && b.textContent, dis: b && b.disabled, fz: !!(c && c.querySelector(".kb-cal-fz")), title: c && c.title,
       hud: document.getElementById("kb-c-hud") ? document.getElementById("kb-c-hud").textContent : "", legend: document.querySelector(".kb-cal-legend").textContent };`);

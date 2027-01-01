@@ -61,6 +61,7 @@ kb.open_garden(); result = 1`); await sleep(2500);
   const b1 = await until(async () => { const b = await book(); return b.cur ? b : null; });
   ok(b1 && b1.cur === id && b1.coins === 30000 - price && b1.b[id].x === price, `khởi công ${id}: trừ ${price} xu, sổ nằm trong collection`, b1);
   await sleep(500); ok(await js('return !!document.querySelector(".kb-vil-cur") && Garden._data().wallet.coins === ' + (30000 - price) + ' && document.getElementById("kb-vil-chip").textContent.includes("%");'), 'bảng chuyển sang “đang xây”, ví + chip đổi ngay'); await shot('02_dang_xay');
+  ok(await js('return /đang xây|còn .* ngày công/.test(document.getElementById("kb-news-btn").textContent);'), 'dòng Tin làng đổi theo ngay, không mời chọn nữa');
   for (const c of ['vil:start:castle:0', 'vil:start:' + id + ':0', 'vil:up:' + id + ':3000', 'vil:start:', 'vil:xyz', 'vil:start:fusha:8000:9:9', 'vil:seen:']) { await js(`pycmd(${JSON.stringify(c)}); return 1;`); }
   await sleep(900); const b2 = await book();
   const offered = await js('return Garden._data().vil.opts.concat(Garden._data().vil.cur).includes("fusha");');

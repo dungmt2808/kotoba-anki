@@ -486,6 +486,17 @@ var GardenGreet = (function () {
       }
       drawNews(d);
     },
+    // 1.39: khởi công / xây xong / đã xem khánh thành → dòng của làng đổi theo
+    villageNews: function () {
+      const d = typeof Garden !== "undefined" && Garden._data ? Garden._data() : null, v = d && d.vil;
+      if (!d || !d.news || !v) { return; }
+      const old = (d.news.today || []).find((x) => x.id === "vil"), text = v.news || "";
+      if (!old || old.text === text) { return; }
+      const was = d.news.line && (d.news.line === old.short || d.news.line === old.text);
+      if (text) { old.text = text; old.short = text.charAt(0).toLowerCase() + text.slice(1); } else { d.news.today = d.news.today.filter((x) => x !== old); }
+      if (was) { d.news.line = text ? old.short : null; }
+      drawNews(d);
+    },
     isGreeting: () => !!greet && !greet.done,
     leave: leave,
     _state: () => (greet ? { who: greet.g.who, hi: greet.bub.querySelector(".kb-greet-hi").textContent, vi: greet.bub.querySelector(".kb-greet-vi").textContent,

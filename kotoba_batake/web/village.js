@@ -377,7 +377,7 @@ var GardenVillage = (function () {
     wait = false;
     if (!d || !res) { return; }
     if (res.wallet) { d.wallet = res.wallet; }
-    if (res.vil) { d.vil = res.vil; }
+    if (res.vil) { d.vil = res.vil; if (typeof GardenGreet !== "undefined" && GardenGreet.villageNews) { GardenGreet.villageNews(); } }
     if (res.life && d.life) { Object.keys(res.life).forEach((k) => { d.life[k] = res.life[k]; }); if (typeof GardenLife !== "undefined" && GardenLife.rethink) { GardenLife.rethink(); } }
     if (!res.ok) {
       msg = res.msg || ""; bad = !!msg;
