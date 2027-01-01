@@ -430,7 +430,7 @@ var GardenBe = (function () {
     pomo.b = Array.isArray(v.b) ? v.b.filter((k) => KINDS.indexOf(k) >= 0).slice(-3) : [];
     if (["hoc", "nghi", "doi"].indexOf(v.ph) < 0) { return; }
     pomo.ph = v.ph; pomo.pause = v.pause === true;
-    pomo.left = Math.max(1, Math.min(pomo.set * 60, +v.left || pomo.set * 60));
+    pomo.left = Math.max(1, Math.min(pomo.set * 60, typeof v.left === "number" && v.left >= 0 ? v.left : pomo.set * 60));      // 1.39.1: 0 = đóng vườn ở giây cuối, không phải "chưa có"
     pomo.until = Math.min(Date.now() + REST[pomo.set] * 60e3, +v.until || 0);
   }
   function save() {

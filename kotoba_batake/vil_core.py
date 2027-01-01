@@ -213,6 +213,10 @@ def accrue(st: dict[str, Any], today: _dt.date, counts: dict[str, int]) -> tuple
     bid = st["cur"]
     if not bid:
         return changed, []
+    if st["from"] and st["from"] > today.isoformat():
+        # 1.39.1: khởi công lúc đồng hồ máy chạy nhanh rồi chỉnh lại → trước đây đứng ở 0 công tới tận ngày đó
+        st["from"] = today.isoformat()
+        changed = True
     lo = max(_date(st["from"]) or today, today - _dt.timedelta(days=BACK_DAYS))
     if st["f"]:
         lo = max(lo, _date(st["f"]) + _dt.timedelta(days=1))

@@ -161,10 +161,12 @@ def align(surf: str, read: str, limit: int = 12) -> list[list[tuple[str, int, in
     if pos < len(surf):
         segs.append((False, surf[pos:]))
     out: list[list[tuple[str, int, int]]] = []
+    dead: set[tuple[int, int]] = set()          # 1.39.1: chỗ đã thử mà không đi tới cuối — không thử lại (câu dài, cách đọc lệch)
 
     def go(k: int, p: int, acc: list[tuple[str, int, int]]) -> None:
-        if len(out) >= limit:
+        if len(out) >= limit or (k, p) in dead:
             return
+        had = len(out)
         if k == len(segs):
             if p == len(read):
                 out.append(acc)
@@ -173,9 +175,11 @@ def align(surf: str, read: str, limit: int = 12) -> list[list[tuple[str, int, in
         if not is_run:
             if read.startswith(s, p):
                 go(k + 1, p + len(s), acc)
-            return
-        for e in range(p + 1, len(read) + 1):
-            go(k + 1, e, acc + [(s, p, e)])
+        else:
+            for e in range(p + 1, len(read) + 1):
+                go(k + 1, e, acc + [(s, p, e)])
+        if len(out) == had:
+            dead.add((k, p))
     if segs and read:
         go(0, 0, [])
     return out

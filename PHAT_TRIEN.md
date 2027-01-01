@@ -8,6 +8,8 @@ Cập nhật: 2026-11-17. Add-on **1.34.1** (1.34.1: Đuổi quạ so đáp án 
 
 ## 0. Đọc nhanh (cho phiên chat mới)
 
+> 01/01/2027 (khuya, sau 1.39.0): **1.39.1 — đọc lại mã 1.36.7 → 1.39.0, sửa 6 lỗi** (mục 2.6z36). Người dùng: "review chi tiết lại mã nguồn, xem có còn chỗ nào còn lỗi không … chạy thêm các bộ test ngoài bộ test có sẵn". Đáng kể nhất: danh sách của Nhà & Cửa hàng nhảy về đầu khi vườn cập nhật (có từ ≤ 1.25). Không đổi lưu trữ / config. Báo cáo: `docs/kiem_thu/1.39.1/BAO_CAO.md`. **Cách sửa Claude chọn, người dùng chưa xem.**
+>
 > 01/01/2027 (khuya): **1.39.0 — công trình của làng** (mục 2.6z35). Người dùng: "công trình của làng nhé … nhớ có test đầy đủ của các tính năng mới nha". Hai cảnh mới (Làng, Đồi trên làng), 12 công trình xây bằng **ngày ôn** (không phải chỉ bằng xu), mỗi lần chọn 1 trong 3, không phạt. Báo cáo: `docs/kiem_thu/1.39.0/BAO_CAO.md`. **Chi tiết Claude chọn, người dùng mới xem ba ảnh chụp giữa chừng.**
 >
 > 01/01/2027 (tối): **1.38.0 — nhà có tầng 2** (mục 2.6z34). Người dùng xem ba ảnh phác nới nhà rồi chọn: "Xây tầng 2". Ba gian mới ngay trên ba gian cũ — Phòng khách 3.000, Phòng sách 4.000, Gác mái 5.000 xu, xây từng gian, gian nào trước cũng được; 84 → 168 ô sàn. Báo cáo: `docs/kiem_thu/1.38.0/BAO_CAO.md`. **Chi tiết Claude chọn, người dùng chưa xem trên máy.**
@@ -455,6 +457,18 @@ Giờ thật / giờ game / cố định, 6 buổi trong ngày, thời tiết đ
 - **Tên gọi** (thử thật 09/11: Gemini đặt tên "Soncho" — phiên âm 村長 — cho ông trưởng làng, gọi quán là "Kotobaya", rồi báo Anh in "Mayor Soncho", "Grandma Hana"): lời nhắc dặn ông trưởng làng không có tên riêng, quán là "Quán Kotoba"; bảng tên của bước kể lại ghi Hana khoảng 30 tuổi (không "Grandma" / おばあさん); `story_core.fix_names_vi` đưa "Soncho" / "Kotobaya" về đúng tên trong bản gốc (truyện, tóm tắt, tin, mục thứ ba) trước khi lưu và kể lại; `clean_episode` sửa luôn phần tiếng Việt của bộ nhớ cũ (tóm tắt "quán trọ Kotobaya" của kỳ trước chính là chỗ Gemini học theo).
 - **Nhận xét Hay / Nhạt** (`ai.feedback_bases`): số viết từ truyện chung mang `"truyen_chung": true` trong `bao.json` → nhận xét vào `bao_chung/truyen.json`; số cũ (trước 1.25.2) → thư mục của báo đó, và cả `bao_chung` nếu kỳ ấy đã được chép sang (cùng kỳ, ngày, tóm tắt). Không bao giờ tạo `bao_chung` từ một nhận xét — trước đây bấm Nhạt ở số cũ trước lần viết đầu của 1.25.2 tạo `truyen.json` chung chỉ có một dòng, `migrate_story` thấy đã có nên không chép truyện cũ sang → truyện bắt đầu lại (tìm thấy khi chạy lại `e2e_123`).
 - Test: `core/test_1251.py` (viết lại: bản gốc + 3 báo cùng ngày với Gemini giả, thời tiết khớp `sky.js` 80 khung, nối kỳ / nối tin hôm sau, dự phòng khi bận / kể lại hỏng, chép bộ nhớ), `anki/e2e_1251.js` (48 kiểm tra), Gemini thật một ngày (bản gốc → Nhật N4 + Anh A2 + Việt) — `docs/kiem_thu/1.25.2/BAO_CAO.md`.
+
+### 2.6z36 Bản 1.39.1 — đọc lại mã 1.36.7 → 1.39.0 (01/01/2027)
+- **Danh sách Nhà & Cửa hàng nhảy về đầu** (`home.js renderList`): chỗ cuộn nay **trả ngay trong lệnh**, không hẹn `requestAnimationFrame`. Hẹn thì
+  có hai khe hở: dựng lại hai lần trong một khung hình (lần sau đọc phải 0), và cuộn đúng lúc đang hẹn (bị ghi đè). Viết chỗ dựng lại mới thì theo
+  cách này. Lộ ra vì `e2e_138.js` thỉnh thoảng trượt ở 23.10.1: **kịch bản chập chờn có thể là lỗi thật, đừng chỉ chạy lại**.
+- **Cảnh sân Ẩn** (`village.js hidden()`): giá trị của `ui.yard` là `full / still / dim / hide`, **không có `off`**. Đang Ẩn thì không khánh thành,
+  không gửi `vil:seen`; lời nhắc và Tin làng mở bảng Công trình, mở bảng = đã xem.
+- **Cảnh Đứng yên / Mờ** chỉ vẽ lại khi `stillDirty` hoặc mỗi 30 giây: lớp vẽ tạm (ruy băng, pháo giấy) không được vẽ ở hai chế độ này.
+- **Đồng hồ máy sai lúc khởi công** (`vil_core.accrue`): `from` ở tương lai → kéo về hôm nay (trước: đứng 0 công tới tận ngày đó).
+- **`ja_core.align`** nhớ chỗ đã thử mà không đi tới cuối (trước: câu dài có cách đọc lệch chạy theo cấp số nhân); 60.000 cặp ngẫu nhiên ra kết quả
+  y hệt bản cũ. **`be.js load`**: giờ học lưu lúc còn 0 giây là hết giờ, không phải "chưa có".
+- Test: `core/test_1391.py` + `.js`, `anki/e2e_1391.js`, `anki/e2e_cuon.js`; cả bốn đều đỏ trên gói 1.39.0.
 
 ### 2.6z35 Bản 1.39.0 — công trình của làng (01/01/2027)
 - **Luật** (`vil_core.py`, thuần Python): 12 công trình, 3 cỡ — nhỏ 6 ngày công / 1.500 xu, vừa 10 / 4.000, lớn 14 / 8.000; trang hoàng thêm
@@ -2036,6 +2050,8 @@ Kế hoạch + cách làm: **`KE_HOACH_VUON_3D.md`**. Phạm vi người dùng c
 ---
 
 ## 11. Lịch sử phiên bản
+- **1.39.1** (01/01/2027): sửa lỗi sau khi đọc lại mã — danh sách Nhà & Cửa hàng không nhảy về đầu, khánh thành khi cảnh sân Ẩn / Đứng yên / Mờ,
+  khởi công lúc đồng hồ máy chạy nhanh, chép chính tả câu dài, giờ học ở giây cuối. Không đổi lưu trữ / config.
 - **1.39.0** (01/01/2027): công trình của làng — cảnh Làng + Đồi trên làng, 12 công trình xây bằng ngày ôn, chọn 1 trong 3, trang hoàng, khánh
   thành, dân làng; 12 việc mới của StackChan; khoá mới `kotoba_batake_village`.
 - **1.38.0** (01/01/2027): nhà có tầng 2 — Phòng khách, Phòng sách, Gác mái xây từng gian; tường / sàn riêng; ◂ ▸ lên tầng; thú và StackChan

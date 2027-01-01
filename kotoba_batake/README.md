@@ -124,6 +124,13 @@ Sau khi trả lời có hiện cách đọc, Hán Việt, nghĩa (và cách dùn
 - **Hiệu ứng thành tích** (`web/joy.js`, Python tính `data.joy` = `more_core.joy_view`): **xong hết thẻ hôm nay** trong deck đang xem (`deck_due_tree` = 0 và hôm nay đã ôn ≥ 1 lượt) → cầu vồng trên ruộng và trên trời sân, giọt sương lấp lánh; **đạt mục tiêu ngày**; **cả vườn xanh tốt / ra hoa / trĩu quả** (≥ 5 cây, không cây nào héo, mọi cây từ Cây non / Ra hoa / Ra quả) → lá lấp lánh / cánh hoa anh đào bay / đốm sáng vàng bay lên; **mốc chuỗi ngày** (7, 14, 21, 30, 50, 75, 100, 150, 200, 250, 300, 365, 500, 730, 1000) → pháo hoa trên trời sân; **xong 3 nhiệm vụ** → đèn trời bay lên. Huy hiệu cạnh chú thích ruộng; dải chúc mừng + linh vật chúc mỗi thành tích **một lần mỗi ngày** (nhớ ở `localStorage kb-joy-<ngày>-<loại>`), đang ôn thẻ thì để dành tới khi đóng bảng ôn.
 - **Lưu trữ**: khoá collection mới `kotoba_batake_more` (`more_core.MORE_KEY`) — mục 4. Bản ≤ 1.13 ở máy khác không đọc khoá này nên không xoá được gì.
 
+### Mới ở 1.39.1: sửa lỗi sau khi đọc lại mã (01/01/2027)
+- **Nhà & Cửa hàng**: danh sách không còn nhảy về đầu khi vườn cập nhật lúc đang cuộn (lỗi có từ bản 1.25 hoặc trước đó).
+- **Công trình**: cảnh sân đang Ẩn thì lễ khánh thành chờ tới lúc hiện lại; cảnh Đứng yên / Mờ không còn dải ruy băng nằm lại; khởi công lúc
+  đồng hồ máy chạy nhanh rồi chỉnh lại thì vẫn được tính công.
+- **Chép chính tả tiếng Nhật**: câu rất dài có cách đọc lệch không làm vườn đứng. **Giờ học**: đóng vườn ở giây cuối không thành một giờ mới.
+- Không đổi lưu trữ / config.
+
 ### Mới ở 1.39.0: công trình của làng (01/01/2027)
 - **Hai cảnh mới** ở ◂ ▸: Làng và Đồi trên làng. 12 công trình: cầu đá, tiệm bánh mì, tháp đồng hồ, bến thuyền, đài phun nước, thư viện, cối xay
   gió, xích đu, giếng nước, nhà trên cây, nhà kính, đài thiên văn. Mỗi lần chọn một trong ba.

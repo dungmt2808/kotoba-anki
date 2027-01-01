@@ -22,6 +22,7 @@ var GardenVillage = (function () {
   function main() { const g = home(); return g && g.mainScene ? g.mainScene() : "yard"; }
   function ui(k) { return typeof GardenUI !== "undefined" && GardenUI.get ? GardenUI.get(k) : "full"; }
   function still() { return ui("yard") !== "full"; }
+  function hidden() { return ui("yard") === "hide"; }          // 1.39.1: ⚙ → Cảnh sân: Ẩn
   function sfx(n) { if (typeof GardenFX !== "undefined" && GardenFX.sound) { GardenFX.sound(n); } }
   
   function ddmm(s) { const p = String(s || "").split("-"); return p.length === 3 ? p[2] + "/" + p[1] + "/" + p[0] : ""; }
@@ -160,8 +161,8 @@ var GardenVillage = (function () {
   function over(ctx, S, ox, oy, sc, now, st) {
     if (!fest || now - fest.t0 > FEST_MS || def(fest.id).scene !== sc) { return; }
     const p = A.POS[fest.id], t = (now - fest.t0) / 1000, cx = p.x + p.w / 2, B = A.bx;
+    if (still()) { return; }          // 1.39.1: Đứng yên / Mờ chỉ vẽ lại mỗi 30 giây → dải ruy băng nằm lại trên công trình; chỉ báo bằng chữ
     if (t < 1.2) { const k = Math.min(1, t / 0.5), w = (p.w + 8) / 2 * (1 - Math.max(0, (t - 0.7) / 0.5)); [-1, 1].forEach((d) => B(ctx, ox + cx + (d > 0 ? 0 : -w), oy + p.b - 9, w * k, 3, A.C.red, S)); B(ctx, ox + cx - 2, oy + p.b - 11, 5, 6, A.C.gold, S); }
-    if (still()) { return; }
     for (let i = 0; i < 70; i++) {
       const q = t - 0.6 - hash(i * 1.7) * 2.6; if (q < 0 || q > 3) { continue; }
       const a = -Math.PI / 2 + (hash(i * 3.1) - 0.5) * 2.2, sp = 26 + hash(i * 5.9) * 26, x = cx + Math.cos(a) * sp * q * 0.9 + Math.sin(q * 5 + i) * 2, y = p.b - p.h * 0.7 + Math.sin(a) * sp * q + 15 * q * q;
@@ -400,12 +401,13 @@ var GardenVillage = (function () {
     if (!vil() || !A) { return; }
     const pop = build();
     closeCard(); msg = ""; bad = false; more = false; sel = "";
+    if (hidden()) { const v = vil(); v.show.forEach((id) => H.send("vil:seen:" + id)); v.show = []; }      // 1.39.1: sân Ẩn → xem ở bảng là đã xem, khỏi nhắc mãi
     if (pop.hidden) { pop.hidden = false; H.send("vil:get"); }
     render(); pop.scrollTop = 0;
   }
   function close() { const p = $("kb-vil-pop"); if (p) { p.hidden = true; } }
   function go(sc) { close(); closeCard(); const g = home(); if (g) { if (g.isOpen && g.isOpen()) { g.close(); } if (g.showMain) { g.showMain(sc); } } window.scrollTo(0, 0); sync(); }
-  function fromNews() { const v = vil(); if (!v) { return; } if (v.show.length) { go(def(v.show[0]).scene); return; } open(); }
+  function fromNews() { const v = vil(); if (!v) { return; } if (v.show.length && !hidden()) { go(def(v.show[0]).scene); return; } open(); }
   function sync() {
     const bar = $("kb-scene-bar");
     if (!bar) { return; }
@@ -436,12 +438,13 @@ var GardenVillage = (function () {
     if (!v || !v.show || !v.show.length || !idle()) { return; }
     const id = v.show[0], d = def(id), now = Date.now();
     if (fest && now - fest.t0 < FEST_MS) { return; }
-    if (main() === d.scene && ui("yard") !== "off") {
+    // 1.39.1: cảnh sân đang Ẩn thì để dành khánh thành (trước đây so nhầm với "off" → nổ lúc không ai thấy rồi ghi là đã xem)
+    if (main() === d.scene && !hidden()) {
       fest = { id: id, t0: now }; v.show = v.show.slice(1); sfx("harvest");
       const n = jn(id); if (H.toast) { H.toast("[i:sparkle] " + d.name + (n && n.t ? " · " + n.t : "") + " khánh thành!", null, 5000); }
       H.send("vil:seen:" + id); sync();
     } else if (sign !== v.show.join()) {
-      sign = v.show.join(); if (H.toast) { H.toast("[i:hammer] " + d.name + " xây xong rồi! Ra xem ▸", () => go(d.scene), 7000); }
+      sign = v.show.join(); if (H.toast) { H.toast("[i:hammer] " + d.name + " xây xong rồi! Ra xem ▸", () => (hidden() ? open() : go(d.scene)), 7000); }
     }
   }
   function renderData() { sync(); render(); }

@@ -100,7 +100,10 @@ result = 1`); await sleep(900); const npet = await js('return ((Garden._data().w
     // đưa đồng hồ thú chạy nhanh tới khi có con lên tầng 2
     await js('const d = Garden._data(); for (let i = 0; i < 600; i++) { window._pt = (window._pt || Date.now()) + 200; GardenPets.place(d, "house", window._pt, GardenSky.state(), null); } return 1;');
     const p = await js('const w = GardenPets.where("house").find((p) => p.x >= 1000); if (!w) return null; const v = GardenHome._floor().view, r = document.getElementById("kb-yard").getBoundingClientRect(); return { id: w.id, x: r.left + (v.ox + w.x - 1000) * v.S, y: r.top + (v.oy - 88 + w.y - 5) * v.S, out: [w.x, w.y] };');
-    if (!p) continue; tries++; await js('window._pt = undefined; return 1;'); await click(p.x, p.y); await sleep(250);
+    if (!p) continue;
+    // 1.39.1: thú đang đi sau thẻ "Hôm nay" thì cú bấm trúng thẻ (mở Lịch hoa) → đợi nó đi ra, đừng tính là trượt
+    if (!(await js(`const e = document.elementFromPoint(${p.x}, ${p.y}); return !!e && e.id === "kb-yard";`))) { await js('window._pt = (window._pt || Date.now()) + 20000; return 1;'); continue; }
+    tries++; await js('window._pt = undefined; return 1;'); await click(p.x, p.y); await sleep(250);
     const card = await js('const c = document.getElementById("kb-scene-card"); return c && !c.hidden ? c.innerText : "";'); const nm = { shiba: /Shiba/i, neko: /Mèo/i }[p.id]; if (nm && nm.test(card)) got = p.id + ' — ' + card.split('\n')[0]; if (tries > 25) break;
   }
   ok(npet >= 2 && got, 'bấm trúng thú ở tầng 2: ' + got + (hit ? '' : '')); await shot('05_thu');

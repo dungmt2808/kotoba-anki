@@ -4694,7 +4694,11 @@ var GardenHome = (function () {
   function renderList() {
     const list = $("kb-h-list"), a = document.activeElement;
     const kf = list && a && a.id && list.contains(a) && (a.tagName === "INPUT" || a.tagName === "TEXTAREA") ? { id: a.id, s: a.selectionStart, e: a.selectionEnd } : null;
+    const keep = list && list.getAttribute("data-tab") === tab ? list.scrollTop : 0;
     renderListBody();
+    // 1.39.1: trả chỗ cuộn ngay. Trước đây hẹn tới khung hình sau: dựng lại hai lần trong một khung hình (StackChan có sinh hoạt mới +
+    // vườn cập nhật) thì lần sau đọc phải 0, hoặc cuộn đúng lúc đang hẹn thì bị ghi đè → danh sách nhảy về đầu, nút sắp bấm chạy mất
+    if (list && list.scrollTop !== keep) { list.scrollTop = keep; }
     if (!kf) { return; }
     const b = document.getElementById(kf.id);
     if (!b || b === document.activeElement || !list.contains(b) || b.disabled) { return; }
@@ -4707,9 +4711,7 @@ var GardenHome = (function () {
     const list = $("kb-h-list");
     if (!list) { return; }
     const cat = catalog();
-    const keep = list.getAttribute("data-tab") === tab ? list.scrollTop : 0;
     list.setAttribute("data-tab", tab);
-    requestAnimationFrame(() => { list.scrollTop = keep; });
     list.textContent = "";
     if (tab !== "guest") { guestHi = null; }
     Array.prototype.forEach.call(document.querySelectorAll("#kb-home .kb-h-tab"), (b) => {
