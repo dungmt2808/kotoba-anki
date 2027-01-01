@@ -276,10 +276,10 @@ result = kb._daily_stats()`);
   ok(after.streak === 1 && after.reviews === 6, 'ôn một lượt sau khi cài: chuỗi 1 ngày (' + JSON.stringify(after) + ')');
   await reopen('', 1366, 860);
   ok(await js('return /1 ngày liền/.test(document.getElementById("kb-today-text").textContent);'), 'thẻ Hôm nay: "1 ngày liền"');
-  const cal = await py(KB + `m = kb.cal_month(""); y = kb.cal_year("")
-result = {"m": m["streak"], "y": y["streak"], "best": y["sum"]["best"], "days": y["sum"]["days"]}`);
+  const cal = await py(KB + `m = kb.cal_month(""); y = kb.cal_year(""); y0 = kb.cal_year(str(int(y["y"]) - 1))
+result = {"m": m["streak"], "y": y["streak"], "best": y["sum"]["best"], "days": y["sum"]["days"] + y0["sum"]["days"]}`);       // đầu tháng 1 thì các ngày ôn nằm ở năm trước
   ok(cal.m === 1 && cal.y === 1 && cal.best === 1, 'Lịch hoa: Ôn liền 1 ngày, Liền lâu nhất 1 ngày (' + JSON.stringify(cal) + ')');
-  ok(cal.days >= 30, 'Lịch hoa vẫn có hoa của các ngày ôn trước khi cài (' + cal.days + ' ngày trong năm nay)');
+  ok(cal.days >= 30, 'Lịch hoa vẫn có hoa của các ngày ôn trước khi cài (' + cal.days + ' ngày trong hai năm gần đây)');
   await js('if (typeof GardenCal !== "undefined") { GardenCal.open(); } return 1;'); await sleep(1200);
   const hud = await js('return [...document.querySelectorAll("#kb-cal .kb-g-chip, #kb-cal .kb-g-hud")].map((e) => e.textContent).join(" | ");');
   ok(/Ôn liền\s*1 ngày/.test(hud), 'Lịch hoa hiện "Ôn liền 1 ngày": ' + hud.slice(0, 90));

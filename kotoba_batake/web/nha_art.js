@@ -412,6 +412,193 @@ var GardenNhaArt = (function () {
         }
       },
     };
+    // ---------------------------------------------------------------- 1.38: ba gian tầng 2 theo kiểu nhà
+    // parlor: Phòng khách (chiếu, vách giấy / cửa lùa vẽ) · library: Phòng sách (ốp gỗ, sàn gỗ sẫm; cửa sổ như phòng chính do
+    // home.js vẽ) · attic: Gác mái (ván gỗ thô; xà chéo atticBeams + cửa trời do home.js vẽ). Xà trên cùng, nẹp chân tường
+    // cùng màu với tầng 1 của kiểu nhà đó.
+    const TRIM = {
+      classic: { beam: (c, x0, w) => { c(x0, 0, w, 5, "#6b3b1f"); c(x0, 1, w, 1, "#8a5030"); c(x0, 5, w, 1, P.k); },
+        foot: (c, x0, w) => { c(x0, 37, w, 3, "#efe0c6"); c(x0, 37, w, 1, "#fff8ea"); c(x0, 39, w, 1, P.k); }, wood: "#8a5030", hi: "#b0703e", dark: "#5a3018" },
+      minka: { beam: (c, x0, w) => { c(x0, 0, w, 5, "#3b2414"); for (let x = Math.ceil(x0 / 9) * 9; x < x0 + w; x += 9) { c(x, 2, 5, 1, "#5a3a22"); } c(x0, 5, w, 1, P.k); },
+        foot: (c, x0, w) => { c(x0, 37, w, 3, "#3b2414"); c(x0, 37, w, 1, "#5a3a22"); }, wood: "#4a2c18", hi: "#6b4226", dark: "#2b1a10" },
+      teahouse: { beam: (c, x0, w) => {
+          for (let y = 0; y < 4; y += 2) { for (let x = Math.floor(x0 / 4) * 4; x < x0 + w; x += 4) { const o = ((y / 2) % 2) * 2; c(x + o, y, 2, 2, "#caa56c"); c(x + 2 - o, y, 2, 2, "#b38b52"); } }
+          c(x0, 4, w, 1, "#8a6238"); c(x0, 5, w, 1, "#5a3a22");
+        },
+        foot: (c, x0, w) => { c(x0, 37, w, 3, "#8a6238"); c(x0, 37, w, 1, "#a87a4a"); }, wood: "#a87a4a", hi: "#c4955e", dark: "#7a5530" },
+      castle: { beam: (c, x0, w) => {
+          c(x0, 0, w, 5, "#1f1f33"); c(x0, 4, w, 1, "#e9b949"); c(x0, 5, w, 1, P.k);
+          for (let x = Math.ceil((x0 - 12) / 24) * 24 + 12; x < x0 + w; x += 24) { if (x >= x0) { c(x - 1, 1, 3, 3, "#e9b949"); c(x, 2, 1, 1, "#a37a1f"); } }
+        },
+        foot: (c, x0, w) => { c(x0, 37, w, 3, "#1f1f33"); c(x0, 37, w, 1, "#e9b949"); }, wood: "#2a2436", hi: "#4a4468", dark: "#15151f" },
+    };
+    // ván đứng (w: bề ngang một tấm), vân + mắt gỗ rải rác
+    function planksV(c, x0, x1, y0, y1, tones, ln, w) {
+      for (let x = Math.floor(x0 / w) * w; x < x1; x += w) {
+        const a = Math.max(x0, x), b = Math.min(x1, x + w), tone = tones[Math.floor(hs(x, 3, 141) * tones.length)];
+        if (b <= a) { continue; }
+        c(a, y0, b - a, y1 - y0, tone);
+        if (x >= x0) { c(x, y0, 1, y1 - y0, ln); }
+        if (x + 1 >= x0 && x + 1 < x1) { c(x + 1, y0, 1, y1 - y0, lt(tone, 0.14)); }
+        const ky = y0 + 3 + Math.floor(hs(x, 5, 142) * Math.max(1, y1 - y0 - 7));
+        if (hs(x, 7, 143) > 0.55 && x + 5 <= x1 && x + 3 >= x0) { c(x + 3, ky, 2, 2, dk(tone, 0.2)); c(x + 3, ky, 1, 1, dk(tone, 0.38)); }
+      }
+    }
+    // ván ngang
+    function planksH(c, x0, x1, y0, y1, tones, ln, h) {
+      for (let y = y0, r = 0; y < y1; y += h, r++) {
+        const hh = Math.min(h, y1 - y);
+        for (let x = Math.floor(x0 / 48) * 48 - (r % 2) * 24; x < x1; x += 48) {
+          const a = Math.max(x0, x), b = Math.min(x1, x + 48), tone = tones[Math.floor(hs(x, r, 145) * tones.length)];
+          if (b <= a) { continue; }
+          c(a, y, b - a, hh, tone); c(a, y, b - a, 1, lt(tone, 0.14));
+          if (x >= x0) { c(x, y, 1, hh, ln); c(x + 2, y + 2, 1, 1, dk(tone, 0.35)); }
+          const gx = x + 9 + Math.floor(hs(x, r, 146) * 26);
+          if (gx >= x0 && gx + 7 <= x1 && hh > 3) { c(gx, y + Math.floor(hh / 2), 7, 1, dk(tone, 0.1)); }
+        }
+        c(x0, y + hh - 1, x1 - x0, 1, ln);
+      }
+    }
+    // ô thoáng ranma: nan gỗ trên nền giấy + thanh ngang dưới
+    function ranma(c, x0, x1, paper, slat, rail, railHi) {
+      c(x0, 6, x1 - x0, 5, paper); for (let x = Math.ceil(x0 / 3) * 3; x < x1; x += 3) { c(x, 6, 1, 5, slat); }
+      c(x0, 8, x1 - x0, 1, slat);
+      c(x0, 11, x1 - x0, 2, rail); c(x0, 11, x1 - x0, 1, railHi);
+    }
+    // vách giấy shoji (y 13–37): khung từng cánh 24 ô, nan mảnh, chân ván
+    function shojiWall(c, x0, x1, t) {
+      c(x0, 13, x1 - x0, 24, t.paper);
+      for (let y = 13; y < 32; y++) { for (let x = x0; x < x1; x++) { if (hs(x, y, 151) > 0.975) { c(x, y, 1, 1, t.fleck); } } }
+      for (let x = Math.floor(x0 / 6) * 6; x < x1; x += 6) { if (x >= x0) { c(x, 13, 1, 19, t.slat); } }
+      [18, 25].forEach((y) => c(x0, y, x1 - x0, 1, t.slat));
+      c(x0, 32, x1 - x0, 5, t.board); c(x0, 32, x1 - x0, 1, t.frame);
+      for (let x = Math.floor(x0 / 24) * 24; x < x1; x += 24) {
+        if (x >= x0) { c(x, 13, 2, 24, t.frame); c(x, 13, 1, 24, t.hi); }
+        if (x + 21 >= x0 && x + 21 < x1) { c(x + 21, 25, 1, 3, t.frame); }
+      }
+    }
+    const UPPER = {
+      parlor: {
+        classic: function (c, x0, x1) {
+          ranma(c, x0, x1, "#fff6e2", "#a8703c", "#8a5030", "#b0703e");
+          shojiWall(c, x0, x1, { paper: "#fffaf0", fleck: "#f6ecd6", slat: "#d9b98c", frame: "#8a5030", hi: "#b0703e", board: "#e2b98a" });
+          tatami(c, x0, x1, { mat: "#cfdb92", mat2: "#c2cf82", heri: "#7a3b2a" });
+        },
+        minka: function (c, x0, x1) {          // cửa lùa vẽ thuỷ mặc: núi xa, sương, trăng non
+          ranma(c, x0, x1, "#efe3c4", "#5a3a22", "#4a2c18", "#6b4226");
+          c(x0, 13, x1 - x0, 24, "#f2e9d3");
+          for (let x = x0; x < x1; x++) {
+            const a = 24 + Math.round(4 * Math.sin(x / 19 + 1) + 2 * Math.sin(x / 7)), b = 29 + Math.round(3 * Math.sin(x / 13 + 4) + 1.5 * Math.sin(x / 5));
+            c(x, a, 1, 37 - a, "#c9cdc8"); c(x, a, 1, 1, "#8f9a9c"); c(x, b, 1, 37 - b, "#8b979b"); c(x, b, 1, 1, "#5b686e");
+          }
+          [[10, 27, 20], [54, 31, 26], [96, 26, 22], [124, 32, 16]].forEach(([x, y, w]) => { const a = Math.max(x0, x), b = Math.min(x1, x + w); if (b > a) { c(a, y, b - a, 2, "#f7f1e0"); c(a + 2, y - 1, Math.max(0, b - a - 7), 1, "#f7f1e0"); } });
+          [[84, 15], [20, 16], [27, 18], [116, 17]].forEach(([x, y], i) => { if (x >= x0 && x + 5 < x1) { if (!i) { disc2(c, x, y, "#e8d9a8"); } else { c(x, y, 2, 1, "#3a4448"); c(x + 2, y + 1, 1, 1, "#3a4448"); c(x + 3, y, 2, 1, "#3a4448"); } } });
+          for (let x = Math.floor(x0 / 36) * 36; x <= x1; x += 36) {
+            if (x >= x0 && x < x1) { c(x, 13, 1, 24, "#2b1a10"); }
+            if (x + 32 >= x0 && x + 32 < x1) { c(x + 32, 24, 2, 3, "#2b1a10"); }
+          }
+          tatami(c, x0, x1, { mat: "#d6cd88", mat2: "#cbc07a", heri: "#4a2430" });
+        },
+        teahouse: function (c, x0, x1) {
+          straw(c, x0, x1, 6, 16, "#dfc79a", "#c6a972", "#efdfba");
+          c(x0, 15, x1 - x0, 2, "#8a6238"); c(x0, 15, x1 - x0, 1, "#b88a58");
+          c(x0, 17, x1 - x0, 20, "#faf5e6");
+          for (let x = Math.floor(x0 / 8) * 8; x < x1; x += 8) { if (x >= x0) { c(x, 17, 1, 15, "#c9ab7a"); } }
+          [22, 27].forEach((y) => c(x0, y, x1 - x0, 1, "#c9ab7a"));
+          c(x0, 32, x1 - x0, 5, "#caa56c");
+          for (let x = Math.floor(x0 / 4) * 4; x < x1; x += 4) { if (x >= x0) { c(x, 32, 1, 5, "#a9844c"); } }
+          for (let x = Math.floor(x0 / 24) * 24; x < x1; x += 24) { if (x >= x0) { c(x, 17, 2, 20, "#8a6238"); c(x, 17, 1, 20, "#a87a4a"); } }
+          tatami(c, x0, x1, { mat: "#dcd291", mat2: "#d0c47f", heri: "#3f5a3a" });
+        },
+        castle: function (c, x0, x1, W0) {     // cửa lùa lá vàng: hạc trắng bay qua mây
+          c(x0, 6, x1 - x0, 5, "#f7f3ea"); c(x0, 11, x1 - x0, 2, "#1f1f33"); c(x0, 12, x1 - x0, 1, "#e9b949");
+          c(x0, 13, x1 - x0, 24, "#e6c35c");
+          for (let y = 13; y < 37; y += 8) { for (let x = Math.floor(x0 / 8) * 8; x < x1; x += 8) { if (x >= x0) { if (hs(x, y, 155) > 0.55) { c(x, y, Math.min(8, x1 - x), Math.min(8, 37 - y), "#ecce72"); } c(x, y, 1, Math.min(8, 37 - y), "#d6ad48"); } } c(x0, y, x1 - x0, 1, "#d6ad48"); }
+          for (let x = x0; x < x1; x++) { const a = 31 + Math.round(2 * Math.sin(x / 11) + 1.5 * Math.sin(x / 5 + 2)); c(x, a, 1, 37 - a, "#3d5a80"); c(x, a, 1, 1, "#a9c4e0"); if ((x + a) % 9 === 0) { c(x, a + 2, 2, 1, "#6f8fb5"); } }
+          const crane = (px, py, f) => {
+            const d = (x, y, w, h, col) => { const X = f ? px + 16 - x - w : px + x; if (X >= x0 && X + w <= x1) { c(X, py + y, w, h, col); } };
+            d(0, 4, 4, 1, "#1b1b2f"); d(4, 3, 3, 1, "#ffffff"); d(6, 2, 6, 2, "#ffffff"); d(12, 2, 3, 1, "#ffffff"); d(15, 2, 1, 1, "#e9793a"); d(13, 1, 1, 1, "#d8323c");
+            d(5, 0, 5, 2, "#ffffff"); d(4, -1, 3, 1, "#1b1b2f"); d(7, 4, 4, 2, "#f2f2f2"); d(8, 6, 2, 1, "#1b1b2f");
+          };
+          crane(12, 18, false); crane(52, 15, false); crane(Math.max(92, W0 - 46), 20, true);
+          [[30, 25, 16], [72, 22, 14], [108, 16, 12]].forEach(([x, y, w]) => { if (x >= x0 && x + w <= x1) { c(x, y, w, 2, "#f6e3a0"); c(x + 2, y - 1, w - 6, 1, "#f6e3a0"); } });
+          for (let x = Math.floor(x0 / 36) * 36; x < x1; x += 36) { if (x >= x0) { c(x, 13, 1, 24, "#1f1f33"); } if (x + 33 >= x0 && x + 33 < x1) { c(x + 33, 25, 2, 3, "#1f1f33"); } }
+          tatami(c, x0, x1, { mat: "#d9cf8c", mat2: "#cec27c", heri: "#1f2f55", dot: "#e9b949" });
+        },
+      },
+      library: {
+        classic: function (c, x0, x1) {        // tường xanh rêu kẻ sọc mờ, ốp gỗ nâu từng ô
+          c(x0, 6, x1 - x0, 17, "#7f9f86"); c(x0, 6, x1 - x0, 1, "#96b39c");
+          for (let x = Math.floor(x0 / 8) * 8; x < x1; x += 8) { const a = Math.max(x0, x), b = Math.min(x1, x + 3); if (b > a) { c(a, 7, b - a, 16, "#88a78f"); } }
+          for (let y = 10, r = 0; y < 22; y += 6, r++) { for (let x = Math.floor(x0 / 16) * 16 + 5 + (r % 2) * 8; x < x1; x += 16) { if (x >= x0 && x + 1 < x1) { c(x, y, 1, 2, "#d9c27a"); } } }
+          panel(c, x0, x1, 23, "#a5683c", "#c08552", "#7a4a28");
+          woodFloor(c, x0, x1, { fl: ["#8a5a38", "#7d5030", "#966441"], ln: "#54331f" }, 6);
+        },
+        minka: function (c, x0, x1) {
+          speckle(c, x0, x1, 6, 22, "#e6d2a6", "#d3ba86", "#f2e4c4", 7);
+          c(x0, 21, x1 - x0, 2, "#4a2c18"); c(x0, 21, x1 - x0, 1, "#6b4226");
+          planksH(c, x0, x1, 23, 37, ["#6e4a2e", "#64422a", "#785236"], "#3b2414", 5);
+          woodFloor(c, x0, x1, { fl: ["#5e4028", "#553822", "#69492f"], ln: "#33200f" }, 8);
+        },
+        teahouse: function (c, x0, x1) {
+          straw(c, x0, x1, 6, 30, "#c5c193", "#a9a470", "#dcd8b4");
+          c(x0, 28, x1 - x0, 1, "#6f8f3a");
+          for (let x = Math.floor(x0 / 3) * 3; x < x1; x += 3) { if (x >= x0) { c(x, 29, 2, 8, "#b9c77a"); c(x, 29, 1, 8, "#cddb92"); c(x + 2, 29, 1, 8, "#7f9a4a"); } }
+          [31, 35].forEach((y) => c(x0, y, x1 - x0, 1, "#6b5a3a"));
+          woodFloor(c, x0, x1, { fl: ["#c69a66", "#ba8d58", "#d1a874"], ln: "#936a3e" }, 8);
+        },
+        castle: function (c, x0, x1) {         // tường chàm, hoa văn vàng nhỏ, ốp gỗ sơn đen
+          c(x0, 6, x1 - x0, 18, "#2b3a66"); c(x0, 6, x1 - x0, 1, "#3d4f85");
+          for (let y = 9, r = 0; y < 22; y += 6, r++) { for (let x = Math.floor(x0 / 12) * 12 + 3 + (r % 2) * 6; x < x1; x += 12) { if (x >= x0 + 1 && x + 2 < x1) { c(x, y, 1, 3, "#c79a3a"); c(x - 1, y + 1, 3, 1, "#c79a3a"); c(x, y + 1, 1, 1, "#f3d98a"); } } }
+          c(x0, 23, x1 - x0, 1, "#e9b949");
+          panel(c, x0, x1, 24, "#2a2436", "#4a4468", "#15151f");
+          woodFloor(c, x0, x1, { fl: ["#5e3a24", "#54331f", "#6a432a"], ln: "#2e1c12" }, 6);
+        },
+      },
+      attic: {
+        classic: function (c, x0, x1) { planksV(c, x0, x1, 6, 37, ["#dca66c", "#d39a5e", "#e5b47c"], "#a8703c", 9); woodFloor(c, x0, x1, { fl: ["#c98f58", "#be834c", "#d49c66"], ln: "#94602f" }, 8); },
+        minka: function (c, x0, x1) {          // mặt trong mái rạ: bó rơm + đòn tre
+          straw(c, x0, x1, 6, 37, "#cfae6a", "#b08d48", "#e6cd90");
+          for (let y = 6; y < 37; y++) { for (let x = Math.floor(x0 / 3) * 3 + (y % 2); x < x1; x += 3) { if (x >= x0 && hs(x, y, 161) > 0.55) { c(x, y, 1, 1, "#b8954f"); } } }
+          [12, 21, 30].forEach((y) => { c(x0, y, x1 - x0, 2, "#a8a45a"); c(x0, y, x1 - x0, 1, "#c4c07a"); for (let x = Math.ceil(x0 / 17) * 17; x < x1; x += 17) { c(x, y, 1, 2, "#6f6b34"); } });
+          woodFloor(c, x0, x1, { fl: ["#6a4a30", "#5f4129", "#765438"], ln: "#3b2414" }, 8);
+        },
+        teahouse: function (c, x0, x1) {       // vách đan ajiro
+          for (let y = 6; y < 37; y += 4) { for (let x = Math.floor(x0 / 8) * 8; x < x1; x += 8) { const o = ((y - 6) / 4) % 2 ? 4 : 0; [[o, "#d2b078"], [(o + 4) % 8, "#b9945a"]].forEach(([dx, col]) => { const a = Math.max(x0, x + dx), b = Math.min(x1, x + dx + 4), h = Math.min(4, 37 - y); if (b > a) { c(a, y, b - a, h, col); c(a, y, b - a, 1, lt(col, 0.18)); } }); } }
+          woodFloor(c, x0, x1, { fl: ["#ebd3a4", "#e2c793", "#f0dcb2"], ln: "#c9a774" }, 8);
+        },
+        castle: function (c, x0, x1) {         // gác thiên thủ: ván sẫm, đinh vàng
+          planksV(c, x0, x1, 6, 37, ["#4d3a33", "#45332d", "#57433a"], "#2a1e1a", 10);
+          [10, 32].forEach((y) => { for (let x = Math.floor(x0 / 10) * 10 + 5; x < x1; x += 10) { if (x >= x0 && x < x1) { c(x, y, 1, 1, "#e9b949"); } } });
+          woodFloor(c, x0, x1, { fl: ["#54331f", "#4a2c1a", "#5e3a24"], ln: "#26160d" }, 8);
+        },
+      },
+    };
+    function disc2(c, x, y, col) { c(x + 1, y, 3, 1, col); c(x, y + 1, 5, 3, col); c(x + 1, y + 4, 3, 1, col); }
+    // ốp gỗ từng ô chìm (y0 → 37)
+    function panel(c, x0, x1, y0, base, hi, dark) {
+      c(x0, y0, x1 - x0, 37 - y0, base); c(x0, y0, x1 - x0, 1, hi); c(x0, y0 + 1, x1 - x0, 1, dark);
+      for (let x = Math.floor(x0 / 16) * 16; x < x1; x += 16) {
+        const a = Math.max(x0, x + 2), b = Math.min(x1, x + 14);
+        if (b - a < 3) { continue; }
+        c(a, y0 + 4, b - a, 37 - y0 - 6, dark); c(a + 1, y0 + 5, b - a - 1, 37 - y0 - 7, lt(base, 0.08)); c(a + 1, 37 - 3, b - a - 1, 1, hi);
+      }
+    }
+    function upperPaint(c, x0, x1, kind, W0, style) {
+      const t = TRIM[style] || TRIM.classic, w = x1 - x0;
+      UPPER[kind][UPPER[kind][style] ? style : "classic"](c, x0, x1, W0);
+      t.beam(c, x0, w); t.foot(c, x0, w);
+    }
+    // gác mái: hai góc mái xiên + xà chéo (vẽ sau giấy dán tường)
+    function atticBeams(c, W, style) {
+      const t = TRIM[style] || TRIM.classic;
+      for (let y = 6; y < 27; y++) {
+        const w = Math.round((27 - y) * 0.95);
+        c(0, y, w, 1, t.dark); c(W - w, y, w, 1, t.dark);
+        c(w, y, 3, 1, t.wood); c(W - w - 3, y, 3, 1, t.wood); c(w + 2, y, 1, 1, t.hi); c(W - w - 3, y, 1, 1, t.hi);
+      }
+    }
+    function wallOf(c, x0, x1, kind, W0, style) { if (UPPER[kind]) { upperPaint(c, x0, x1, kind, W0, style); } else { WALLS[style](c, x0, x1, kind, W0); } }
     const STYLES = Object.keys(WALLS);
     const cache = new Map();
 
@@ -677,13 +864,14 @@ var GardenNhaArt = (function () {
     }
     // 1.30.1: nền theo kiểu nhà của gian khác (Sàn Bếp cho phòng chính…) — id khớp decor_core.HOUSE; vẽ bằng chính hàm nền của
     // kiểu nhà đang dùng (gian nguồn), chỉ lấy phần tường hoặc phần sàn
-    const HOUSE_DECO = { w_hroom: "room", w_hkitchen: "kitchen", w_hbedroom: "bedroom", f_hroom: "room", f_hkitchen: "kitchen" };
+    const HOUSE_DECO = { w_hroom: "room", w_hkitchen: "kitchen", w_hbedroom: "bedroom", f_hroom: "room", f_hkitchen: "kitchen",
+      w_hparlor: "parlor", w_hlibrary: "library", w_hattic: "attic", f_hparlor: "parlor", f_hlibrary: "library", f_hattic: "attic" };      // 1.38
     // deco = {wall: id | null, floor: id | null, tiles: {t<n>: [16 hàng]}} — id lạ (bản mới hơn) thì giữ nền theo kiểu nhà
     function decoPaint(c, x0, x1, deco, style, W0) {
       if (!deco) { return; }
       const g = c.ctx;
       const clip = (y0, y1, fn) => { g.save(); g.beginPath(); c.rect(x0, y0, x1 - x0, y1 - y0); g.clip(); try { fn(); } finally { g.restore(); } };
-      const house = (id) => WALLS[STYLES.indexOf(style) >= 0 ? style : "classic"](c, x0, x1, HOUSE_DECO[id], W0 || x1);
+      const house = (id) => wallOf(c, x0, x1, HOUSE_DECO[id], W0 || x1, STYLES.indexOf(style) >= 0 ? style : "classic");
       if (deco.wall) {
         const t = deco.tiles && deco.tiles[deco.wall];
         if (HOUSE_DECO[deco.wall] && deco.wall[0] === "w") { clip(WT, WB, () => house(deco.wall)); }
@@ -706,8 +894,9 @@ var GardenNhaArt = (function () {
       const c = (x, y, w, h, col) => box(ctx, ox + x, oy + y, w, h, col, S);
       c.ctx = ctx;
       c.rect = (x, y, w, h) => ctx.rect(Math.round((ox + x) * S), Math.round((oy + y) * S), Math.round(w * S), Math.round(h * S));
-      WALLS[style](c, 0, W, kind, W);
+      wallOf(c, 0, W, kind, W, style);
       decoPaint(c, 0, W, deco, style, W);
+      if (kind === "attic") { atticBeams(c, W, style); }
       shade(c, 0, W);
     }
     // ô mẫu cho cửa hàng: vẽ một mảnh w × h của mẫu (slot: wall / floor) vào (ox, oy)
@@ -722,7 +911,7 @@ var GardenNhaArt = (function () {
         else if (DECO[id]) { DECO[id](c, 0, w); }
       } finally { ctx.restore(); }
     }
-    // nền một gian (kind: room / kitchen / bedroom) theo kiểu nhà; W: bề ngang gian (phòng chính 160, gian bên 144)
+    // nền một gian (kind: room / kitchen / bedroom / parlor / library / attic) theo kiểu nhà; W: bề ngang gian (phòng chính 160, gian bên 144)
     // 1.30: deco (tuỳ chọn) = giấy dán tường / sàn riêng của gian này
     function bg(ctx, S, ox, oy, kind, W, Hh, FLOOR, style, deco) {
       style = STYLES.indexOf(style) >= 0 ? style : "classic";
@@ -731,7 +920,7 @@ var GardenNhaArt = (function () {
       const key = kind + "|" + style + "|" + W + "|" + px + "|" + decoKey(deco);
       let cv = cache.get(key);
       if (!cv) {
-        if (cache.size > 40) { cache.clear(); }
+        if (cache.size > 64) { cache.clear(); }
         cv = document.createElement("canvas");
         cv.width = W * px; cv.height = HH * px;
         const g = cv.getContext("2d");

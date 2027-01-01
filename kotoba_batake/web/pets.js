@@ -58,10 +58,30 @@ var GardenPets = (function () {
   // 1.30.1: cả nhà 3 gian — mỗi gian một đoạn sàn (chừa cột ngăn gian). Người dùng: "mấy con thú có chạy ngang hẳn qua nhà
   // luôn, nhìn không hợp lý" → thú đi dạo trong gian mình đang ở, thỉnh thoảng mới sang gian bên (qua cửa giữa hai gian);
   // gian chưa mở rộng (tối) thì không vào.
-  const HSEG = { kitchen: [10, 134], room: [158, 298], bedroom: [322, 446] };
+  // 1.38: tầng 2 ở toạ độ ảo x + 1000 (home.js vẽ dời về đúng chỗ). Sang tầng khác, hoặc sang gian tầng 2 không liền (chưa xây
+  // Phòng sách ở giữa) thì đi ra mép trước, mờ dần rồi hiện ra ở gian kia (như vừa lên / xuống cầu thang) — không đi xuyên tường.
+  const HSEG = { kitchen: [10, 134], room: [158, 298], bedroom: [322, 446], parlor: [1010, 1134], library: [1158, 1298], attic: [1322, 1446] };
   function houseSegs(data) {
     const h = data && data.wallet && data.wallet.home, rooms = (h && Array.isArray(h.rooms)) ? h.rooms : [];
-    return ["kitchen", "room", "bedroom"].filter((k) => k === "room" || rooms.indexOf(k) >= 0).map((k) => HSEG[k]);
+    return Object.keys(HSEG).filter((k) => k === "room" || rooms.indexOf(k) >= 0).map((k) => HSEG[k]);
+  }
+  // hai gian đi bộ thẳng tới nhau được: cùng tầng, mọi gian ở giữa đều mở (khe giữa hai gian liền nhau: 24)
+  function joined(segs, a, b) {
+    const i = segs.indexOf(a), j = segs.indexOf(b);
+    for (let k = Math.min(i, j); k < Math.max(i, j); k++) { if (segs[k + 1][0] - segs[k][1] > 30) { return false; } }
+    return true;
+  }
+  const STAIR_MS = 420;         // mờ dần / hiện dần
+  function goTo(a, x, y, then, until, now, scene, data) {
+    if (scene === "house") {
+      const segs = houseSegs(data);
+      if (!joined(segs, segOf(segs, a.x), segOf(segs, x))) {
+        a.dest = { x: x, y: y, then: then };
+        a.tx = a.x; a.ty = 86; a.act = "walk"; a.then = "stairs"; a.until = now + 12000;
+        return;
+      }
+    }
+    a.tx = x; a.ty = y; a.act = "walk"; if (then) { a.then = then; } a.until = until;
   }
   function segOf(segs, x) {
     let best = segs[0], bd = Infinity;
@@ -80,8 +100,10 @@ var GardenPets = (function () {
         act: "sit", until: 0, tx: 0, ty: 0, hop: 0, fx: [] };
     }
     if (scene === "house") {          // gian chưa mở (dữ liệu đổi, hồ sơ khác): đưa về phần nhà đang mở; cửa giữa hai gian mở thì đi qua được
-      const segs = houseSegs(data), lo = segs[0][0], hi = segs[segs.length - 1][1];
-      if (a.x < lo - 2 || a.x > hi + 2) { a.x = Math.max(lo, Math.min(hi, a.x)); a.tx = a.x; }
+      const segs = houseSegs(data), g = segOf(segs, a.x);
+      const inDoor = segs.some((s, i) => i && s[0] - segs[i - 1][1] <= 30 && a.x >= segs[i - 1][1] && a.x <= s[0]);
+      if (!inDoor && (a.x < g[0] - 2 || a.x > g[1] + 2)) { a.x = Math.max(g[0], Math.min(g[1], a.x)); a.tx = a.x; a.stairs = null; a.dest = null; }
+      if (a.dest && !segs.some((s) => a.dest.x >= s[0] - 1 && a.dest.x <= s[1] + 1)) { a.dest = null; a.until = 0; }
     }
     return a;
   }
@@ -122,7 +144,7 @@ var GardenPets = (function () {
     if (night) {
       const bed = a.bedAt && now - a.bedAt < 600000 ? null : favSpot(p, "sleep", scene, spots, data);
       if (bed && Math.hypot(bed.x - a.x, bed.y - a.y) > 3 && (p.id !== "neko" || Math.random() < 0.8)) {
-        a.tx = bed.x; a.ty = bed.y; a.act = "walk"; a.then = "sleep"; a.bedAt = now; a.until = now + 20000; return;
+        a.bedAt = now; goTo(a, bed.x, bed.y, "sleep", now + 20000, now, scene, data); return;
       }
     }
     if (night && p.id !== "neko") { a.act = "sleep"; a.until = now + 8000; return; }
@@ -135,24 +157,34 @@ var GardenPets = (function () {
     }
     if (p.state !== "hungry" && Math.random() < 0.3) {       // ghé chỗ ưa thích rồi ngồi chơi một lúc
       const fav = favSpot(p, "day", scene, spots, data);
-      if (fav && Math.hypot(fav.x - a.x, fav.y - a.y) > 6) { a.tx = fav.x; a.ty = fav.y; a.act = "walk"; a.then = "sit"; a.until = now + 20000; return; }
+      if (fav && Math.hypot(fav.x - a.x, fav.y - a.y) > 6) { goTo(a, fav.x, fav.y, "sit", now + 20000, now, scene, data); return; }
     }
     const lazy = p.id === "kame" || p.id === "neko" ? 0.25 : 0.12;
     if (Math.random() < lazy) { a.act = "sleep"; a.until = now + rnd(5000, 12000); return; }
     if (Math.random() < 0.4) { a.act = "sit"; a.until = now + rnd(1800, 5000); return; }
     const far = p.id === "shiba" ? 120 : p.id === "kame" ? 30 : 70;
     const fx = a.x >= r.x0 && a.x <= r.x1 ? a.x : rnd(r.x0, r.x1);         // sang gian khác: chọn chỗ trong gian đó
-    a.tx = Math.max(r.x0, Math.min(r.x1, fx + rnd(-far, far)));
-    a.ty = Math.max(r.y0, Math.min(r.y1, a.y + rnd(-14, 14)));
-    a.act = "walk"; a.until = now + Math.max(15000, Math.abs(a.tx - a.x) / (SPEED[p.id] || 6) * 1000 * 1.8);     // đi xa (sang gian khác): đủ thời gian tới nơi
+    const wx = Math.max(r.x0, Math.min(r.x1, fx + rnd(-far, far))), wy = Math.max(r.y0, Math.min(r.y1, a.y + rnd(-14, 14)));
+    goTo(a, wx, wy, "", now + Math.max(15000, Math.abs(wx - a.x) / (SPEED[p.id] || 6) * 1000 * 1.8), now, scene, data);     // đi xa (sang gian khác): đủ thời gian tới nơi
   }
 
   function step(a, p, dt, now, st, scene, spots, data) {
-    if (now >= a.until) { a.then = ""; choose(a, p, now, st, scene, spots, data); }
+    if (a.stairs) {                    // 1.38: đang lên / xuống tầng
+      const k = now - a.stairs.t, d = a.dest;
+      if (k < 0 || k > 5000 || !d) { a.stairs = null; a.until = 0; }
+      else if (k >= STAIR_MS && !a.stairs.up) {
+        const g = segOf(houseSegs(data), d.x);
+        a.stairs.up = true; a.x = Math.max(g[0], Math.min(g[1], d.x + (hash(now) > 0.5 ? 14 : -14))); a.y = 86;
+        a.tx = d.x; a.ty = d.y; a.dir = d.x >= a.x ? 1 : -1;
+      } else if (k >= STAIR_MS * 2) { a.stairs = null; a.dest = null; a.act = "walk"; a.then = d.then || ""; a.until = now + 20000; }
+      if (a.stairs) { a.act = "walk"; return; }
+    }
+    if (now >= a.until) { a.then = ""; a.dest = null; choose(a, p, now, st, scene, spots, data); }
     if (a.act === "walk") {
       const dx = a.tx - a.x, dy = a.ty - a.y, d = Math.hypot(dx, dy);
       const sp = (SPEED[p.id] || 6) * (p.state === "hungry" ? 0.6 : 1) * ((st && st.rain && p.id === "ahiru") ? 1.6 : 1);
       if (d < 1) {
+        if (a.then === "stairs") { a.stairs = { t: now, up: false }; a.then = ""; a.until = now + 20000; return; }
         if (a.then === "sleep") { a.act = "sleep"; a.until = now + rnd(9000, 16000); }
         else { a.act = "sit"; a.until = now + (a.then === "sit" ? rnd(5000, 11000) : rnd(1500, 4000)); }
         a.then = "";
@@ -229,9 +261,10 @@ var GardenPets = (function () {
     const h = rows.length, w = rows[0].length;
     const hop = a.hop > 0 ? Math.round(Math.sin(a.hop * Math.PI) * 4) : 0;
     const x = ox + a.x - w / 2, y = oy + a.y - h - hop;
-    ctx.globalAlpha = 0.22; ctx.fillStyle = "#1b1b2f"; ctx.fillRect(Math.round((x + 2) * S), Math.round((oy + a.y - 1) * S), (w - 4) * S, S); ctx.globalAlpha = 1;
-    paint(ctx, rows, x, y, S, a.dir < 0);
-    if (p.tier >= 2) {     // thân thiết: khăn quàng đỏ
+    const sk = a.stairs ? Math.max(0, Math.min(1, Math.abs(1 - (now - a.stairs.t) / STAIR_MS))) : 1;          // 1.38: mờ đi rồi hiện ra khi đổi tầng
+    ctx.globalAlpha = 0.22 * sk; ctx.fillStyle = "#1b1b2f"; ctx.fillRect(Math.round((x + 2) * S), Math.round((oy + a.y - 1) * S), (w - 4) * S, S); ctx.globalAlpha = 1;
+    paint(ctx, rows, x, y, S, a.dir < 0, a.stairs ? sk : undefined);
+    if (p.tier >= 2 && !a.stairs) {     // thân thiết: khăn quàng đỏ
       const nx = a.dir < 0 ? x + 4 : x + w - 6, ny = y + (frameOf(a, p, now) === "sit" ? 7 : 7);
       ctx.fillStyle = "#ff4f6d"; ctx.fillRect(Math.round(nx * S), Math.round(ny * S), 2 * S, S);
       if (p.tier >= 3 && Math.floor(now / 300) % 5 === 0) { ctx.fillStyle = "#ffd23f"; ctx.fillRect(Math.round((x + w / 2) * S), Math.round((y - 2) * S), S, S); }

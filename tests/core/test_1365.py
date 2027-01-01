@@ -229,7 +229,9 @@ if names:
                "ai_core.py", "paper_core.py", "web/paper.js",                     # 1.36.7: chép chính tả, giọng đọc làm sau (test_1367.py)
                # 1.37.0: bé trên khung thẻ, giờ học, 26 món mới (test_137.py)
                "garden_core.py", "life_core.py", "lang_core.py", "more_core.py", "web/body.html", "web/garden.css", "web/garden.js",
-               "web/home.js", "web/life.js", "web/ui.js"}
+               "web/home.js", "web/life.js", "web/ui.js",
+               # 1.38.0: tầng 2 (test_138.py)
+               "decor_core.py", "le_core.py", "web/nha_art.js", "web/pets.js", "web/le.js", "web/le_noel.js"}
     ok(set(changed) <= allowed, "chỉ đổi: %s (ngoài danh sách: %s)" % (sorted(changed), sorted(set(changed) - allowed)))
 man = json.load(open(os.path.join(ADDON, "manifest.json"), encoding="utf-8"))
 ok(tuple(int(x) for x in man.get("human_version", "0").split(".")) >= (1, 36, 5), "manifest: ≥ 1.36.5 (" + man.get("human_version", "") + ")")

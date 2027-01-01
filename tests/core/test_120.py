@@ -292,7 +292,7 @@ ok(j.month_view(far[0], far[1], at, {}, {}, 30, None)["next"] == "", "tiến t�
 plain = j.month_view(at.year, at.month, at, c, {}, 30, None, plain=True)
 ok(all(x["sp"] == "goc" for x in plain["days"]), "Giao diện mùa Tắt → cây gốc của vườn")
 yv = j.year_view(at.year, at, c, store.months([(at.year, k) for k in range(1, 13)]), 30, j.first_review_day(col))
-ok(len(yv["months"]) == 12 and yv["sum"]["reviews"] >= 15 and yv["sum"]["mood"][0] == "met", "lịch năm: 12 tháng, tổng lượt, tâm trạng hay gặp")
+ok(len(yv["months"]) == 12 and yv["sum"]["reviews"] == sum(n["n"] if isinstance(n, dict) else n for d_, n in c.items() if str(d_)[:4] == str(at.year)) >= 12 and yv["sum"]["mood"][0] == "met", "lịch năm: 12 tháng, tổng lượt, tâm trạng hay gặp")
 ok(all(sum(s[1] for s in mo["strip"]) == j.month_days(at.year, mo["m"]) for mo in yv["months"]), "dải màu mỗi tháng phủ đủ số ngày")
 col.close()
 

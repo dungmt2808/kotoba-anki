@@ -559,7 +559,7 @@ NGOAI_LE = {
            "Onsen-Ei": "từ mượn (trứng onsen)", "Orakelzettel": "từ ghép (quẻ omikuji)", "Shoji-Wand": "từ mượn (vách shoji)",
            "Sikahirsch": "tên loài (hươu sika)", "Silberreiher": "tên loài (cò ngàng lớn)", "Snack": "từ mượn, Duden có",
            "Taiko-Trommel": "từ mượn (trống taiko)", "Takoyaki": "món ăn Nhật", "Tanabata": "lễ hội Nhật",
-           "Tatami-Matten": "từ mượn (chiếu tatami)", "Wow": "thán từ", "Wunschtäfelchen": "từ ghép (thẻ ước ema)",
+           "Tatami": "từ mượn (chiếu tatami)", "Tatami-Matten": "từ mượn (chiếu tatami)", "Wow": "thán từ", "Wunschtäfelchen": "từ ghép (thẻ ước ema)",
            "Yuzu": "tên quả", "Zikadenhülle": "từ ghép (xác ve sầu)", "streunende": "phân từ của streunen (Duden có)"},
     "fr": {"Hihi": "thán từ", "Kotoba": "tên làng", "Tanabata": "lễ hội Nhật", "kotatsu": "từ mượn tiếng Nhật",
            "shoji": "từ mượn tiếng Nhật", "sika": "tên loài (cerf sika)", "taiko": "từ mượn tiếng Nhật",

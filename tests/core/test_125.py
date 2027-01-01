@@ -85,7 +85,7 @@ data = st.load()
 ok(data["coins"] == 3000 and data["home"]["rooms"] == ["kitchen", "bedroom"] and data["home"]["kitchen"] == [] and data["home"]["bedroom"] == [],
    "2.000 xu → mở cả Bếp lẫn Phòng ngủ cùng lúc")
 ok("đã mở rộng rồi" in err(st.open_rooms) and st.load()["coins"] == 3000, "bấm đúp: báo đã mở, không trừ lần hai")
-ok("đã mở rộng rồi" in err(st.open_room, "kitchen") and "Không có gian" in err(st.open_room, "attic"),
+ok("đã mở rộng rồi" in err(st.open_room, "kitchen") and "Không có gian" in err(st.open_room, "cellar"),
    "lệnh cũ kèm id: gian đã mở → báo đã mở; gian lạ → lỗi")
 ok(read(d, "nha.json")["rooms"] == ["kitchen", "bedroom"], "NHA_KEY lưu cả hai gian")
 d2, st2 = fresh("open_old_cmd", coins=2000)
@@ -104,13 +104,13 @@ data["coins"] += 1; st3.save(data)
 ok(read(d3, "nha.json")["rooms"] == ["kitchen", "bedroom"], "lưu lại: NHA_KEY ghi cả hai gian")
 ok("đã mở rộng rồi" in err(st3.open_rooms), "đã có cả hai gian → không mua lại")
 d4, st4 = fresh("future")
-write(d4, "nha.json", {"v": 1, "rooms": ["kitchen", "attic"], "owned": {}, "places": {"attic": [{"id": "piano", "x": 0, "y": 1}]}})
+write(d4, "nha.json", {"v": 1, "rooms": ["kitchen", "cellar"], "owned": {}, "places": {"cellar": [{"id": "piano", "x": 0, "y": 1}]}})
 data = st4.load(); data["coins"] += 1; st4.save(data)
 n4 = read(d4, "nha.json")
-ok(st4.load()["home"]["rooms"] == ["kitchen", "bedroom"] and "attic" in n4["rooms"] and n4["places"].get("attic"),
+ok(st4.load()["home"]["rooms"] == ["kitchen", "bedroom"] and "cellar" in n4["rooms"] and n4["places"].get("cellar"),
    "gian lạ của bản sau giữ nguyên trong NHA_KEY, bản này hiện đủ hai gian mình biết")
 d5, st5 = fresh("none")
-write(d5, "nha.json", {"v": 1, "rooms": ["attic"], "owned": {}, "places": {}})
+write(d5, "nha.json", {"v": 1, "rooms": ["cellar"], "owned": {}, "places": {}})
 ok(st5.load()["home"]["rooms"] == [], "chỉ có gian lạ → chưa mở rộng (không tự mở)")
 
 print("== đổi kiểu nhà: ba gian chỉ đổi giao diện")

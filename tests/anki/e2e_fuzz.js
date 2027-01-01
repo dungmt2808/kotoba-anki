@@ -80,7 +80,7 @@ kb.open_garden(); result = 1`);
   console.log('danh mục: ' + cat.items.length + ' món, ' + cat.acts.length + ' việc · hạt ' + SEED + ' · ' + BATCHES + ' × ' + PER + ' lệnh');
 
   const JUNK = ['', 'x', '../..', '-1', '0', '99999999999', '1e9', 'NaN', 'null', 'undefined', '{}', '[]', '{"a":', 'ことば', '%00', 'a:b:c:d:e:f', ' ', '\\', '"', "'", 'A'.repeat(1800), '<b>x</b>', 'true', '3.5'];
-  const SCENES = ['yard', 'room', 'kitchen', 'bedroom', 'beach', 'shrine', 'festival', 'bamboo', 'onsen', 'station', 'u1', 'house', 'attic'];
+  const SCENES = ['yard', 'room', 'kitchen', 'bedroom', 'beach', 'shrine', 'festival', 'bamboo', 'onsen', 'station', 'u1', 'house', 'parlor', 'library', 'attic', 'cellar'];
   const ROOMS = ['room', 'kitchen', 'bedroom', 'attic', ''];
   const val = (good) => (rnd() < 0.72 ? pick(good) : pick(JUNK));
   const num = (a, b) => (rnd() < 0.8 ? String(int(a, b)) : pick(JUNK));

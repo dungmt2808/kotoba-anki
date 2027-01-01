@@ -50,7 +50,7 @@ Từ 1.36.3: **vẽ tay** — thẻ ✎ Vẽ trong xưởng thiệp để vẽ t
 
 ### Nhà & Cửa hàng
 
-Xây nhà từng bước, từ bãi đất trống tới gác mái có đèn lồng, rồi đổi kiểu nhà (nhà mái tranh minka, nhà trà chashitsu, lâu đài mini). Xây xong thì **mở rộng nhà** một lần (2.000 xu) được cả **Bếp** và **Phòng ngủ** hai bên phòng chính, với 12 món đồ riêng như tủ lạnh, nồi cơm, giường, đèn ngủ, dây đèn sao. Ba gian theo kiểu nhà đang dùng (nhà gỗ: giấy dán tường hoa, sàn gỗ; minka: tường đất, chiếu tatami, cửa lùa vẽ sóng; nhà trà: cửa sổ tròn, hốc tokonoma; lâu đài: vách lá vàng vẽ tùng, cửa sổ hình chuông), đổi kiểu nhà là đổi cả ba gian. Ở màn chính bấm ◂ ▸ sang cảnh **Trong nhà** để thấy cả ngôi nhà đứng giữa vườn, mèo đi lại khắp nhà. Trang trí sân, bày nội thất, nuôi thú, mở thêm 6 vùng mới như bãi biển hay đền thần. Thỉnh thoảng có **khách ghé vườn**, như chim sẻ, cáo hay hươu Nara, tuỳ đồ bạn đặt và tuỳ mùa. Khách đã gặp được ghi vào Album khách.
+Xây nhà từng bước, từ bãi đất trống tới mái nhà có đèn lồng, rồi đổi kiểu nhà (nhà mái tranh minka, nhà trà chashitsu, lâu đài mini). Xây xong thì **mở rộng nhà** một lần (2.000 xu) được cả **Bếp** và **Phòng ngủ** hai bên phòng chính, với 12 món đồ riêng như tủ lạnh, nồi cơm, giường, đèn ngủ, dây đèn sao. Ba gian theo kiểu nhà đang dùng (nhà gỗ: giấy dán tường hoa, sàn gỗ; minka: tường đất, chiếu tatami, cửa lùa vẽ sóng; nhà trà: cửa sổ tròn, hốc tokonoma; lâu đài: vách lá vàng vẽ tùng, cửa sổ hình chuông), đổi kiểu nhà là đổi cả ba gian. Ở màn chính bấm ◂ ▸ sang cảnh **Trong nhà** để thấy cả ngôi nhà đứng giữa vườn, mèo đi lại khắp nhà. Trang trí sân, bày nội thất, nuôi thú, mở thêm 6 vùng mới như bãi biển hay đền thần. Thỉnh thoảng có **khách ghé vườn**, như chim sẻ, cáo hay hươu Nara, tuỳ đồ bạn đặt và tuỳ mùa. Khách đã gặp được ghi vào Album khách.
 
 Mở bảng Nhà & Cửa hàng bằng nút **Nhà & Cửa hàng ▸** (hiện khi rê chuột lên vườn), nút **Nhà** trên cùng hoặc phím **N**. Bấm vào thú nuôi hay khách thì hiện một thẻ nhỏ có tên và nút vào xem; bấm chỗ khác trên vườn không mở cửa hàng.
 
@@ -60,7 +60,11 @@ Mở bảng Nhà & Cửa hàng bằng nút **Nhà & Cửa hàng ▸** (hiện kh
 |---|---|
 | ![Nhà & Cửa hàng, tab Trang trí sân](docs/anh/03_nha_trang_tri.png) | ![Trong nhà: kotatsu, bể cá, kệ sách, đèn andon, mèo ngủ](docs/anh/16_trong_nha.png) |
 
-![Nhà 3 gian ở màn chính: Bếp, phòng chính, Phòng ngủ, hai bên là vườn](docs/anh/18_nha_3_gian.png)
+**Tầng 2** (mới ở 1.38): mở rộng nhà xong thì xây tiếp được ba gian phía trên — **Phòng khách** trải chiếu tatami (3.000 xu), **Phòng sách** có cửa sổ (4.000 xu), **Gác mái** có cửa trời để nằm ngắm sao (5.000 xu). Xây từng gian, gian nào trước cũng được. Ở màn chính, cỡ cảnh Lớn thấy cả hai tầng; cỡ Vừa thì bấm ◂ ▸ để lên tầng.
+
+![Nhà hai tầng ở màn chính: Phòng khách, Phòng sách, Gác mái ở trên; Bếp, phòng chính, Phòng ngủ ở dưới](docs/anh/138_a_nha_hai_tang.png)
+
+![Hai tầng theo bốn kiểu nhà, lúc tối và lúc đang xây dở](docs/anh/138_b_kieu_nha.png)
 
 ![Ba gian theo 4 kiểu nhà: nhà gỗ mái đỏ, minka mái tranh, nhà trà, lâu đài mini](docs/anh/18b_nha_4_kieu.png)
 

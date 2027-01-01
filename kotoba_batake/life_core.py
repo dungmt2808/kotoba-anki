@@ -30,10 +30,11 @@ except ImportError:  # chạy test: thư mục add-on nằm trong sys.path
     import backup_core as backup  # type: ignore[no-redef]
 
 LIFE_KEY = "kotoba_batake_life"
-ROOMS = ("room", "kitchen", "bedroom")
+ROOMS = ("room", "kitchen", "bedroom", "parlor", "library", "attic")      # 1.38: + tầng 2
+ROOM_NAMES = {"parlor": "Phòng khách", "library": "Phòng sách", "attic": "Gác mái"}
 ZONES = ("beach", "shrine", "festival", "bamboo", "onsen", "station")
 OUTDOOR = ("yard",) + ZONES
-SCENE_RE = re.compile(r"^(yard|room|kitchen|bedroom|beach|shrine|festival|bamboo|onsen|station|u[1-9]\d?)$")
+SCENE_RE = re.compile(r"^(yard|room|kitchen|bedroom|parlor|library|attic|beach|shrine|festival|bamboo|onsen|station|u[1-9]\d?)$")
 DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 MAX_DAYS = 100000
 ALL_DAY = ((0.0, 24.0),)
@@ -47,7 +48,7 @@ GROUP_NAMES = dict(GROUPS)
 
 # Việc (thứ tự = thứ tự trong sổ). Các trường:
 #   name: tên tiếng Việt · ja / kana / vi: câu tiếng Nhật, cách đọc, nghĩa
-#   where: "home" (ba gian trong nhà) / "yard" / id vùng / "out" (mọi cảnh ngoài trời, cả vùng tự tạo)
+#   where: "home" (các gian trong nhà; "rooms": chỉ ở gian này — 1.38) / "yard" / id vùng / "out" (mọi cảnh ngoài trời, cả vùng tự tạo)
 #   need: cần một trong các món này đặt ở cảnh đó (StackChan đứng cạnh món đó); không có = không cần đồ
 #   pet: cần có thú nuôi đang ở trong nhà · hours: các khoảng giờ [từ, đến) · months: tháng (None = quanh năm)
 #   wx: any / dry (không mưa, không tuyết) / rain / snow / nosnow · w: trọng số khi chọn
@@ -137,6 +138,13 @@ ACTS: dict[str, dict[str, Any]] = {
               "need": ("tubanh",), "hours": ((14.5, 17.0), (19.5, 21.0)), "w": 14, "pose": "eat", "prop": "cake", "at": "side"},
     "bouenkyou": {"name": "Ngắm sao bằng kính", "ja": "望遠鏡をのぞく", "kana": "ぼうえんきょうをのぞく", "vi": "nhìn qua kính thiên văn", "where": "home",
                   "need": ("kinhthien",), "hours": ((19.5, 22.5),), "wx": "dry", "w": 18, "pose": "reach", "at": "side"},
+    # 1.38: việc riêng của ba gian tầng 2 (không cần món nào)
+    "gorogoro": {"name": "Nằm dài trên chiếu", "ja": "畳でごろごろする", "kana": "たたみでごろごろする", "vi": "nằm dài trên chiếu tatami", "where": "home",
+                 "rooms": ("parlor",), "hours": ((13.0, 16.0),), "w": 14, "pose": "sleep", "at": "spot"},
+    "honerabi": {"name": "Chọn sách", "ja": "本を選ぶ", "kana": "ほんをえらぶ", "vi": "chọn một cuốn sách", "where": "home",
+                 "rooms": ("library",), "hours": ((9.0, 11.5), (14.0, 17.5)), "w": 12, "pose": "read", "prop": "book", "at": "spot"},
+    "tenmado": {"name": "Ngắm sao trên gác", "ja": "天窓から星を見る", "kana": "てんまどからほしをみる", "vi": "ngắm sao qua cửa trời", "where": "home",
+                "rooms": ("attic",), "hours": ((19.5, 22.5),), "wx": "dry", "w": 24, "pose": "sit", "at": "window"},
     # ---------------------------------------------------------------- sân vườn
     "niwa": {"name": "Tưới vườn", "ja": "庭に水をまく", "kana": "にわにみずをまく", "vi": "tưới nước cho vườn", "where": "yard",
              "need": ("flowers", "sunflower", "bonsai", "hoagiay", "sakura", "momiji"), "hours": ((6.0, 9.0), (16.5, 18.0)),
@@ -269,7 +277,7 @@ def scene_ok(aid: str, scene: str) -> bool:
         return False
     w = a["where"]
     if w == "home":
-        return scene in ROOMS
+        return scene in (a.get("rooms") or ROOMS)
     if w == "out":
         return scene in OUTDOOR or is_uzone(scene)
     return scene == w
@@ -457,6 +465,8 @@ def hint(aid: str, item_names: dict[str, str] | None = None) -> str:
         parts.append("cần " + " / ".join(names[:3]) + ("…" if len(names) > 3 else ""))
     if a.get("pet"):
         parts.append("cần thú nuôi ở trong nhà")
+    if a.get("rooms"):
+        parts.append("ở " + " / ".join(ROOM_NAMES[r] for r in a["rooms"]))
     return " · ".join(parts)
 
 
@@ -466,7 +476,8 @@ def defs_view() -> dict[str, dict[str, Any]]:
         a = ACTS[aid]
         out[aid] = {"name": a["name"], "ja": a["ja"], "kana": a["kana"], "vi": a["vi"], "where": a["where"],
                     "need": list(a.get("need", ())), "hours": [list(h) for h in a["hours"]], "wx": a.get("wx", "any"),
-                    "w": int(a["w"]), "pose": a["pose"], "prop": a.get("prop", ""), "at": a["at"], "pet": bool(a.get("pet"))}
+                    "w": int(a["w"]), "pose": a["pose"], "prop": a.get("prop", ""), "at": a["at"], "pet": bool(a.get("pet")),
+                    "rooms": list(a.get("rooms", ()))}
     return out
 
 

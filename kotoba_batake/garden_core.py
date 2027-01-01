@@ -128,7 +128,7 @@ HOUSE_LEVELS = [
     ("Lợp mái", 400),
     ("Lắp cửa & cửa sổ", 550),
     ("Ống khói & bồn hoa", 800),
-    ("Gác mái & đèn lồng", 1200),
+    ("Cửa sổ mái & đèn lồng", 1200),      # 1.38: trước là "Gác mái & …" — nay Gác mái là một gian tầng 2
 ]
 ROOM_UNLOCK_LEVEL = 5
 YARD_COLS, YARD_ROWS, HOUSE_COLS = 16, 3, 4
@@ -315,6 +315,21 @@ SIDE_ROOMS = [
 NHA_PRICE = 2000                      # 1.25: mở rộng nhà một lần được cả hai gian (1.24: mỗi gian 2.000 xu)
 SIDE_IDS = tuple(r["id"] for r in SIDE_ROOMS)
 SIDE_COLS, SIDE_ROWS = 9, 4           # như phòng chính: hàng 0 là tường (gian bên không có cửa sổ)
+# ---- 1.38: tầng 2 — ba gian ngay trên ba gian cũ (người dùng 01/01/2027: "nhà hơi ít diện tích, không trang trí được gì
+# nhiều" → xem ba ảnh phác → "Xây tầng 2"). Xây từng gian, gian nào trước cũng được. Gian đã xây + đồ ở đó nằm cùng NHA_KEY
+# ("rooms" / "places"): bản 1.24 – 1.37 ở máy khác giữ hộ gian lạ (keep_foreign_nha — đã thử bằng mã 1.35.6 / 1.36.7 / 1.37).
+UP_ROOMS = [
+    {"id": "parlor", "name": "Phòng khách", "side": "left", "price": 3000, "desc": "Chiếu tatami, vách giấy shoji"},
+    {"id": "library", "name": "Phòng sách", "side": "mid", "price": 4000, "desc": "Ốp gỗ, cửa sổ nhìn ra vườn"},
+    {"id": "attic", "name": "Gác mái", "side": "right", "price": 5000, "desc": "Cửa trời rộng, tối nằm ngắm sao"},
+]
+UP_IDS = tuple(r["id"] for r in UP_ROOMS)
+INNER_IDS = SIDE_IDS + UP_IDS         # mọi gian trong nhà trừ phòng chính
+# số cột + các ô tường có cửa sổ (không treo đồ được) của từng gian; gian nào cũng 4 hàng (hàng 0 là tường)
+ROOM_GRID: dict[str, tuple[int, tuple[int, ...]]] = {
+    "room": (ROOM_COLS, ROOM_WINDOW), "kitchen": (SIDE_COLS, ()), "bedroom": (SIDE_COLS, ()),
+    "parlor": (SIDE_COLS, ()), "library": (ROOM_COLS, ROOM_WINDOW), "attic": (SIDE_COLS, (3, 4, 5)),
+}
 NHA_ITEMS: dict[str, dict[str, Any]] = {
     # --- Bếp
     "reizouko": {"name": "Tủ lạnh", "price": 220, "scene": "room", "w": 1, "place": "floor", "group": "kitchen",
@@ -650,13 +665,13 @@ def is_outdoor(scene: str) -> bool:
 
 
 def is_room(scene: str) -> bool:
-    """1.24: các gian trong nhà (phòng chính + Bếp + Phòng ngủ)."""
-    return scene == "room" or scene in SIDE_IDS
+    """Các gian trong nhà (phòng chính + Bếp + Phòng ngủ; 1.38: + ba gian tầng 2)."""
+    return scene == "room" or scene in INNER_IDS
 
 
 def scene_names(home: dict[str, Any]) -> tuple[str, ...]:
     """Mọi cảnh đặt đồ được: các cảnh có sẵn + gian bên đã mở (1.24) + vùng tự tạo của người dùng."""
-    return ALL_SCENES + tuple(r for r in SIDE_IDS if r in (home.get("rooms") or ())) + tuple(home.get("uzones") or ())
+    return ALL_SCENES + tuple(r for r in INNER_IDS if r in (home.get("rooms") or ())) + tuple(home.get("uzones") or ())
 
 
 def house_value(home: dict[str, Any]) -> int:
@@ -665,7 +680,7 @@ def house_value(home: dict[str, Any]) -> int:
 
 def fits_scene(info: dict[str, Any], scene: str) -> bool:
     if info["scene"] == "room":
-        return is_room(scene)          # 1.24: đồ trong nhà đặt được ở cả ba gian
+        return is_room(scene)          # 1.24: đồ trong nhà đặt được ở mọi gian
     return is_outdoor(scene)
 
 
@@ -685,6 +700,8 @@ def home_catalog(data: dict[str, Any] | None = None, px: dict[str, str] | None =
         # 1.24: nhà 3 gian
         "side": {"cols": SIDE_COLS, "rows": SIDE_ROWS},
         "rooms": [dict(r) for r in SIDE_ROOMS],
+        "upper": [dict(r) for r in UP_ROOMS],          # 1.38: tầng 2
+        "grid": {k: {"cols": c, "window": list(w)} for k, (c, w) in ROOM_GRID.items()},
         "nha_price": NHA_PRICE,
         "nha_unlock": NHA_UNLOCK_LEVEL,
         "zones": [dict(z, new=False) for z in ZONES],
@@ -712,7 +729,7 @@ def home_catalog(data: dict[str, Any] | None = None, px: dict[str, str] | None =
 
 def _empty_home() -> dict[str, Any]:
     home: dict[str, Any] = {"house": 0, "owned": {}, "zones": [], "styles": [], "style": "classic", "rooms": []}
-    for scene in ALL_SCENES + SIDE_IDS:
+    for scene in ALL_SCENES + INNER_IDS:
         home[scene] = []
     return home
 
@@ -948,12 +965,12 @@ def split_nha(data: dict[str, Any]) -> tuple[dict[str, Any], dict[str, Any]]:
     if not isinstance(home, dict):
         return rest, store
     opened = home.pop("rooms", None) or []
-    store["rooms"] = [r for r in SIDE_IDS if r in opened]
+    store["rooms"] = [r for r in INNER_IDS if r in opened]
     owned = home.get("owned") or {}
     for k in list(owned):
         if k in TIER3_ITEMS:
             store["owned"][k] = owned.pop(k)
-    for sid in SIDE_IDS:
+    for sid in INNER_IDS:
         lst = home.pop(sid, None)
         if isinstance(lst, list) and lst:
             store["places"][sid] = lst
@@ -983,7 +1000,7 @@ def keep_foreign_nha(store: dict[str, Any], prev: Any) -> dict[str, Any]:
         return store
     got = prev.get("rooms")
     if isinstance(got, list):
-        store["rooms"] = store["rooms"] + [r for r in got if isinstance(r, str) and r not in SIDE_IDS and r not in store["rooms"]]
+        store["rooms"] = store["rooms"] + [r for r in got if isinstance(r, str) and r not in INNER_IDS and r not in store["rooms"]]
     owned = prev.get("owned")
     if isinstance(owned, dict):
         for k, v in owned.items():
@@ -991,7 +1008,7 @@ def keep_foreign_nha(store: dict[str, Any], prev: Any) -> dict[str, Any]:
                 store["owned"].setdefault(k, v)
     places = prev.get("places")
     if isinstance(places, dict):
-        known = set(ALL_SCENES) | set(SIDE_IDS)
+        known = set(ALL_SCENES) | set(INNER_IDS)
         for scene, lst in places.items():
             if not (isinstance(scene, str) and isinstance(lst, list)):
                 continue
@@ -1026,16 +1043,21 @@ def merge_nha(stored: dict[str, Any], store: Any) -> dict[str, Any]:
     return out
 
 
+def _opened(got: list[Any]) -> list[str]:
+    """Các gian đã có, đúng thứ tự. 1.25: mở rộng nhà là một lần cho cả Bếp lẫn Phòng ngủ — dữ liệu 1.24 mới mở một gian
+    cũng coi như mở cả hai; 1.38: tầng 2 xây từng gian, có gian tầng 2 thì tầng 1 cũng đã mở rộng."""
+    up = [r for r in UP_IDS if r in got]
+    return (list(SIDE_IDS) if up or any(r in got for r in SIDE_IDS) else []) + up
+
+
 def attach_nha(data: dict[str, Any], store: Any) -> None:
     """Gắn gian bên đã mở và đồ đặt ở đó vào data["home"] (sau khi đã làm sạch và gắn vùng tự tạo).
     Bản cũ ở máy khác không thấy gian bên nên tưởng món đặt ở đó còn trong kho, có thể đặt ra chỗ khác: vượt số đã có
     thì món ở gian bên về kho trước (không mất món đã mua)."""
     home = data["home"]
     got = store.get("rooms") if isinstance(store, dict) and isinstance(store.get("rooms"), list) else []
-    got = [r for r in got if isinstance(r, str)]
-    # 1.25: mở rộng nhà là một lần cho cả hai gian — dữ liệu 1.24 mới mở một gian cũng coi như mở cả hai
-    home["rooms"] = list(SIDE_IDS) if any(r in got for r in SIDE_IDS) else []
-    for sid in SIDE_IDS:
+    home["rooms"] = _opened(got)
+    for sid in INNER_IDS:
         home[sid] = []
     places = store.get("places") if isinstance(store, dict) and isinstance(store.get("places"), dict) else {}
     cat = full_catalog(data)
@@ -1066,6 +1088,11 @@ def split_more(data: dict[str, Any]) -> tuple[dict[str, Any], dict[str, Any]]:
     store["places"] = {}
     # 1.16: cảnh nền tự vẽ ra khoá riêng "zenv" (xem more.clean_more)
     store["zenv"] = {}
+    # 1.38: tường / sàn của gian tầng 2 (+ mẫu nhà mới dùng ở gian cũ) sang khoá "decor2" — bản cũ chỉ hiểu ba gian đầu
+    if isinstance(store.get(decor.DECOR_KEY), dict):
+        store[decor.DECOR_KEY], two = decor.split(store[decor.DECOR_KEY])
+        if two:
+            store[decor.DECOR2_KEY] = two
     for z in store.get("zones") or []:
         env = z.pop("env", "") if isinstance(z, dict) else ""
         if env:
@@ -1085,8 +1112,11 @@ def split_more(data: dict[str, Any]) -> tuple[dict[str, Any], dict[str, Any]]:
 def keep_foreign_more(store: dict[str, Any], prev: Any) -> dict[str, Any]:
     """Giữ khoá của bản mới hơn (ở máy khác) mà bản này không hiểu."""
     if isinstance(prev, dict):
+        two = decor.keep_foreign(store.get(decor.DECOR2_KEY), prev.get(decor.DECOR2_KEY))
+        if two:
+            store[decor.DECOR2_KEY] = two
         for k, v in prev.items():
-            if isinstance(k, str) and k not in store:
+            if isinstance(k, str) and k not in store and k != decor.DECOR2_KEY:
                 store[k] = v
     return store
 
@@ -1192,7 +1222,7 @@ def check_spot(home: dict[str, Any], scene: str, item_id: str, x: int, y: int, i
     else:
         if home["house"] < ROOM_UNLOCK_LEVEL:
             raise HomeError("Cần xây tới bước “Lắp cửa & cửa sổ” mới vào nhà được.")
-        cols, window = (ROOM_COLS, ROOM_WINDOW) if scene == "room" else (SIDE_COLS, ())   # 1.24: gian bên 9 ô, không cửa sổ
+        cols, window = ROOM_GRID[scene]
         if not (0 <= x and x + w <= cols and 0 <= y < ROOM_ROWS):
             raise HomeError("Chỗ này nằm ngoài căn phòng.")
         if item["place"] == "wall":
@@ -1221,7 +1251,7 @@ def draft_plan(data: dict[str, Any], scene: str, slot: Any) -> dict[str, Any]:
     if s is None:
         raise HomeError("Bản thử hỏng, chưa dùng được.")
     if scene not in scene_names(home):
-        raise HomeError("Cảnh này chưa mở." if scene in SIDE_IDS or more.is_uzone(scene) else "Không có cảnh này.")
+        raise HomeError("Cảnh này chưa mở." if scene in INNER_IDS or more.is_uzone(scene) else "Không có cảnh này.")
     if scene in ZONE_IDS and scene not in home["zones"]:
         raise HomeError("Chưa mở khoá vùng này.")
     if is_room(scene) and home["house"] < ROOM_UNLOCK_LEVEL:
@@ -1312,10 +1342,10 @@ def le_auto_spot(home: dict[str, Any], item_id: str, cat: dict[str, dict[str, An
     if info["scene"] == "room":
         if home.get("house", 0) < ROOM_UNLOCK_LEVEL:
             return None
-        # phòng chính trước (tường cạnh cửa sổ), kín chỗ thì sang Bếp / Phòng ngủ đã mở (nhà 3 gian)
-        rooms = ["room"] + [r for r in SIDE_IDS if r in (home.get("rooms") or ())]
+        # phòng chính trước (tường cạnh cửa sổ), kín chỗ thì sang Bếp / Phòng ngủ rồi các gian tầng 2 đã xây
+        rooms = ["room"] + [r for r in INNER_IDS if r in (home.get("rooms") or ())]
         for scene in rooms:
-            cols = ROOM_COLS if scene == "room" else SIDE_COLS
+            cols = ROOM_GRID[scene][0]
             if info["place"] == "wall":
                 cands = [(x, 0) for x in (LE_AUTO_ROOM_WALL if scene == "room" else range(cols))]
             else:
@@ -3224,7 +3254,9 @@ class GardenState:
         # 1.22: giống cây tự vẽ + luật gieo của chúng (khoá "myseeds", xem share_core)
         data["more"][share.MYSEED_KEY] = share.clean_myseeds(more_raw.get(share.MYSEED_KEY) if isinstance(more_raw, dict) else None)
         # 1.30: giấy dán tường + sàn từng gian (khoá "decor", xem decor_core)
-        data["more"][decor.DECOR_KEY] = decor.clean(more_raw.get(decor.DECOR_KEY) if isinstance(more_raw, dict) else None)
+        # 1.38: + tường / sàn của tầng 2 ở khoá riêng "decor2" (bản cũ chỉ giữ hộ khoá lạ ở tầng trên cùng)
+        data["more"][decor.DECOR_KEY] = decor.clean(more_raw.get(decor.DECOR_KEY) if isinstance(more_raw, dict) else None,
+                                                    more_raw.get(decor.DECOR2_KEY) if isinstance(more_raw, dict) else None)
         # 1.31: đồ tự vẽ cho StackChan (khoá "mywear", xem wear_core)
         data["more"][wear.MYWEAR_KEY] = wear.clean(more_raw.get(wear.MYWEAR_KEY) if isinstance(more_raw, dict) else None,
                                                    CRAFT_PALETTE)
@@ -3247,8 +3279,8 @@ class GardenState:
         except (ValueError, AttributeError, TypeError, KeyError) as err:
             # 1.28 (F06): lỗi bất ngờ khi đặt đồ → vẫn giữ trạng thái đã mở rộng nhà (đồ ở gian bên tạm về kho, không mất)
             got = nha.get("rooms") if isinstance(nha, dict) and isinstance(nha.get("rooms"), list) else []
-            data["home"]["rooms"] = list(SIDE_IDS) if any(isinstance(r, str) and r in SIDE_IDS for r in got) else []
-            for sid in SIDE_IDS:
+            data["home"]["rooms"] = _opened([r for r in got if isinstance(r, str)])
+            for sid in INNER_IDS:
                 data["home"][sid] = []
             broke(NHA_KEY, err)
         if damaged:
@@ -3978,9 +4010,27 @@ class GardenState:
         if all(r in home["rooms"] for r in SIDE_IDS):
             raise HomeError("Nhà đã mở rộng rồi (có cả Bếp và Phòng ngủ).")
         self._pay(data, NHA_PRICE)
-        home["rooms"] = list(SIDE_IDS)
+        home["rooms"] = list(SIDE_IDS) + [r for r in home["rooms"] if r in UP_IDS]
         for sid in SIDE_IDS:
             home.setdefault(sid, [])
+        self.save(data)
+        return data
+
+    def open_upper(self, room_id: str) -> dict[str, Any]:
+        """1.38: xây một gian tầng 2 (3.000 / 4.000 / 5.000 xu). Gian nào trước cũng được; cần đã mở rộng tầng 1. Gọi lặp
+        (bấm đúp) thì báo đã xây, không trừ lần hai."""
+        info = next((r for r in UP_ROOMS if r["id"] == room_id), None)
+        if info is None:
+            raise HomeError("Không có gian này.")
+        data = self.load()
+        home = data["home"]
+        if home["house"] < NHA_UNLOCK_LEVEL or not all(r in home["rooms"] for r in SIDE_IDS):
+            raise HomeError("Mở rộng nhà (Bếp và Phòng ngủ) rồi mới xây tầng 2 được.")
+        if room_id in home["rooms"]:
+            raise HomeError(f"{info['name']} đã xây rồi.")
+        self._pay(data, info["price"])
+        home["rooms"] = [r for r in INNER_IDS if r in home["rooms"] or r == room_id]
+        home.setdefault(room_id, [])
         self.save(data)
         return data
 

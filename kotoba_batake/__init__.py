@@ -4812,6 +4812,8 @@ class GardenDialog(QDialog):
                 data = STATE.zone_delete(parts[2])
             elif parts == ["nha", "open"]:          # 1.25: mở rộng nhà một lần (cả Bếp lẫn Phòng ngủ)
                 data = STATE.open_rooms()
+            elif parts[0] == "nha" and len(parts) == 3 and parts[1] == "up":      # 1.38: xây một gian tầng 2
+                data = STATE.open_upper(parts[2])
             elif parts[0] == "decor" and len(parts) == 3 and parts[1] == "buy":      # 1.30: giấy dán tường / sàn
                 data = STATE.decor_buy(parts[2])
             elif parts[0] == "decor" and len(parts) == 5 and parts[1] == "use":

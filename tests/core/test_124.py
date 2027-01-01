@@ -80,7 +80,7 @@ data = st.load()
 ok(data["coins"] == 3000 and data["home"]["rooms"] == ["kitchen", "bedroom"], "lệnh cũ kèm id gian (Phòng ngủ): trừ 2.000 xu, mở cả hai gian")
 ok("đã mở rộng rồi" in err(st.open_room, "bedroom") and "đã mở rộng rồi" in err(st.open_room, "kitchen") and st.load()["coins"] == 3000,
    "bấm đúp / bấm gian kia: báo đã mở, không trừ lần hai")
-ok("Không có gian" in err(st.open_room, "attic"), "gian lạ → lỗi")
+ok("Không có gian" in err(st.open_room, "cellar"), "gian lạ → lỗi")
 
 print("== đặt / di chuyển / cất đồ ở từng gian")
 d, st = fresh("place", owned={"plant": 3, "clock": 1, "futon": 1, "fence": 2, "reizouko": 1, "hoshizora": 1})
@@ -115,13 +115,13 @@ ok(nha["rooms"] == ["kitchen", "bedroom"] and nha["owned"] == {"reizouko": 1, "h
    "NHA_KEY: gian đã mở, sở hữu món mới, đồ ở Bếp, món mới ở phòng chính")
 ok([e["id"] for e in w["home"]["room"]] == ["plant"], "phòng chính trong ví giữ nguyên đồ cũ (bản cũ vẫn đọc đúng)")
 nha["future"] = {"x": 1}
-nha["rooms"].append("attic")
-nha["places"]["attic"] = [{"id": "piano", "x": 0, "y": 1}]
+nha["rooms"].append("cellar")
+nha["places"]["cellar"] = [{"id": "piano", "x": 0, "y": 1}]
 nha["owned"]["piano"] = 1
 json.dump(nha, open(os.path.join(d, "nha.json"), "w", encoding="utf-8"))
 data = st.load(); data["coins"] += 1; st.save(data)
 nha2 = read(d, "nha.json")
-ok(nha2.get("future") == {"x": 1} and "attic" in nha2["rooms"] and nha2["places"].get("attic") and nha2["owned"].get("piano") == 1
+ok(nha2.get("future") == {"x": 1} and "cellar" in nha2["rooms"] and nha2["places"].get("cellar") and nha2["owned"].get("piano") == 1
    and st.load()["home"]["rooms"] == ["kitchen", "bedroom"], "giữ khoá / gian / món lạ của bản sau, bản này chỉ hiện gian mình biết")
 
 print("== đồng bộ với bản cũ: vượt số đồ đã có → món ở gian bên về kho trước")

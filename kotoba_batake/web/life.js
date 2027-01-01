@@ -13,16 +13,18 @@ var GardenLife = (function () {
   "use strict";
   const $ = (id) => document.getElementById(id);
   const YARD = { W: 256, H: 76, SKY: 28 };
-  const HOUSE_X = { kitchen: 0, room: 148, bedroom: 312 };          // như HOUSE3.X của home.js
-  const ROOM_W = { kitchen: 144, room: 160, bedroom: 144 };
-  const ROOMS = ["kitchen", "room", "bedroom"];
+  const HOUSE_X = { kitchen: 0, room: 148, bedroom: 312, parlor: 1000, library: 1148, attic: 1312 };      // toạ độ ảo như roomVX của home.js (1.38: tầng 2 = + 1000)
+  const ROOM_W = { kitchen: 144, room: 160, bedroom: 144, parlor: 144, library: 160, attic: 144 };
+  const ROOMS = ["kitchen", "room", "bedroom", "parlor", "library", "attic"];
+  const isUp = (s) => HOUSE_X[s] >= 1000;
   const FLOOR = { y0: 52, y1: 87 };                                  // chân đứng được trong phòng
   const GROUND = { x0: 72, x1: 246, y0: 42, y1: 74 };                // … và ngoài trời (bên phải nhà / công trình)
   const SLOT_MS = 180000, WALK = 22, SEEN_S = 1.5, INVITE_MS = 240000;
-  const SCENE_NAME = { yard: "Sân vườn", room: "Phòng chính", kitchen: "Bếp", bedroom: "Phòng ngủ", beach: "Bãi biển",
+  const SCENE_NAME = { yard: "Sân vườn", room: "Phòng chính", kitchen: "Bếp", bedroom: "Phòng ngủ", parlor: "Phòng khách",
+    library: "Phòng sách", attic: "Gác mái", beach: "Bãi biển",
     shrine: "Đền trên núi", festival: "Phố lễ hội", bamboo: "Rừng tre", onsen: "Suối nước nóng", station: "Ga làng quê" };
   // chỗ đứng mặc định của từng cảnh (toạ độ cảnh; trong nhà: toạ độ của gian)
-  const SPOT = { room: [80, 80], kitchen: [72, 80], bedroom: [72, 80], yard: [150, 70], beach: [150, 60], shrine: [78, 70],
+  const SPOT = { room: [80, 80], kitchen: [72, 80], bedroom: [72, 80], parlor: [72, 78], library: [80, 74], attic: [72, 80], yard: [150, 70], beach: [150, 60], shrine: [78, 70],
     festival: [150, 66], bamboo: [118, 71], onsen: [118, 64], station: [58, 68], u: [150, 66] };
   const SIDE_PREF = { ryouri: -1, arau: 1, gohan: 1, terebi: -1 };
   // chỗ đứng riêng của vài việc không cần đồ: [x, y, hướng mặt]
@@ -35,7 +37,7 @@ var GardenLife = (function () {
 
   let H = null;
   let actor = null;            // {loc, x, y, dir, act, scene, phase, tx, ty, tdir, spec, since, seen, fx, hop, slotKey}
-  let invite = null;           // {scene, until}
+  let invite = null;           // {scene, rooms, until}
   let forced = null;           // test: {id, scene}
   let lastTick = 0;
   const lastDraw = {};         // cảnh → lần cuối được vẽ (để biết cảnh vừa hiện lại)
@@ -355,6 +357,12 @@ var GardenLife = (function () {
     });
     return out;
   }
+  // 1.38: các gian đã có và đang hiện trên màn chính (dải thấp chỉ thấy một tầng) — "Gọi về đây" gọi về đúng tầng đang xem
+  function onView(list) {
+    const have = homeScenes(), G = typeof GardenHome !== "undefined" && GardenHome.shows ? GardenHome.shows : null;
+    const l = list.filter((r) => have.indexOf(r) >= 0), v = G ? l.filter(G) : l;
+    return v.length ? v : l.length ? l : ["room"];
+  }
   function homeScenes() { const v = data(); return ROOMS.filter((r) => v && v.can && v.can[r]); }
   function hasRoom() { const d = H && H.data && H.data(); const h = d && d.wallet && d.wallet.home; return !!(h && h.house >= ((d.catalog || {}).room_unlock || 5)); }
   function current(now) {
@@ -362,7 +370,7 @@ var GardenLife = (function () {
     const v = data();
     if (!v || v.off) { return null; }        // off: add-on test tắt StackChan cho kịch bản cũ (LIFE_TEST_OFF)
     let only = null;
-    if (invite && now < invite.until) { only = invite.scene === "house" ? ROOMS.slice() : [invite.scene]; } else { invite = null; }
+    if (invite && now < invite.until) { only = invite.rooms; } else { invite = null; }
     const list = candidates(only);
     const slot = Math.floor(now / SLOT_MS), seed = salt(v.today || "") * 131 + slot;
     if (!list.length) {
@@ -421,7 +429,7 @@ var GardenLife = (function () {
       t.x = c[0]; t.y = c[1]; t.dir = onLeft ? 1 : -1;
       return t;
     }
-    if (at === "window") { t.x = 80; t.y = 54; return t; }
+    if (at === "window") { t.x = sc === "attic" ? 72 : 80; t.y = 54; if (def.pose === "sit") { const q = freeSpot(sc, t.x, 60, spots); t.x = q[0]; t.y = 60; } return t; }
     if (at === "roam") { t.mode = "roam"; return t; }
     if (at === "sea") { t.mode = "sea"; t.x = 160; t.y = 27; return t; }
     if (at === "shore") { t.x = 172; t.y = 35; t.raw = true; return t; }
@@ -434,7 +442,8 @@ var GardenLife = (function () {
     if (at === "pet") {
       const P0 = typeof GardenPets !== "undefined" && GardenPets.where ? GardenPets : null;
       const ph = P0 ? P0.where("house") : [], pr = P0 ? P0.where("room") : [];
-      const px = ph.length ? ph[0].x - HOUSE_X.room : pr.length ? pr[0].x : null, py = ph.length ? ph[0].y : pr.length ? pr[0].y : 0;
+      const near = ph.find((q) => roomAt(q.x) === sc);          // 1.38: bé nào đang ở đúng gian này
+      const px = near ? near.x - HOUSE_X[sc] : ph.length ? null : pr.length ? pr[0].x : null, py = near ? near.y : pr.length ? pr[0].y : 0;
       if (px !== null && px > 20 && px < 140) { const c = clampFloor(sc, px + 15, py + 1); t.x = c[0]; t.y = c[1]; t.dir = -1; return t; }
     }
     if (ACT_SPOT[cur.id]) { const q = ACT_SPOT[cur.id]; t.x = q[0]; t.y = q[1]; t.dir = q[2]; return t; }
@@ -446,9 +455,11 @@ var GardenLife = (function () {
   // Diễn viên: đi tới chỗ rồi làm
   // ---------------------------------------------------------------------
   function gx(sc, x) { return isRoom(sc) ? HOUSE_X[sc] + x : x; }            // toạ độ gian → toạ độ cả nhà
-  function roomAt(x) { return x < 146 ? "kitchen" : x < 310 ? "room" : "bedroom"; }
+  function roomAt(x) { const k = x >= 700 ? x - 1000 : x, i = k < 146 ? 0 : k < 310 ? 1 : 2; return ROOMS[(x >= 700 ? 3 : 0) + i]; }
+  // đi bộ thẳng từ gian này sang gian kia được: cùng tầng, và ở tầng 2 thì Phòng sách (ở giữa) đã xây
+  function walkable(a, b) { return a === b || (isUp(a) === isUp(b) && (!isUp(a) || a === "library" || b === "library" || homeScenes().indexOf("library") >= 0)); }
   function entry(sc) {
-    if (isRoom(sc)) { return [gx("room", 80), 88]; }
+    if (isRoom(sc)) { return isUp(sc) ? [gx(sc, ROOM_W[sc] / 2), 88] : [gx("room", 80), 88]; }
     if (sc === "yard") { return [40, 74]; }
     return [250, 66];
   }
@@ -460,7 +471,7 @@ var GardenLife = (function () {
     if (!actor) { actor = { loc: cur.scene, x: 0, y: 0, dir: 1, key: "", phase: "new", fx: [], hop: 0, seen: 0, since: now }; }
     const a = actor;
     if (a.key !== cur.key) {
-      const sameHouse = isRoom(a.loc) && isRoom(cur.scene) && a.phase !== "new";
+      const sameHouse = isRoom(a.loc) && isRoom(cur.scene) && walkable(a.loc, cur.scene) && a.phase !== "new";
       const sameScene = a.loc === cur.scene && a.phase !== "new";
       a.key = cur.key; a.act = cur.id; a.spec = null; a.seen = 0; a.since = now; a.hidden = false;
       if (!sameHouse && !sameScene) { const e = entry(cur.scene); a.x = e[0]; a.y = e[1]; a.fresh = true; }
@@ -662,7 +673,12 @@ var GardenLife = (function () {
     return { scene: cur.scene, id: cur.id, def: def, name: def ? def.name : "Nghỉ ngơi", moving: !!actor && actor.phase !== "do" };
   }
   function viewScene() { return typeof GardenHome !== "undefined" && GardenHome.mainScene ? GardenHome.mainScene() : "yard"; }
-  function isHere(w, view) { return w.scene === view || (view === "house" && isRoom(w.scene)); }
+  function isHere(w, view) {
+    if (view === "house" && isRoom(w.scene)) { return typeof GardenHome === "undefined" || !GardenHome.shows || GardenHome.shows(w.scene); }
+    return w.scene === view;
+  }
+  // chỗ đang ở, nói ngắn: trong nhà mà đang xem tầng kia thì nói tầng
+  function spotName(w, view) { return !isRoom(w.scene) ? "ở " + sceneName(w.scene) : view === "house" ? (isUp(w.scene) ? "ở tầng 2" : "ở tầng 1") : "ở trong nhà"; }
   function off() { return typeof GardenUI !== "undefined" && GardenUI.get && GardenUI.get("pets") === "off"; }
   function syncChip() {
     const chip = $("kb-life-chip");
@@ -671,10 +687,10 @@ var GardenLife = (function () {
     chip.hidden = !w;
     if (!w) { return; }
     const view = viewScene(), here = isHere(w, view);
-    const txt = here ? w.name : "ở " + (isRoom(w.scene) ? "trong nhà" : sceneName(w.scene));
+    const txt = here ? w.name : spotName(w, view);
     const lab = chip.querySelector(".kb-life-chip-t");
     if (lab && lab.textContent !== txt) { lab.textContent = txt; }
-    const tt = "StackChan " + (here ? "đang: " + w.name : "đang " + (isRoom(w.scene) ? "ở trong nhà" : "ở " + sceneName(w.scene)) + " · " + w.name) + " (bấm để xem)";
+    const tt = "StackChan " + (here ? "đang: " + w.name : "đang " + spotName(w, view) + " · " + w.name) + " (bấm để xem)";
     if (chip.title !== tt) { chip.title = tt; }
     chip.classList.toggle("is-away", !here);
     layoutChip(chip, view);
@@ -721,7 +737,7 @@ var GardenLife = (function () {
     const row = c.appendChild(el("div", "kb-life-btns"));
     const mk = (label, fn) => { const b = row.appendChild(el("button", "kb-btn kb-btn-small", label)); b.type = "button"; b.addEventListener("click", fn); return b; };
     if (!here) {
-      mk("Đến xem ▸", () => { closeCard(); if (typeof GardenHome !== "undefined" && GardenHome.showMain) { GardenHome.showMain(isRoom(w.scene) ? "house" : w.scene); } });
+      mk("Đến xem ▸", () => { closeCard(); if (typeof GardenHome !== "undefined" && GardenHome.showMain) { GardenHome.showMain(w.scene); } });
       mk("Gọi về đây", () => { closeCard(); call(view); });
     }
     mk("Sổ sinh hoạt ▸", goBook);
@@ -733,7 +749,7 @@ var GardenLife = (function () {
   // gọi StackChan về cảnh đang xem: làm một việc hợp giờ ở đó (không có thì nghỉ ngơi) trong vài phút
   function call(scene) {
     if (!scene) { return; }
-    invite = { scene: scene, until: Date.now() + INVITE_MS };
+    invite = { scene: scene, rooms: scene === "house" ? onView(ROOMS) : [scene], until: Date.now() + INVITE_MS };
     sfx("boop");
     if (typeof GardenFX !== "undefined" && GardenFX.say) { GardenFX.say("今行くよ！ Tới ngay!", 1600); }
     syncChip();
@@ -756,7 +772,7 @@ var GardenLife = (function () {
     const lname = { ja: "tiếng Nhật", en: "tiếng Anh", zh: "tiếng Trung", ko: "tiếng Hàn", de: "tiếng Đức", fr: "tiếng Pháp" }[typeof GardenLang !== "undefined" ? GardenLang.cur() : "ja"];
     ti.appendChild(el("div", "kb-h-desc", "StackChan làm việc theo giờ, đồ và vùng. Thấy việc nào thì ghi vào sổ" + (lname ? ", kèm một câu " + lname + "." : ".")));
     const w = where();
-    if (w) { ti.appendChild(el("div", "kb-h-own", "Bây giờ: " + w.name + " · " + (isRoom(w.scene) ? "trong nhà" : sceneName(w.scene)))); }
+    if (w) { ti.appendChild(el("div", "kb-h-own", "Bây giờ: " + w.name + " · " + (isRoom(w.scene) ? "trong nhà (" + sceneName(w.scene) + ")" : sceneName(w.scene)))); }
     (v.groups || []).forEach((g) => {
       const sec = list.appendChild(el("div", "kb-h-sec kb-box-sec" + (g.seen === g.total ? " is-done" : "")));
       sec.setAttribute("data-life-group", g.id);

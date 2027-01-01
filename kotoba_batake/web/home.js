@@ -32,9 +32,15 @@ var GardenHome = (function () {
   // 1.24: nhà 3 gian — Bếp (trái) · phòng chính · Phòng ngủ (phải); gian bên 9 ô. "house" = cả nhà ở màn chính / ảnh chụp
   const SIDE = { W: 144 };
   const SIDE_IDS = ["kitchen", "bedroom"];
-  const HOUSE3 = { W: 456, POST: 4, X: { kitchen: 0, room: 148, bedroom: 312 } };
-  const isRoom = (s) => s === "room" || SIDE_IDS.indexOf(s) >= 0;
-  const roomW = (s) => (s === "room" ? ROOM.W : SIDE.W);
+  // 1.38: tầng 2 — ba gian ngay trên ba gian cũ (Phòng khách · Phòng sách · Gác mái), xây từng gian. Toạ độ cả nhà: gốc ở góc
+  // trên trái tầng 1, tầng 2 ở y −88…0. Thú / StackChan / chỗ bấm dùng toạ độ "ảo" một hàng dài: tầng 2 = x + 1000, y như tầng 1.
+  const UP_IDS = ["parlor", "library", "attic"], INNER_IDS = SIDE_IDS.concat(UP_IDS);
+  const FLOOR1 = ["kitchen", "room", "bedroom"], UPX = 1000;
+  const HOUSE3 = { W: 456, POST: 4, X: { kitchen: 0, room: 148, bedroom: 312, parlor: 0, library: 148, attic: 312 } };
+  const isUp = (s) => UP_IDS.indexOf(s) >= 0;
+  const isRoom = (s) => s === "room" || INNER_IDS.indexOf(s) >= 0;
+  const roomW = (s) => (s === "room" || s === "library" ? ROOM.W : SIDE.W);
+  const roomVX = (s) => HOUSE3.X[s] + (isUp(s) ? UPX : 0);
 
   const P = {
     k: "#1b1b2f", w: "#ffffff", y: "#ffd23f", o: "#ff9f1c", r: "#ff4f6d", R: "#c21f3a", p: "#ff7fa0",
@@ -47,9 +53,9 @@ var GardenHome = (function () {
   const ZONE_IDS = ["beach", "shrine", "festival", "bamboo", "onsen", "station"];
   const isUz = (s) => /^u\d{1,2}$/.test(String(s || ""));          // 1.14: vùng tự tạo (u1, u2…)
   const isOut = (s) => s === "yard" || ZONE_IDS.indexOf(s) >= 0 || isUz(s);
-  const SCENE_NAME = { yard: "Sân vườn", room: "Trong nhà", kitchen: "Bếp", bedroom: "Phòng ngủ", house: "Trong nhà", beach: "Bãi biển", shrine: "Đền trên núi", festival: "Phố lễ hội",
+  const SCENE_NAME = { yard: "Sân vườn", room: "Trong nhà", kitchen: "Bếp", bedroom: "Phòng ngủ", parlor: "Phòng khách", library: "Phòng sách", attic: "Gác mái", house: "Trong nhà", house2: "Tầng 2", beach: "Bãi biển", shrine: "Đền trên núi", festival: "Phố lễ hội",
     bamboo: "Rừng tre", onsen: "Suối nước nóng", station: "Ga làng quê" };
-  ["yard", "room"].concat(SIDE_IDS, ZONE_IDS).forEach((sc) => { parts[sc] = []; });
+  ["yard", "room"].concat(INNER_IDS, ZONE_IDS).forEach((sc) => { parts[sc] = []; });
   function partsOf(sc) { return parts[sc] || (parts[sc] = []); }
 
   // ---------------------------------------------------------------------
@@ -1168,7 +1174,7 @@ var GardenHome = (function () {
   }
   function placedOf(id) {
     const home = realHome();
-    return ["yard", "room"].concat(SIDE_IDS, ZONE_IDS, uzIds()).reduce((n, sc) => n + (home[sc] || []).filter((e) => e.id === id).length, 0);
+    return ["yard", "room"].concat(INNER_IDS, ZONE_IDS, uzIds()).reduce((n, sc) => n + (home[sc] || []).filter((e) => e.id === id).length, 0);
   }
   // 1.14: vùng tự tạo của người dùng (wallet.more.zones), dữ liệu 1.14 tính sẵn (wallet.more_view)
   function moreData() { const d = H && H.data(); return (d && d.wallet && d.wallet.more) || { zones: [], pets: {}, seeds: { owned: [] } }; }
@@ -1181,9 +1187,10 @@ var GardenHome = (function () {
   function UIget(k) { return typeof GardenUI !== "undefined" && GardenUI.get ? GardenUI.get(k) : (k === "yard" || k === "field" ? "full" : "on"); }
   function canEnter(s) {
     if (s === "room" || s === "house") { return homeState().house >= ((catalog() || {}).room_unlock || 5); }
-    if (SIDE_IDS.indexOf(s) >= 0) { return (homeState().rooms || []).indexOf(s) >= 0; }      // 1.24: gian bên đã mở
+    if (INNER_IDS.indexOf(s) >= 0) { return (homeState().rooms || []).indexOf(s) >= 0; }      // 1.24: gian bên đã mở · 1.38: gian tầng 2
     return s === "yard" || zoneOpen(s);
   }
+  function upRooms() { const r = homeState().rooms || []; return UP_IDS.filter((k) => r.indexOf(k) >= 0); }      // 1.38: gian tầng 2 đã xây
   // 1.25.3: cảnh màn chính lưu qua GardenPrefs (config của add-on; localStorage mất khi tắt Anki)
   let benchScene = null;      // _bench vẽ thử cảnh khác mà không ghi cài đặt
   function setMainPref(s) {
@@ -1320,6 +1327,35 @@ var GardenHome = (function () {
     }
   }
 
+
+  // 1.38: nhà ngoài sân có tầng 2 — mỗi gian đã xây một cửa sổ trên mái (trái · giữa · phải), tối thì sáng đèn. Nhà trà mái thấp:
+  // nhô thêm một gác nhỏ; lâu đài vốn đã nhiều tầng nên chỉ cần đèn.
+  function drawUpperOut(ctx, S, ox, oy, home, now, tod, style) {
+    const ups = UP_IDS.map((k) => (home.rooms || []).indexOf(k) >= 0), night = tod === "night";
+    if (home.house < 7 || ups.indexOf(true) < 0) { return; }
+    const c = (x, y, w, h, col) => box(ctx, ox + x, oy + y, w, h, col, S), glass = night ? P.y : P.l, r = (NHA && NHA.ROOF[style]) || { a: P.r, b: P.R };
+    const lamp = (x, y, rr) => { if (night) { lights.push({ x: x, y: y, r: rr }); } };
+    const snow = (x, y, w) => { if (snowRoof) { c(x, y, w, 1, "#f4f8ff"); } };
+    if (style === "castle") { ups.forEach((on, i) => { if (on) { lamp([25, 32, 39][i], 32, 5); } }); return; }
+    if (style === "teahouse") {
+      c(20, 14, 24, 11, P.k); c(21, 15, 22, 10, "#e8d3a6"); c(21, 15, 22, 1, P.b); c(21, 23, 22, 2, P.b);
+      ups.forEach((on, i) => { const x = 23 + i * 7; c(x, 17, 5, 5, on ? P.B : P.b); if (on) { c(x + 1, 18, 3, 3, night ? "#ffe9a8" : P.w); c(x + 2, 18, 1, 3, P.b); lamp(x + 2, 19, 6); } });
+      for (let y = 7; y <= 14; y++) { const h = Math.round(5 + (y - 7) * 1.5); c(32 - h - 1, y, h * 2 + 2, 1, P.k); c(32 - h, y, h * 2, 1, y % 3 === 1 ? r.b : r.a); if (y < 14) { snow(32 - h, y, 2); snow(30 + h, y, 2); } }
+      c(28, 5, 8, 3, P.k); c(29, 6, 6, 1, P.S); snow(29, 5, 6);
+      return;
+    }
+    // nhà gốc / nhà mái rạ: cửa sổ mái có nóc nhỏ
+    const thatch = style === "minka", ys = thatch ? 21 : 22, wall = thatch ? P.c : "#fff4dc", frame = thatch ? P.B : P.b;
+    [[thatch ? 10 : 9, 11], [thatch ? 26 : 26, 13], [thatch ? 43 : 44, 11]].forEach(([x, w], i) => {
+      if (!ups[i]) { return; }
+      const m = x + w / 2, y = i === 1 && !thatch ? ys - 2 : ys;
+      c(x, y + 3, w, 9, P.k); c(x + 1, y + 4, w - 2, 7, wall);
+      for (let j = 0; j < 4; j++) { const h = 2 + Math.round(j * (w / 2 - 1) / 3); c(m - h - 1, y + j, h * 2 + 2, 1, P.k); c(m - h, y + j, h * 2, 1, j % 2 ? r.b : r.a); }
+      snow(m - 2, y, 4);
+      c(x + 2, y + 5, w - 4, 5, frame); c(x + 3, y + 6, w - 6, 3, glass); c(Math.floor(m), y + 6, 1, 3, frame);
+      lamp(m, y + 7, 8);
+    });
+  }
 
   // ---- các kiểu nhà khác (khung 64 × 76 giống nhà gốc) ----
   function roofBand(ctx, S, X, Y, y0, y1, h0, h1, col, edge) {
@@ -2894,13 +2930,13 @@ var GardenHome = (function () {
       return b ? { id: e.id, cx: b.x + b.w / 2, top: b.y, bottom: b.y + b.h, w: b.w, left: b.x, right: b.x + b.w, cell: e.x + "," + e.y } : null;
     }).filter(Boolean);
   }
-  // 1.30: chỗ các món đồ trong cả nhà (toạ độ cả nhà 3 gian) — thú trong nhà tìm chỗ ưa thích
+  // 1.30: chỗ các món đồ trong cả nhà (toạ độ ảo cả nhà) — thú trong nhà tìm chỗ ưa thích
   function houseSpots(ids) {
     const rooms = homeState().rooms || [];
     let out = [];
-    ["kitchen", "room", "bedroom"].forEach((k) => {
+    FLOOR1.concat(UP_IDS).forEach((k) => {
       if (k !== "room" && rooms.indexOf(k) < 0) { return; }
-      const dx = HOUSE3.X[k];
+      const dx = roomVX(k);
       out = out.concat(spotsFor(k, ids).filter((sp) => sp.bottom >= ROOM.FLOOR).map((sp) => Object.assign({}, sp, { cx: sp.cx + dx, left: sp.left + dx, right: sp.right + dx })));
     });
     return out;
@@ -2954,6 +2990,7 @@ var GardenHome = (function () {
     if (typeof GardenSky !== "undefined") { drawPuddles(ctx, S, ox, oy, now, bx0, bx1, st); }
     if (sea) { sea.garland(ctx, S, ox, oy - P0, now, bx0, bx1, 0, st); }
     drawHouse(ctx, S, ox, oy, home.house, now, tod, home.style);
+    drawUpperOut(ctx, S, ox, oy, home, now, tod, home.style || "classic");
     drawWear(ctx, S, ox, oy, home, now, st, opts && opts.wear);
     if (LE() && !(opts && opts.style)) { LE().drawHouse(ctx, S, ox, oy, home); }        // 1.36: áo Noel của nhà
     }
@@ -3150,7 +3187,7 @@ var GardenHome = (function () {
   }
   // tối trong phòng; lightDx: dời nguồn sáng của gian này về toạ độ cả nhà (vẽ đêm một lần cho cả 3 gian)
   function roomNight(ctx, S, ox, oy, now, W, tod, stR, opts, L0) {
-    if (opts && opts.lightDx) { for (let i = L0; i < lights.length; i++) { lights[i].x += opts.lightDx; } }
+    if (opts && (opts.lightDx || opts.lightDy)) { for (let i = L0; i < lights.length; i++) { lights[i].x += opts.lightDx || 0; lights[i].y += opts.lightDy || 0; } }
     if (opts && opts.noNight) { return; }
     if (stR && typeof GardenSky !== "undefined") {
       drawNight(ctx, S, ox, oy, 0, W, ROOM.H, Object.assign({}, stR, { light: 0.08 + stR.light * 0.8 }));
@@ -3160,14 +3197,69 @@ var GardenHome = (function () {
       ctx.globalAlpha = 0.12; box(ctx, ox, oy, W, ROOM.H, "#1b1b4f", S); ctx.globalAlpha = 1;
     }
   }
-  // ---- 1.24: gian bên (Bếp / Phòng ngủ): nền ở nha_art.js, đồ / lưới / đêm như phòng chính ----
+  // 1.38: cửa trời ở Gác mái (cột 3–5, x 48–96): ô kính lớn nghiêng theo mái — ngày thấy mây trôi, tối đầy sao + trăng đúng pha
+  // của trời đang hiện, mưa / tuyết rơi trên kính; đêm trong có vệt trăng nhạt xuống sàn.
+  const SKY_STARS = (() => { const a = []; for (let i = 0; i < 26; i++) { a.push([2 + Math.floor(hash01(i * 13 + 1) * 40), 1 + Math.floor(hash01(i * 7 + 5) * 21), i % 5]); } return a; })();
+  function skylight(ctx, S, ox, oy, style, now) {
+    const stR = skyNow(), tod = timeOfDay(), sky = skyColors(tod), light = stR ? stR.light : (tod === "night" ? 0.1 : 1), night = light < 0.5;
+    const fr = { classic: ["#8a5030", "#b0703e"], minka: ["#3b2414", "#6b4226"], teahouse: ["#8a6238", "#c4955e"], castle: ["#1f1f33", "#e9b949"] }[style] || ["#8a5030", "#b0703e"];
+    const c = (x, y, w, h, col) => box(ctx, ox + x, oy + y, w, h, col, S);
+    const Y0 = 9, Y1 = 33, half = (y) => 19 + Math.round((y - Y0) * 4 / (Y1 - Y0));       // hẹp ở trên, rộng ở dưới
+    for (let y = Y0 - 2; y < Y1 + 2; y++) { const h = half(Math.max(Y0, Math.min(Y1, y))) + 2; c(72 - h, y, h * 2, 1, fr[0]); }
+    c(72 - half(Y0) - 2, Y0 - 2, half(Y0) * 2 + 4, 1, fr[1]); c(72 - half(Y1) - 2, Y1 + 1, half(Y1) * 2 + 4, 1, fr[1]);
+    const top = night && stR ? stR.top : sky[0], bot = night && stR ? stR.bottom : sky[1];
+    for (let y = Y0; y < Y1; y++) {
+      const k = (y - Y0) / (Y1 - Y0), h = half(y);
+      c(72 - h, y, h * 2, 1, typeof GardenSky !== "undefined" && GardenSky.mix ? GardenSky.mix(top, bot, Math.round(k * 5) / 5) : (k < 0.5 ? top : bot));
+    }
+    ctx.save(); ctx.beginPath(); ctx.rect((ox + 72 - 19) * S, (oy + Y0) * S, 38 * S, (Y1 - Y0) * S); ctx.clip();
+    const wet = !!(stR && (stR.rain || stR.snow));
+    if (night && !wet) {
+      SKY_STARS.forEach(([x, y, z]) => { if (Math.floor(now / 900 + x + y) % 7 !== z) { c(51 + x, Y0 + y, 1, 1, z === 2 ? "#ffe9a8" : "#ffffff"); } });
+      c(79, 13, 5, 7, "#fff6c8"); c(78, 14, 7, 5, "#fff6c8"); c(78, 14, 3, 3, top); c(77, 15, 3, 3, top);                // trăng
+      const sh = (now % 23000) / 700;                                                                                     // lâu lâu một vệt sao băng
+      if (sh < 1) { for (let i = 0; i < 5; i++) { ctx.globalAlpha = (1 - sh) * (1 - i / 5); c(58 + sh * 16 - i, 12 + sh * 8 - i * 0.5, 1, 1, "#ffffff"); } ctx.globalAlpha = 1; }
+    } else if (!night) {
+      const still = UIget("yard") !== "full" && !isOpen, dx = still ? 12 : Math.floor(now / 900) % 64;
+      [[0, 14, 12], [34, 23, 9]].forEach(([x, y, w]) => { const px = 44 + ((x + dx) % 64); c(px, y, w, 2, "#ffffff"); c(px + 2, y - 1, w - 5, 1, "#ffffff"); });
+    }
+    if (wet) { drawWeather(ctx, S, ox, oy + Y0, now, 50, 94, Y1 - Y0, Object.assign({}, stR, { flash: 0 })); }
+    ctx.restore();
+    c(71, Y0, 2, Y1 - Y0, fr[0]); c(71, Y0, 1, Y1 - Y0, fr[1]);                       // đố dọc + đố ngang
+    c(72 - half(20), 20, half(20) * 2, 2, fr[0]); c(72 - half(20), 20, half(20) * 2, 1, fr[1]);
+    if (!night && !wet) { ctx.globalAlpha = 0.3; [[56, 11], [57, 12], [76, 24], [77, 25]].forEach(([x, y]) => c(x, y, 3, 1, "#ffffff")); ctx.globalAlpha = 1; }
+    if (wet) { return; }                                                                // vệt nắng / vệt trăng xuống sàn
+    ctx.save(); ctx.globalAlpha = night ? 0.1 : (light > 0.6 ? 0.12 : 0); ctx.fillStyle = night ? "#cfe0ff" : "#fff4c0"; ctx.beginPath();
+    ctx.moveTo((ox + 50) * S, (oy + 41) * S); ctx.lineTo((ox + 94) * S, (oy + 41) * S);
+    ctx.lineTo((ox + 108) * S, (oy + 80) * S); ctx.lineTo((ox + 36) * S, (oy + 80) * S); ctx.closePath(); ctx.fill(); ctx.restore();
+  }
+  // gian tầng 2 chưa xây: khung gỗ đang dựng, nhìn xuyên ra trời; biển tên + giá (bấm ở tab Xây nhà)
+  function frameRoom(ctx, S, ox, oy, kind, opts) {
+    const W = roomW(kind), st = skyNow() || { top: "#8fd3ff", bottom: "#c4ecff", light: 1 };
+    const mix = typeof GardenSky !== "undefined" && GardenSky.mix ? GardenSky.mix : (a) => a;
+    for (let b = 0; b < 6; b++) { box(ctx, ox, oy + Math.round(b * 74 / 6), W, 13, mix(st.top, st.bottom, b / 5), S); }
+    if (st.light < 0.6) { for (let i = 0; i < 14; i++) { box(ctx, ox + 6 + (i * 37) % (W - 12), oy + 8 + (i * 23) % 52, 1, 1, i % 3 ? "#ffffff" : "#ffe9a8", S); } }
+    const beam = (x, y, w, h) => { box(ctx, ox + x, oy + y, w, h, "#6b3b1f", S); box(ctx, ox + x, oy + y, w > h ? w : 1, w > h ? 1 : h, "#c8854f", S); box(ctx, ox + x + (w > h ? 0 : 1), oy + y + (w > h ? 1 : 0), w > h ? w : w - 2, w > h ? h - 2 : h, "#a0603a", S); };
+    for (let x = 22; x < W - 10; x += 34) { beam(x, 5, 4, 74); }
+    for (let i = 0; i < 24; i++) { box(ctx, ox + 26 + i, oy + 8 + i, 3, 2, "#a0603a", S); box(ctx, ox + W - 29 - i, oy + 8 + i, 3, 2, "#a0603a", S); }      // thanh chống chéo
+    beam(0, 0, W, 5); beam(0, 38, W, 4);
+    box(ctx, ox, oy + 76, W, 12, "#6b3b1f", S);                                         // sàn: mới lát được nửa
+    for (let x = 0; x < W; x += 12) { box(ctx, ox + x, oy + 77, 10, 3, (x / 12) % 5 === 3 ? "#4a2c18" : "#d9a066", S); box(ctx, ox + x + 2, oy + 82, 9, 3, (x / 12) % 4 === 1 ? "#4a2c18" : "#c98f58", S); }
+    box(ctx, ox + 10, oy + 70, 22, 3, "#d9a066", S); box(ctx, ox + 12, oy + 73, 22, 3, "#c98f58", S); box(ctx, ox + 10, oy + 69, 22, 1, "#f0c890", S);     // chồng ván
+    if (opts && opts.noSign) { return; }
+    const info = ((catalog() || {}).upper || []).find((r) => r.id === kind) || { name: SCENE_NAME[kind], price: 0 };
+    roomSign(ctx, S, ox, oy, W, [info.name, "Xây ở tab Xây nhà · " + kbXu(info.price) + " xu"]);
+  }
+  // ---- 1.24: gian bên (Bếp / Phòng ngủ; 1.38: + tầng 2): nền ở nha_art.js, đồ / lưới / đêm như phòng chính ----
   function drawSideRoom(ctx, S, ox, oy, now, kind, opts) {
-    const home = homeState(), tod = timeOfDay(), stR = skyNow(), W = SIDE.W;
+    const home = homeState(), tod = timeOfDay(), stR = skyNow(), W = roomW(kind);
     const L0 = opts.keepLights ? lights.length : (lights.length = 0);
     if (NHA) { NHA.bg(ctx, S, ox, oy, kind, W, ROOM.H, ROOM.FLOOR, houseStyle(opts), decoOf(kind, opts)); } else { box(ctx, ox, oy, W, ROOM.H, "#e8dcc8", S); }
+    if (kind === "library") { roomWindow(ctx, S, ox, oy, houseStyle(opts), now); sunbeam(ctx, S, ox, oy); }       // 1.38
+    else if (kind === "attic") { skylight(ctx, S, ox, oy, houseStyle(opts), now); }
     if (opts.grid) {
       ctx.globalAlpha = 0.25;
-      for (let gx = 0; gx <= 9; gx++) { box(ctx, ox + gx * T, oy + ROOM.FLOOR, 0.34, 48, P.k, S); box(ctx, ox + gx * T, oy + ROOM.WALL_Y, 0.34, 16, P.k, S); }
+      for (let gx = 0; gx <= W / T; gx++) { box(ctx, ox + gx * T, oy + ROOM.FLOOR, 0.34, 48, P.k, S); box(ctx, ox + gx * T, oy + ROOM.WALL_Y, 0.34, 16, P.k, S); }
       for (let gy = 0; gy <= 3; gy++) { box(ctx, ox, oy + ROOM.FLOOR + gy * T, W, 0.34, P.k, S); }
       box(ctx, ox, oy + ROOM.WALL_Y, W, 0.34, P.k, S); box(ctx, ox, oy + ROOM.WALL_Y + 16, W, 0.34, P.k, S);
       ctx.globalAlpha = 1;
@@ -3197,12 +3289,14 @@ var GardenHome = (function () {
     if (opts && opts.noSign) { return; }
     const cat = catalog() || {}, info = (cat.rooms || []).find((r) => r.id === kind) || { name: SCENE_NAME[kind] };
     const ready = homeState().house >= (cat.nha_unlock || 7);
-    const lines = [info.name, ready ? "Mở rộng nhà: cả 2 gian · " + kbXu(cat.nha_price || 2000) + " xu" : "Xây xong nhà để mở rộng"];
-    const fs = Math.max(7, 6 * S), lh = fs + 3 * S, maxW = SIDE.W * S - 6 * S;
+    roomSign(ctx, S, ox, oy, SIDE.W, [info.name, ready ? "Mở rộng nhà: cả 2 gian · " + kbXu(cat.nha_price || 2000) + " xu" : "Xây xong nhà để mở rộng"]);
+  }
+  function roomSign(ctx, S, ox, oy, W, lines) {          // biển hai dòng giữa gian chưa mở
+    const fs = Math.max(7, 6 * S), lh = fs + 3 * S, maxW = W * S - 6 * S;
     const font = (b) => (b ? "bold " : "") + fs + "px \"DotGothic16\", \"Noto Sans\", monospace";
     ctx.font = font(true); let tw = ctx.measureText(lines[0]).width;
     ctx.font = font(false); tw = Math.min(maxW, Math.max(tw, ctx.measureText(lines[1]).width) + 10 * S);
-    const th = lh * 2 + 3 * S, cx = (ox + SIDE.W / 2) * S, by = (oy + 44) * S;
+    const th = lh * 2 + 3 * S, cx = (ox + W / 2) * S, by = (oy + 44) * S;
     ctx.fillStyle = "#1b1b2f"; ctx.fillRect(Math.round(cx - tw / 2 - S), Math.round(by - S), Math.round(tw + 2 * S), Math.round(th + 2 * S));
     ctx.fillStyle = "#ffd23f"; ctx.fillRect(Math.round(cx - tw / 2), Math.round(by), Math.round(tw), Math.round(th));
     ctx.textBaseline = "middle"; ctx.textAlign = "center";
@@ -3214,36 +3308,52 @@ var GardenHome = (function () {
   }
   // cả nhà 3 gian (màn chính "Trong nhà", ảnh chụp nguyên nhà): Bếp · cột · phòng chính · cột · Phòng ngủ, thú đi khắp nhà
   //   opts.style: vẽ thử kiểu nhà khác · opts.open: vẽ như đã mở rộng (ảnh nhỏ ở tab Xây nhà) · opts.noSign: gian chưa mở không có biển
+  //   1.38 — opts.floors: [1] · [2] · [1, 2] (mặc định: mọi tầng đã có; gốc oy vẫn là tầng 1, tầng 2 ở oy − 88) ·
+  //   opts.half: tầng chỉ thấy một phần (StackChan ở đó chưa tính là "đã thấy")
+  function houseFloors() { return upRooms().length ? [1, 2] : [1]; }
   function drawHouse3(ctx, S, ox, oy, now, opts) {
     opts = opts || {};
     const rooms = homeState().rooms || [], stR = skyNow(), tod = timeOfDay(), sty = houseStyle(opts);
-    const isOpen3 = (k) => k === "room" || opts.open || rooms.indexOf(k) >= 0;
+    const floors = opts.floors || houseFloors();
+    const isOpen3 = (k) => k === "room" || (opts.open && !isUp(k)) || rooms.indexOf(k) >= 0;
+    const Y0 = floors.indexOf(2) >= 0 ? -ROOM.H : 0;          // mép trên phần nhà đang vẽ (đèn tính từ đây)
     lights.length = 0;
-    ["kitchen", "room", "bedroom"].forEach((k) => {
-      const x = HOUSE3.X[k];
-      if (isOpen3(k)) {
-        drawRoom(ctx, S, ox + x, oy, now, { kind: k, noPets: true, noNight: true, keepLights: true, lightDx: x, style: opts.style,
-          life: !!opts.life, seen: !!opts.seen });
-      } else { lockedRoom(ctx, S, ox + x, oy, k, opts); }
-    });
-    [144, 308].forEach((x) => {
-      if (NHA) { NHA.post(ctx, S, ox, oy, x, 0, ROOM.H, sty); }
-      else { box(ctx, ox + x, oy, HOUSE3.POST, ROOM.H, P.B, S); box(ctx, ox + x, oy + 5, HOUSE3.POST, 1, P.k, S); }
+    floors.forEach((f) => {
+      const fy = f === 2 ? -ROOM.H : 0;
+      (f === 2 ? UP_IDS : FLOOR1).forEach((k) => {
+        const x = HOUSE3.X[k];
+        if (isOpen3(k)) {
+          drawRoom(ctx, S, ox + x, oy + fy, now, { kind: k, noPets: true, noNight: true, keepLights: true, lightDx: x, lightDy: fy - Y0, style: opts.style,
+            life: !!opts.life, seen: !!opts.seen && opts.half !== f });
+        } else if (f === 2) { frameRoom(ctx, S, ox + x, oy + fy, k, opts); } else { lockedRoom(ctx, S, ox + x, oy, k, opts); }
+      });
+      [144, 308].forEach((x) => {
+        if (NHA) { NHA.post(ctx, S, ox, oy + fy, x, 0, ROOM.H, sty); }
+        else { box(ctx, ox + x, oy + fy, HOUSE3.POST, ROOM.H, P.B, S); box(ctx, ox + x, oy + fy + 5, HOUSE3.POST, 1, P.k, S); }
+      });
     });
     if (!opts.noPets && (isOpen || UIget("pets") !== "off") && typeof GardenPets !== "undefined") {
-      GardenPets.place(H.data(), "house", now, stR, houseSpots).forEach((e) => GardenPets.draw(ctx, S, ox, oy, e, now));
+      GardenPets.place(H.data(), "house", now, stR, houseSpots).forEach((e) => {
+        const up = e.a.x >= UPX;                               // tầng 2: toạ độ ảo x + 1000
+        if (floors.indexOf(up ? 2 : 1) >= 0) { GardenPets.draw(ctx, S, up ? ox - UPX : ox, up ? oy - ROOM.H : oy, e, now); }
+      });
     }
+    const Hh = floors.length * ROOM.H;
     if (stR && typeof GardenSky !== "undefined") {
-      drawNight(ctx, S, ox, oy, 0, HOUSE3.W, ROOM.H, Object.assign({}, stR, { light: 0.08 + stR.light * 0.8 }));
-      warmGlow(ctx, S, ox, oy, HOUSE3.W, stR);
-      if (SEA()) { ["kitchen", "room", "bedroom"].forEach((k) => { if (isOpen3(k)) { SEA().room(ctx, S, ox + HOUSE3.X[k], oy, now, roomW(k), 1, stR); } }); }
+      drawNight(ctx, S, ox, oy + Y0, 0, HOUSE3.W, Hh, Object.assign({}, stR, { light: 0.08 + stR.light * 0.8 }));
+      floors.forEach((f) => {
+        const fy = f === 2 ? -ROOM.H : 0;
+        warmGlow(ctx, S, ox, oy + fy, HOUSE3.W, stR);
+        if (SEA()) { (f === 2 ? UP_IDS : FLOOR1).forEach((k) => { if (isOpen3(k)) { SEA().room(ctx, S, ox + HOUSE3.X[k], oy + fy, now, roomW(k), 1, stR); } }); }
+      });
     } else if (tod !== "day") {
-      ctx.globalAlpha = 0.12; box(ctx, ox, oy, HOUSE3.W, ROOM.H, "#1b1b4f", S); ctx.globalAlpha = 1;
+      ctx.globalAlpha = 0.12; box(ctx, ox, oy + Y0, HOUSE3.W, Hh, "#1b1b4f", S); ctx.globalAlpha = 1;
     }
     lights.length = 0;
   }
-  function houseRoomAt(ax) {        // toạ độ nghệ thuật trên cả nhà → gian (phần vườn hai bên: gian gần nhất)
-    return ax < 146 ? "kitchen" : ax < 310 ? "room" : "bedroom";
+  function houseRoomAt(ax) {        // toạ độ ảo trên cả nhà → gian (phần vườn hai bên: gian gần nhất)
+    const up = ax >= UPX / 2 + HOUSE3.W / 2, x = up ? ax - UPX : ax, k = x < 146 ? 0 : x < 310 ? 1 : 2;
+    return (up ? UP_IDS : FLOOR1)[k];
   }
   // ---- 1.25: cả nhà đứng giữa vườn (bố cục A): hai bên là vườn (trời theo giờ, đồi, cỏ theo mùa), chân trời ngang mép sàn,
   // tường ngoài hai đầu, mái theo kiểu nhà phía trên (mái hiên khi chỉ còn chỗ hẹp, mái đầy đủ khi đủ cao), móng đá khi còn chỗ dưới.
@@ -3301,17 +3411,20 @@ var GardenHome = (function () {
     }
     box(ctx, x0, hy - 3, x1 - x0, 2, r.board, S); box(ctx, x0, hy - 1, x1 - x0, 1, P.k, S);
   }
+  // 1.38: (hx, hy) vẫn là góc trên trái tầng 1; có tầng 2 thì mái ở trên tầng 2. Dải cảnh thấp (cỡ Vừa) đưa máy quay lên tầng 2:
+  // hy = VH → chân trời hạ theo nhưng luôn còn một dải đất dưới cùng; tầng nằm ngoài khung thì không vẽ.
   function drawHouseScene(ctx, S, VW, VH, hx, hy, now, opts) {
     opts = opts || {};
     const st = skyNow() || { top: "#8fd3ff", bottom: "#c4ecff", light: 1, clouds: 2, ground: "#5ed35e", grass: "#45bf4a", hills: "#7ed98a", rain: 0, snow: 0 };
-    const sty = houseStyle(opts), hz = hy + ROOM.FLOOR, night = st.light < 0.6;
+    const two = upRooms().length > 0, hyTop = two ? hy - ROOM.H : hy;
+    const sty = houseStyle(opts), hz = two ? Math.min(hy + ROOM.FLOOR, VH - 10) : hy + ROOM.FLOOR, night = st.light < 0.6;
     lights.length = 0;
     gardenBand(ctx, S, -1, hx - 4, -1, VH + 1, hz, st, -1);
     gardenBand(ctx, S, hx + HOUSE3.W + 4, VW + 1, -1, VH + 1, hz, st, 1);
     // 1.25.3: trời phía trên mái dùng cùng đường chân trời với hai bên (trước đây dải màu bị nén vào khoảng trống
     // phía trên nhà → thành khối chữ nhật sáng hơn ở cỡ cảnh Lớn); đồi / đất của dải này nằm sau nhà nên không thấy
-    if (hy > 0) { gardenBand(ctx, S, hx - 4, hx + HOUSE3.W + 4, -1, hz + 1, hz, st, 0); }
-    roofOver(ctx, S, hx, hy, sty, night);
+    if (hyTop > 0) { gardenBand(ctx, S, hx - 4, hx + HOUSE3.W + 4, -1, hz + 1, hz, st, 0); }
+    roofOver(ctx, S, hx, hyTop, sty, night);
     const below = VH - (hy + ROOM.H);
     if (below > 0) {                                          // đất + móng đá dưới nhà (hình nền)
       gardenBand(ctx, S, hx - 4, hx + HOUSE3.W + 4, hy + ROOM.H, VH + 1, hy + ROOM.H, st, 0);
@@ -3319,18 +3432,34 @@ var GardenHome = (function () {
       box(ctx, hx - 5, hy + ROOM.H + 1, HOUSE3.W + 10, Math.min(4, below - 1), P.S, S); box(ctx, hx - 5, hy + ROOM.H + 1, HOUSE3.W + 10, 1, P.s, S);
     }
     [-4, HOUSE3.W].forEach((x) => {
-      if (NHA) { NHA.post(ctx, S, hx, hy, x, 0, ROOM.H, sty); }
-      else { box(ctx, hx + x, Math.max(0, hy), 4, ROOM.H, P.B, S); }
+      (two ? [hy, hyTop] : [hy]).forEach((y) => {
+        if (NHA) { NHA.post(ctx, S, hx, y, x, 0, ROOM.H, sty); }
+        else { box(ctx, hx + x, Math.max(0, y), 4, ROOM.H, P.B, S); }
+      });
     });
+    if (two) { eaves(ctx, S, hx, hy, sty); }
     if (typeof GardenSky !== "undefined") {                    // mưa / tuyết ngoài vườn, rồi tối theo trời ngoài (không có đèn trong nhà)
       drawWeather(ctx, S, 0, 0, now, -1, hx - 4, VH + 1, st, hz);
       drawWeather(ctx, S, 0, 0, now, hx + HOUSE3.W + 4, VW + 1, VH + 1, st, hz);
       // 1.25.3: cả trời phía trên mái cũng mưa / tuyết / chớp như hai bên (trước đây chỉ hai bên có)
-      if (hy > 0) { drawWeather(ctx, S, 0, 0, now, hx - 4, hx + HOUSE3.W + 4, hy, st); }
+      if (hyTop > 0) { drawWeather(ctx, S, 0, 0, now, hx - 4, hx + HOUSE3.W + 4, hyTop, st); }
       drawNight(ctx, S, 0, 0, -1, VW + 1, VH + 1, st);     // lights lúc này chỉ có cửa sổ áp mái
     }
     lights.length = 0;
-    drawHouse3(ctx, S, hx, hy, now, opts);
+    const floors = two ? [1, 2].filter((f) => (f === 1 ? hy < VH : hy > 0)) : [1];
+    drawHouse3(ctx, S, hx, hy, now, Object.assign({ floors: floors, half: floors.length < 2 ? 0 : hyTop < -8 ? 2 : hy + ROOM.H > VH + 8 ? 1 : 0 }, opts));
+  }
+  // mái hiên ngắn giữa hai tầng, chìa ra hai bên tường ngoài
+  function eaves(ctx, S, hx, hy, style) {
+    const r = (NHA && NHA.ROOF[style]) || { a: P.r, b: P.R, edge: P.k, board: P.B };
+    for (let i = 0; i < 9; i++) {
+      const w = 5 + i * 2, y = hy - 7 + i;
+      [hx - 4 - w, hx + HOUSE3.W + 4].forEach((x, s) => {
+        box(ctx, x, y, w, 1, i === 8 ? P.k : i === 7 ? r.board : Math.floor(i / 3) % 2 ? r.b : r.a, S);
+        box(ctx, s ? x + w : x - 1, y, 1, 1, P.k, S);
+        if (!i) { box(ctx, x, y - 1, w, 1, P.k, S); }
+      });
+    }
   }
 
   // ---------------------------------------------------------------------
@@ -3347,7 +3476,7 @@ var GardenHome = (function () {
       if (!canEnter(sceneName)) { return "Chưa mở vùng này"; }
       if (!(cat.yard.house_cols <= x && x + w <= cat.yard.cols && y >= 0 && y < cat.yard.rows)) { return "Ngoài khu đất hoặc đè lên công trình"; }
     } else {
-      const cols = sceneName === "room" ? cat.room.cols : (cat.side || { cols: 9 }).cols, win = sceneName === "room" ? cat.room.window : [];
+      const g = (cat.grid || {})[sceneName] || (sceneName === "room" ? cat.room : { cols: (cat.side || { cols: 9 }).cols, window: [] }), cols = g.cols, win = g.window;
       if (!canEnter(sceneName)) { return "Chưa mở gian này"; }
       if (!(x >= 0 && x + w <= cols && y >= 0 && y < cat.room.rows)) { return "Ngoài căn phòng"; }
       if (it.place === "wall") {
@@ -3394,17 +3523,20 @@ var GardenHome = (function () {
   let mainView = null;
   let mainViewKey = "";        // 1.30: cảnh + tỉ lệ + lề + bề rộng của lần vẽ trước (đổi thì xếp lại chip sinh hoạt)
   // Món đồ ở chỗ bấm trên sân màn chính (để bấm hòm thư thì mở báo)
+  // 1.38: chỗ bấm → toạ độ của cảnh đang hiện; trong nhà mà bấm trúng tầng 2 thì ra toạ độ ảo (x + 1000, y của gian)
+  function mainPt(ev) {
+    const r = $("kb-yard").getBoundingClientRect();
+    let x = (ev.clientX - r.left) / mainView.S - mainView.ox, y = (ev.clientY - r.top) / mainView.S - (mainView.oy || 0);
+    if (mainView.house && y < 0 && upRooms().length) { x += UPX; y += ROOM.H; }
+    return [x, y];
+  }
   function mainPetAt(ev) {
-    const cv = $("kb-yard");
-    if (!cv || !mainView || typeof GardenPets === "undefined") { return null; }
-    const r = cv.getBoundingClientRect();
-    return GardenPets.at(mainScene(), (ev.clientX - r.left) / mainView.S - mainView.ox, (ev.clientY - r.top) / mainView.S - (mainView.oy || 0));
+    if (!$("kb-yard") || !mainView || typeof GardenPets === "undefined") { return null; }
+    return GardenPets.at(mainScene(), ...mainPt(ev));
   }
   function mainLifeAt(ev) {       // 1.30: bấm trúng StackChan đang sinh hoạt
-    const cv = $("kb-yard");
-    if (!cv || !mainView || typeof GardenLife === "undefined") { return false; }
-    const r = cv.getBoundingClientRect();
-    return GardenLife.at(mainScene(), (ev.clientX - r.left) / mainView.S - mainView.ox, (ev.clientY - r.top) / mainView.S - (mainView.oy || 0));
+    if (!$("kb-yard") || !mainView || typeof GardenLife === "undefined") { return false; }
+    return GardenLife.at(mainScene(), ...mainPt(ev));
   }
   function mainFindAt(ev) {
     const cv = $("kb-yard");
@@ -3418,15 +3550,12 @@ var GardenHome = (function () {
     const r = cv.getBoundingClientRect();
     return GardenGuests.at(mainScene(), (ev.clientX - r.left) / mainView.S - mainView.ox, (ev.clientY - r.top) / mainView.S - (mainView.oy || 0));
   }
-  // 1.36: món ở chỗ bấm trong cả nhà (Trong nhà ở màn chính: ba gian cạnh nhau) — chỉ để bấm tủ lịch Giáng sinh
+  // 1.36: món ở chỗ bấm trong cả nhà (Trong nhà ở màn chính: các gian cạnh nhau) — chỉ để bấm tủ lịch Giáng sinh
   function mainHouseItemAt(ev) {
-    const cv = $("kb-yard");
-    if (!cv || !mainView || !mainView.house) { return null; }
-    const r = cv.getBoundingClientRect();
-    const ax = (ev.clientX - r.left) / mainView.S - mainView.ox, ay = (ev.clientY - r.top) / mainView.S - (mainView.oy || 0);
-    const k = houseRoomAt(ax);
+    if (!$("kb-yard") || !mainView || !mainView.house) { return null; }
+    const [ax, ay] = mainPt(ev), k = houseRoomAt(ax);
     if (!canEnter(k)) { return null; }
-    const idx = itemAt(k, cellAt(k, ax - HOUSE3.X[k], ay));
+    const idx = itemAt(k, cellAt(k, ax - roomVX(k), ay));
     return idx >= 0 ? (homeState()[k] || [])[idx] : null;
   }
   function mainItemAt(ev) {
@@ -3439,61 +3568,13 @@ var GardenHome = (function () {
   }
   // Các cảnh chuyển nhanh trên màn chính: Sân vườn → Trong nhà (1.24: cả nhà 3 gian) → các vùng đã mở → vùng tự tạo
   function outdoorList() { return ["yard"].concat(canEnter("house") ? ["house"] : [], ZONE_IDS.filter((z) => zoneOpen(z)), uzIds()); }
-  let mainSwitchAt = 0;
-  // 1.26: chuyển cảnh — giữ hình cảnh cũ để dải lá / rèm quét qua (GardenGreet.strip)
-  let switchSnap = null, switchKind = "sweep", switchDir = 1;
-  // 1.26.1: chậm hơn (1.26.0: 350 ms dải lá / rèm, 380 ms mờ dần — người dùng thấy nhanh quá)
-  const SWITCH_MS = { sweep: 600, curtain: 760 }, SWITCH_FADE_MS = 520;
-  function cycleMain(step) {
-    const list = outdoorList();
-    if (list.length < 2) { return false; }
-    const cur = mainScene();
-    const i = Math.max(0, list.indexOf(cur));
-    const next = list[(i + step + list.length) % list.length];
-    switchSnap = null;
-    const cv = $("kb-yard");
-    if (cv && cv.width && cv.height && typeof GardenGreet !== "undefined" && GardenGreet.mode() === "full") {
-      try {
-        const snap = document.createElement("canvas");
-        snap.width = cv.width; snap.height = cv.height;
-        snap.getContext("2d").drawImage(cv, 0, 0);
-        switchSnap = snap;
-      } catch (e) { switchSnap = null; }
-    }
-    if (typeof GardenFinds !== "undefined") { GardenFinds.closeCard(); GardenFinds.closePed(); }    // 1.28: thẻ / bảng của cảnh cũ
-    switchKind = cur === "house" || next === "house" ? "curtain" : "sweep";
-    switchDir = step < 0 ? -1 : 1;
-    setMainPref(next);
-    mainSwitchAt = Date.now();
-    stillDirty = true;
-    syncYardNav();
-    sfx("flip");
-    return true;
-  }
-  // 1.28: Tin làng / chỗ lấp lánh → đưa dải cảnh màn chính tới đúng cảnh (đi một bước theo hướng gần nhất)
-  function showMain(sc) {
-    const list = outdoorList(), cur = mainScene();
-    if (!sc || sc === cur || list.indexOf(sc) < 0) { return false; }
-    const i = list.indexOf(cur), j = list.indexOf(sc), n = list.length;
-    const fwd = (j - i + n) % n, back = (i - j + n) % n;
-    const ok = cycleMain(fwd <= back ? 1 : -1);
-    if (ok && mainScene() !== sc) { setMainPref(sc); stillDirty = true; syncYardNav(); }
-    return ok;
-  }
-  function syncYardNav() {
-    const nav = $("kb-yard-nav");
-    if (!nav) { return; }
-    const list = outdoorList();
-    nav.hidden = list.length < 2;
-    const name = sceneName(mainScene()) + " · " + (list.indexOf(mainScene()) + 1) + "/" + list.length;
-    const lab = $("kb-yard-name");
-    if (lab && lab.textContent !== name) { lab.textContent = name; }
-  }
-  function drawMainYard(now) {
-    const cv = $("kb-yard");
-    if (!cv || !cv.offsetParent) { return; }
-    const wrap = cv.parentNode;
-    const cw = wrap.clientWidth;
+  // 1.38: nhà có tầng 2 mà dải cảnh không đủ cao cho cả hai (cỡ Vừa) → ◂ ▸ có thêm một chặng "Tầng 2" ngay sau "Trong nhà".
+  // Tầng đang xem chỉ nhớ trong phiên; cài đặt cảnh vẫn là "house".
+  let houseFloor = 1;
+  const cam = { from: 0, to: 0, at: 0 };          // máy quay: 0 = tầng 1 · 1 = tầng 2
+  const CAM_MS = 620;
+  function yardSize() {
+    const cv = $("kb-yard"), cw = cv ? cv.parentNode.clientWidth : 0;
     // cửa sổ thấp thì thu nhỏ sân; phóng to màn hình thì sân to theo (tối đa ×4)
     const maxS = window.innerHeight < 860 ? 2 : window.innerHeight < 1000 ? 3 : 4;
     const Svua = Math.max(2, Math.min(maxS, Math.floor(cw / YARD.W)));
@@ -3506,8 +3587,100 @@ var GardenHome = (function () {
       S = Math.max(Svua, Math.min(big, Math.round(big * 5 / 7)));
       pad = Math.max(0, Math.round(big * YARD.H / S) - YARD.H);
     }
+    return { cw: cw, S: S, pad: pad, hgt: (YARD.H + pad) * S };
+  }
+  // cỡ điểm ảnh của cả nhà: có tầng 2 thì thử cho thấy cả hai tầng (ít nhất ×2, còn chỗ cho mép mái), không được thì từng tầng
+  function houseFit(z) {
+    const wide = Math.floor(z.cw / (HOUSE3.W + 10));
+    if (upRooms().length) {
+      const s2 = Math.min(z.S, Math.floor(z.hgt / (ROOM.H * 2 + 6)), wide);
+      if (s2 >= 2) { return { S: s2, both: true }; }
+    }
+    return { S: Math.max(1, Math.min(z.S, Math.max(Math.floor(z.hgt / ROOM.H), 2), wide)), both: false };
+  }
+  function floorsSplit() { return upRooms().length > 0 && canEnter("house") && !houseFit(yardSize()).both; }
+  function navList() { const l = outdoorList(), i = l.indexOf("house"); if (i >= 0 && floorsSplit()) { l.splice(i + 1, 0, "house2"); } return l; }
+  function navCur() { return mainScene() === "house" && houseFloor === 2 && floorsSplit() ? "house2" : mainScene(); }
+  // gian này có đang hiện trên màn chính không (life.js: "ở đây" / Gọi về đây)
+  function shows(room) { return mainScene() === "house" && (!floorsSplit() || (isUp(room) ? 2 : 1) === houseFloor); }
+  function setFloor(f, slide) {
+    const now = Date.now(), v = camAt(now);
+    houseFloor = f;
+    const go = slide && UIget("yard") === "full" && !(typeof GardenGreet !== "undefined" && GardenGreet.mode() === "none");
+    cam.to = f - 1; cam.from = go ? v : cam.to; cam.at = go ? now : 0;
+  }
+  function camAt(now) {
+    const k = Math.max(0, Math.min(1, (now - cam.at) / CAM_MS));
+    return cam.from + (cam.to - cam.from) * (k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2);
+  }
+  let mainSwitchAt = 0;
+  // 1.26: chuyển cảnh — giữ hình cảnh cũ để dải lá / rèm quét qua (GardenGreet.strip)
+  let switchSnap = null, switchKind = "sweep", switchDir = 1;
+  // 1.26.1: chậm hơn (1.26.0: 350 ms dải lá / rèm, 380 ms mờ dần — người dùng thấy nhanh quá)
+  const SWITCH_MS = { sweep: 600, curtain: 760 }, SWITCH_FADE_MS = 520;
+  function cycleMain(step) {
+    const list = navList();
+    if (list.length < 2) { return false; }
+    const cur = navCur();
+    const i = Math.max(0, list.indexOf(cur));
+    const next = list[(i + step + list.length) % list.length];
+    switchSnap = null;
+    if (next.indexOf("house") === 0 && cur.indexOf("house") === 0) {          // 1.38: lên / xuống tầng: trượt máy quay, không kéo rèm
+      setFloor(next === "house2" ? 2 : 1, true);
+      mainSwitchAt = 0; stillDirty = true;
+      syncYardNav(); sfx("flip");
+      if (typeof GardenLife !== "undefined" && GardenLife.sync) { GardenLife.sync(); }
+      return true;
+    }
+    const cv = $("kb-yard");
+    if (cv && cv.width && cv.height && typeof GardenGreet !== "undefined" && GardenGreet.mode() === "full") {
+      try {
+        const snap = document.createElement("canvas");
+        snap.width = cv.width; snap.height = cv.height;
+        snap.getContext("2d").drawImage(cv, 0, 0);
+        switchSnap = snap;
+      } catch (e) { switchSnap = null; }
+    }
+    if (typeof GardenFinds !== "undefined") { GardenFinds.closeCard(); GardenFinds.closePed(); }    // 1.28: thẻ / bảng của cảnh cũ
+    switchKind = cur.indexOf("house") === 0 || next.indexOf("house") === 0 ? "curtain" : "sweep";
+    switchDir = step < 0 ? -1 : 1;
+    if (next.indexOf("house") === 0) { setFloor(next === "house2" ? 2 : 1, false); }
+    setMainPref(next === "house2" ? "house" : next);
+    mainSwitchAt = Date.now();
+    stillDirty = true;
+    syncYardNav();
+    sfx("flip");
+    return true;
+  }
+  // 1.28: Tin làng / chỗ lấp lánh → đưa dải cảnh màn chính tới đúng cảnh (đi một bước theo hướng gần nhất)
+  function showMain(sc) {
+    if (isRoom(sc)) { sc = isUp(sc) && floorsSplit() ? "house2" : "house"; }      // 1.38: gian → đúng tầng
+    const list = navList(), cur = navCur();
+    if (!sc || sc === cur || list.indexOf(sc) < 0) { return false; }
+    const i = list.indexOf(cur), j = list.indexOf(sc), n = list.length;
+    const fwd = (j - i + n) % n, back = (i - j + n) % n;
+    const ok = cycleMain(fwd <= back ? 1 : -1);
+    if (ok && navCur() !== sc) {
+      if (sc.indexOf("house") === 0) { setFloor(sc === "house2" ? 2 : 1, false); }
+      setMainPref(sc === "house2" ? "house" : sc); stillDirty = true; syncYardNav();
+    }
+    return ok;
+  }
+  function syncYardNav() {
+    const nav = $("kb-yard-nav");
+    if (!nav) { return; }
+    const list = navList(), cur = navCur();
+    nav.hidden = list.length < 2;
+    const name = sceneName(cur) + " · " + (list.indexOf(cur) + 1) + "/" + list.length;
+    const lab = $("kb-yard-name");
+    if (lab && lab.textContent !== name) { lab.textContent = name; }
+  }
+  function drawMainYard(now) {
+    const cv = $("kb-yard");
+    if (!cv || !cv.offsetParent) { return; }
+    const wrap = cv.parentNode;
+    const size = yardSize(), cw = size.cw, S = size.S, pad = size.pad, hgt = size.hgt;
     const dpr = window.devicePixelRatio || 1;
-    const hgt = (YARD.H + pad) * S;
     if (cv._w !== cw || cv._h !== hgt || cv._dpr !== dpr) {
       cv.width = Math.round(cw * dpr); cv.height = Math.round(hgt * dpr);
       cv.style.width = cw + "px"; cv.style.height = hgt + "px";
@@ -3523,9 +3696,11 @@ var GardenHome = (function () {
     if (mainScene() === "house") {
       // 1.25 (bố cục A): cả nhà giữa dải, phóng nguyên lần vừa chiều cao (thấp quá thì bớt tối đa 12 điểm ảnh xà trên cùng),
       // hai bên là vườn, mái phía trên
-      const Sh = Math.max(1, Math.min(S, Math.max(Math.floor(hgt / ROOM.H), 2), Math.floor(cw / (HOUSE3.W + 10))));
+      // 1.38: có tầng 2 → cỡ vừa đủ thấy cả hai tầng; dải thấp thì từng tầng một, ◂ ▸ trượt máy quay lên / xuống
+      const fit = houseFit(size), Sh = fit.S;
       const VW = Math.ceil(cw / Sh), VH = Math.ceil(hgt / Sh);
-      const hx = Math.floor((cw / Sh - HOUSE3.W) / 2), hy = Math.max(-12, Math.floor(hgt / Sh - ROOM.H));
+      const up = upRooms().length > 0 && !fit.both ? camAt(now) : 0;
+      const hx = Math.floor((cw / Sh - HOUSE3.W) / 2), hy = Math.max(-12, Math.floor(hgt / Sh - ROOM.H)) + Math.round(up * ROOM.H);
       mainView = { S: Sh, ox: hx, oy: hy, house: true };
       drawHouseScene(ctx, Sh, VW, VH, hx, hy, now, { life: true, seen: !document.hidden });
     } else {
@@ -3533,7 +3708,7 @@ var GardenHome = (function () {
       drawOutdoor(ctx, S, ox, pad, now, mainScene(), { bgFrom: -ox - 1, bgTo: cw / S - ox + 1, seen: !document.hidden, padTop: pad });
     }
     // 1.30: khung nhìn đổi (đổi cảnh / đổi cỡ cửa sổ) → xếp lại chip sinh hoạt ngay, không chờ nhịp 1 giây của nó
-    const vkey = mainScene() + "|" + mainView.S + "|" + mainView.ox + "|" + cw;
+    const vkey = navCur() + "|" + mainView.S + "|" + mainView.ox + "|" + cw;
     if (vkey !== mainViewKey) { mainViewKey = vkey; if (typeof GardenLife !== "undefined" && GardenLife.sync) { GardenLife.sync(); } }
     const sw = now - mainSwitchAt;
     const tmode = typeof GardenGreet !== "undefined" ? GardenGreet.mode() : "fade";
@@ -3644,7 +3819,8 @@ var GardenHome = (function () {
   }
   function photoCanvasReal(size, sc) {
     sc = sc || mainScene();
-    const out = isOut(sc), SW = out ? YARD.W : sc === "house" ? HOUSE3.W : roomW(sc), SH = out ? YARD.H : ROOM.H, now = Date.now(), cap = photoCaption(sc);
+    const out = isOut(sc), up0 = sc === "house" && upRooms().length ? ROOM.H : 0;          // 1.38: có tầng 2 thì ảnh cao gấp đôi
+    const SW = out ? YARD.W : sc === "house" ? HOUSE3.W : roomW(sc), SH = out ? YARD.H : ROOM.H + up0, now = Date.now(), cap = photoCaption(sc);
     const cv = document.createElement("canvas"), ctx = cv.getContext("2d");
     const font = (px, bold) => (bold ? "700 " : "") + px + "px \"Noto Sans\", \"Noto Sans CJK JP\", \"Segoe UI\", sans-serif";
     if (size === "wall") {
@@ -3652,7 +3828,7 @@ var GardenHome = (function () {
       cv.width = W; cv.height = Hh; ctx.imageSmoothingEnabled = false;
       const wide = W / S, ox = Math.floor((wide - SW) / 2), oy = Math.round((Hh / S - SH) * (out ? 0.56 : sc === "house" ? 0.62 : 0.45));
       if (sc === "house") {       // 1.25: nhà đứng giữa vườn, mái đầy đủ, móng đá (như màn chính)
-        drawHouseScene(ctx, S, Math.ceil(wide), Math.ceil(Hh / S), ox, oy, now, {});
+        drawHouseScene(ctx, S, Math.ceil(wide), Math.ceil(Hh / S), ox, oy + up0, now, {});
         lights.length = 0;
       } else { photoScene(ctx, S, out ? ox : Math.floor((wide - SW) / 2), oy, sc, now, out ? wide : 0); }
       // trời phía trên / đất phía dưới: kéo dài màu ở mép cảnh cho kín khung hình nền
@@ -3682,7 +3858,7 @@ var GardenHome = (function () {
     ctx.fillStyle = "#1b1b2f"; ctx.fillRect(B + M - k * 2, B + M - k * 2, w + k * 4, h + k * 4);
     ctx.save(); ctx.translate(B + M, B + M); ctx.imageSmoothingEnabled = false;
     ctx.beginPath(); ctx.rect(0, 0, w, h); ctx.clip();
-    photoScene(ctx, S, 0, 0, sc, now, 0);
+    photoScene(ctx, S, 0, up0, sc, now, 0);
     ctx.restore();
     const ty = B + M + h + M + 12 * k;
     ctx.fillStyle = "#1b1b2f"; ctx.font = font(13 * k, true); ctx.textBaseline = "middle";
@@ -3738,7 +3914,7 @@ var GardenHome = (function () {
       else {
         const ym = UIget("yard");
         if (ym === "full") {
-          if (mainScene() === "house") { ["kitchen", "room", "bedroom"].forEach((k) => stepParts(k, dt)); } else { stepParts(mainScene(), dt); }
+          if (mainScene() === "house") { FLOOR1.concat(upRooms()).forEach((k) => stepParts(k, dt)); } else { stepParts(mainScene(), dt); }
           drawMainYard(now);
         }
         else if (ym !== "hide" && (stillDirty || now - stillAt > 30000)) { stillDirty = false; stillAt = now; drawMainYard(now); }
@@ -3817,7 +3993,7 @@ var GardenHome = (function () {
     if (trying && isOpen) { ensureDraft(scene); renderTry(); if (tab === "room" && roomView === "decor") { renderList(); } }
   }
   function placedElsewhere(real, id, sc) {
-    return ["yard", "room"].concat(SIDE_IDS, ZONE_IDS, uzIds()).reduce((n, k) => n + (k === sc ? 0 : (real[k] || []).filter((e) => e.id === id).length), 0);
+    return ["yard", "room"].concat(INNER_IDS, ZONE_IDS, uzIds()).reduce((n, k) => n + (k === sc ? 0 : (real[k] || []).filter((e) => e.id === id).length), 0);
   }
   // món nào trong bản thử chưa có (vẽ mờ, phải mua): theo thứ tự, mỗi món dùng số đang có (trừ chỗ đã đặt ở cảnh khác) trước
   function tryGhosts(sc, list) {
@@ -4018,7 +4194,7 @@ var GardenHome = (function () {
   }
   // 1.22.5: cảnh còn ô đặt được món này không (vườn nhiều đồ: mua thêm khi sân đã kín thì báo rõ thay vì "bấm vào ô trống")
   function hasFreeCell(sc, id) {
-    const c = catalog() || {}, g = isOut(sc) ? (c.yard || { cols: 16, rows: 4 }) : sc === "room" ? (c.room || { cols: 10, rows: 4 }) : { cols: (c.side || { cols: 9 }).cols, rows: 4 };
+    const c = catalog() || {}, g = isOut(sc) ? (c.yard || { cols: 16, rows: 4 }) : (c.grid || {})[sc] ? { cols: c.grid[sc].cols, rows: 4 } : sc === "room" ? (c.room || { cols: 10, rows: 4 }) : { cols: (c.side || { cols: 9 }).cols, rows: 4 };
     for (let y = 0; y < g.rows; y++) { for (let x = 0; x < g.cols; x++) { if (!spotError(sc, id, x, y, placing && placing.index)) { return true; } } }
     return false;
   }
@@ -4156,7 +4332,7 @@ var GardenHome = (function () {
     if (it.scene === "room") {          // 1.24: gian đang xem; gian đó kín chỗ thì sang gian còn chỗ (mới mua / tự làm)
       target = isRoom(target) && canEnter(target) ? target : "room";
       if (index === undefined && canEnter(target) && !hasFreeCell(target, id)) {
-        const alt = ["room", "kitchen", "bedroom"].find((r) => r !== target && canEnter(r) && hasFreeCell(r, id));
+        const alt = ["room"].concat(INNER_IDS).find((r) => r !== target && canEnter(r) && hasFreeCell(r, id));
         if (alt) { target = alt; }
       }
     }
@@ -4173,7 +4349,7 @@ var GardenHome = (function () {
   }
 
   function setScene(s) {
-    if (s === "house") { s = "room"; }          // 1.24: "Trong nhà" ở màn chính = cả nhà; bảng Nhà mở từng gian
+    if (s === "house") { s = navCur() === "house2" ? upRooms()[0] : "room"; }          // 1.38: đang xem tầng 2 thì mở gian tầng 2 · 1.24: "Trong nhà" ở màn chính = cả nhà; bảng Nhà mở từng gian
     if (!canEnter(s)) { return; }
     scene = s;
     if (isOut(s)) { setMainPref(s); }
@@ -4207,7 +4383,10 @@ var GardenHome = (function () {
     // drawPanel: chỗ cho cảnh = clientHeight − 30, cảnh tối thiểu ×2 → khung xem không thấp hơn mức này (cảnh Trong nhà cao
     // hơn sân: trước đây ở cửa sổ < 650 px cảnh tràn lên viền trên, dòng gợi ý đè viền dưới)
     const need = (isOut(scene) ? YARD.H : ROOM.H) * 2 + 30;
-    home.classList.remove("kb-h-tight");
+    home.classList.remove("kb-h-tight", "kb-h-wide");
+    // 1.38: nút cảnh không vừa một dòng cạnh tên bảng (3 gian tầng 2, nhiều vùng) → cho hẳn một hàng rộng hết bảng: ít dòng hơn
+    const sb = top.querySelector(".kb-h-scenes"), b0 = sb && sb.firstElementChild;
+    if (b0 && sb.offsetHeight > b0.offsetHeight * 1.5) { home.classList.add("kb-h-wide"); }
     if (vbox) { vbox.style.height = ""; if (parseFloat(getComputedStyle(vbox).height) < need) { vbox.style.height = need + "px"; } }
     if (list) { list.style.height = ""; }
     extra();
@@ -4239,7 +4418,7 @@ var GardenHome = (function () {
     const box0 = document.querySelector(".kb-h-scenes");
     const cat = catalog();
     if (!box0) { return; }
-    const list = ["yard", "room"].concat(SIDE_IDS.filter((r) => canEnter(r)), ZONE_IDS.filter((z) => zoneOpen(z)), uzIds());
+    const list = ["yard", "room"].concat(INNER_IDS.filter((r) => canEnter(r)), ZONE_IDS.filter((z) => zoneOpen(z)), uzIds());
     const nextZone = ((cat && cat.zones) || []).find((z) => !zoneOpen(z.id));
     // 1.24: gian chưa mở không có nút ở đây (thanh trên tràn ở 1024 px) — mở ở tab Xây nhà / bấm gian tối ở màn chính
     const key = list.map(sceneName).join(",") + "|" + list.join(",") + "|" + (nextZone ? nextZone.id : "") + "|" + scene + "|" + homeState().house;
@@ -4285,18 +4464,28 @@ var GardenHome = (function () {
     return cv;
   }
   // 1.25: ảnh nhỏ cả nhà 3 gian (tab Xây nhà): thẻ Mở rộng nhà (kiểu đang dùng) + từng kiểu nhà; vẽ như đã mở rộng
-  function house3Preview(style, cssW) {
-    const cv = document.createElement("canvas");
-    cv.width = HOUSE3.W; cv.height = ROOM.H;
+  function house3Preview(style, cssW, floors) {
+    const cv = document.createElement("canvas"), two = (floors || houseFloors()).length > 1;       // 1.38: thẻ kiểu nhà vẽ cả tầng 2 nếu đã xây
+    cv.width = HOUSE3.W; cv.height = ROOM.H * (two ? 2 : 1);
     cv.className = "kb-h-house3";
     const ctx = cv.getContext("2d");
     ctx.imageSmoothingEnabled = false;
-    drawHouse3(ctx, 1, 0, 0, Date.now(), { open: true, noPets: true, style: style || undefined });
+    drawHouse3(ctx, 1, 0, two ? ROOM.H : 0, Date.now(), { open: true, noPets: true, noSign: true, floors: two ? [1, 2] : [1], style: style || undefined });
     lights.length = 0;
-    cv.style.width = cssW + "px"; cv.style.height = Math.round(cssW * ROOM.H / HOUSE3.W) + "px";
+    cv.style.width = cssW + "px"; cv.style.height = Math.round(cssW * cv.height / HOUSE3.W) + "px";
     return cv;
   }
-  function housePreview(level, size, style, wear) {
+  // 1.38: ảnh nhỏ một gian tầng 2 (tab Xây nhà → Tầng 2): gian đã xây thì đúng như đang bày
+  function upperPreview(kind, cssW) {
+    const cv = document.createElement("canvas"), W = roomW(kind);
+    cv.width = W; cv.height = ROOM.H; cv.className = "kb-h-uppic";
+    const ctx = cv.getContext("2d"); ctx.imageSmoothingEnabled = false;
+    drawRoom(ctx, 1, 0, 0, Date.now(), { kind: kind, noPets: true });
+    lights.length = 0;
+    cv.style.width = cssW + "px"; cv.style.height = Math.round(cssW * ROOM.H / W) + "px";
+    return cv;
+  }
+  function housePreview(level, size, style, wear, rooms) {
     const cv = document.createElement("canvas");
     cv.width = 64 * 2; cv.height = 76 * 2;
     cv.className = "kb-h-house";
@@ -4304,6 +4493,7 @@ var GardenHome = (function () {
     ctx.imageSmoothingEnabled = false;
     box(ctx, 0, 0, 64, 28, "#c4ecff", 2); box(ctx, 0, 28, 64, 48, "#5ed35e", 2);
     drawHouse(ctx, 2, 0, 0, level, Date.now(), "day", style);
+    if (rooms) { drawUpperOut(ctx, 2, 0, 0, { house: level, rooms: rooms }, Date.now(), "day", style || "classic"); }
     if (wear) { drawWear(ctx, 2, 0, 0, { house: level, style: style }, Date.now(), { light: 1, rain: 0 }, wear); }
     lights.length = 0;
     if (size) { cv.style.width = size + "px"; }
@@ -4507,7 +4697,7 @@ var GardenHome = (function () {
       const lv = home.house;
       if (lv >= 3) { renderRepair(list, home, money); }
       const cur = el("div", "kb-h-card kb-h-build");
-      cur.appendChild(housePreview(lv, 64, home.style, wearLevel()));
+      cur.appendChild(housePreview(lv, 64, home.style, wearLevel(), home.rooms));
       const info = el("div", "kb-h-info");
       info.appendChild(el("div", "kb-h-name", "Hiện tại: " + cat.levels[lv].name));
       const steps = el("div", "kb-h-steps");
@@ -4535,7 +4725,7 @@ var GardenHome = (function () {
         {
           const price = cat.nha_price || 2000, opened = (cat.rooms || []).every((rm) => canEnter(rm.id));
           const card = el("div", "kb-h-card kb-h-build kb-h-room kb-h-nha" + (opened ? " kb-h-using" : ""));
-          card.appendChild(house3Preview(null, 228));
+          card.appendChild(house3Preview(null, 228, [1]));
           const inf = el("div", "kb-h-info");
           inf.appendChild(el("div", "kb-h-name", "Bếp + Phòng ngủ"));
           inf.appendChild(el("div", "kb-h-price", opened ? "Đã mở" : kbXu(price) + " xu"));
@@ -4549,12 +4739,13 @@ var GardenHome = (function () {
           card.appendChild(inf);
           list.appendChild(card);
         }
+        upperCards(list, cat, money, sec);
         sec("Kiểu nhà · đổi qua lại miễn phí sau khi mua");
         (cat.styles || []).forEach((stl) => {
           const own = stl.id === "classic" || (home.styles || []).indexOf(stl.id) >= 0;
           const using = (home.style || "classic") === stl.id;
           const card = el("div", "kb-h-card kb-h-build" + (using ? " kb-h-using" : ""));
-          card.appendChild(housePreview(7, 64, stl.id));
+          card.appendChild(housePreview(7, 64, stl.id, 0, home.rooms));
           const inf = el("div", "kb-h-info");
           inf.appendChild(el("div", "kb-h-name", stl.name));
           inf.appendChild(house3Preview(stl.id, 152));          // 1.25: ba gian bên trong theo kiểu này
@@ -4820,6 +5011,29 @@ var GardenHome = (function () {
     items.forEach((it) => itemCard(list, it, { inv: tab === "inv" }));
     extraSec();
   }
+  // ---- 1.38: tab Xây nhà → Tầng 2: ba gian xây riêng, gian nào trước cũng được ----
+  function upperCards(list, cat, money, sec) {
+    const ups = cat.upper || [], ready = canEnter("kitchen") && canEnter("bedroom");
+    if (!ups.length) { return; }
+    sec("Tầng 2 · mỗi gian thêm một phòng ngay phía trên");
+    if (!ready) { list.appendChild(el("div", "kb-h-empty", "Mở rộng nhà trước, rồi xây tầng 2 từng gian.")); }
+    ups.forEach((rm) => {
+      const own = canEnter(rm.id);
+      const card = el("div", "kb-h-card kb-h-build kb-h-up" + (own ? " kb-h-using" : ""));
+      card.setAttribute("data-up", rm.id);
+      card.appendChild(upperPreview(rm.id, 128));
+      const inf = el("div", "kb-h-info");
+      inf.appendChild(el("div", "kb-h-name", rm.name));
+      inf.appendChild(el("div", "kb-h-desc", rm.desc));
+      inf.appendChild(el("div", "kb-h-price", own ? "Đã xây" : kbXu(rm.price) + " xu"));
+      if (own) { inf.appendChild(btn(scene === rm.id ? "Đang ở " + rm.name : "Đến " + rm.name, "kb-h-buy", () => setScene(rm.id), scene === rm.id)); }
+      else {
+        inf.appendChild(btn(money >= rm.price ? "Xây" : "Thiếu " + kbXu(rm.price - money) + " xu", "kb-h-buy",
+          () => pay("home:nha:up:" + rm.id, { title: "Xây " + rm.name + " ở tầng 2?", price: rm.price, yes: "Xây" }), money < rm.price || !ready));
+      }
+      card.appendChild(inf); list.appendChild(card);
+    });
+  }
   // ---- 1.30: tab Nội thất → "Tường & sàn": giấy dán tường + sàn cho từng gian ----
   let roomView = "items";      // items | decor
   let pendingDecor = null;     // mẫu vừa bấm Mua → mua xong dùng luôn cho gian đang xem
@@ -4898,7 +5112,7 @@ var GardenHome = (function () {
     hi.appendChild(el("div", "kb-h-desc", "Mua một lần, dùng cho gian nào cũng được. Đổi gian bằng nút cảnh phía trên."));
     head.appendChild(hi);
     list.appendChild(head);
-    const usedIn = (id) => ["room", "kitchen", "bedroom"].filter((r) => { const u = (dec.use || {})[r] || {}; return u.wall === id || u.floor === id; })
+    const usedIn = (id) => ["room"].concat(INNER_IDS).filter((r) => { const u = (dec.use || {})[r] || {}; return u.wall === id || u.floor === id; })
       .map((r) => (r === "room" ? "Phòng chính" : sceneName(r)));
     const tryBtn = (slot, id) => {
       const on = decoTry && decoTry.room === room && decoTry.slot === slot && decoTry.id === id;
@@ -5718,7 +5932,7 @@ var GardenHome = (function () {
     if (!payload) { return; }
     const before = homeState().house;
     const zonesBefore = (homeState().zones || []).length;
-    const themesBefore = (seasonState().unlocked || []).slice();
+    const themesBefore = (seasonState().unlocked || []).slice(), upBefore = upRooms();
     let tipMsg = null;
     if (payload.catalog && H.setCatalog) { H.setCatalog(payload.catalog); }
     if (payload.wallet) { H.setWallet(payload.wallet); }
@@ -5765,6 +5979,11 @@ var GardenHome = (function () {
         mood("star", 2600, "新しい季節！ Đã mở " + keep(t ? t.name : "giao diện mới"));
         tipMsg = "Đã mở “" + (t ? t.name : got) + "” và nhận " + (t ? t.items.length : 0) + " món đồ trong kho · bấm “Đặt” để bày ra vườn";
       } else { sfx("flip"); }
+    } else if (a === "nha" && sub === "up") {           // 1.38: vừa xây một gian tầng 2 → vào xem luôn
+      const got = upRooms().filter((r) => upBefore.indexOf(r) < 0)[0];
+      sfx("stage");
+      mood("star", 2400, "できた！ Đã xây " + keep(got ? sceneName(got) : "tầng 2"));
+      if (got) { setFloor(2, false); setScene(got); tipMsg = "Đã xây " + sceneName(got) + " · đồ trong nhà nào cũng bày được ở đây, tường và sàn chọn riêng ở tab Nội thất"; }
     } else if (a === "style") {
       sfx(sub === "buy" ? "stage" : "flip");
       if (sub === "buy") { mood("star", 2000, "新しい家！ Nhà mới đẹp quá"); setScene("yard"); }
@@ -5998,8 +6217,8 @@ var GardenHome = (function () {
         }
         else if (mainFindAt(ev)) { cv.removeAttribute("title"); cv.style.cursor = "pointer"; }
         else if (mainView && mainView.house) {        // 1.31: chỉ chú thích gian chưa mở (bấm gian không mở bảng Nhà nữa)
-          const r = cv.getBoundingClientRect(), k = houseRoomAt((ev.clientX - r.left) / mainView.S - mainView.ox);
-          if (canEnter(k)) { cv.removeAttribute("title"); } else { cv.title = sceneName(k) + ": mở rộng nhà ở tab Xây nhà"; }
+          const k = houseRoomAt(mainPt(ev)[0]);
+          if (canEnter(k)) { cv.removeAttribute("title"); } else { cv.title = sceneName(k) + (isUp(k) ? ": xây ở tab Xây nhà" : ": mở rộng nhà ở tab Xây nhà"); }
           cv.style.cursor = "";
         }
         else { cv.removeAttribute("title"); cv.style.cursor = ""; }
@@ -6025,7 +6244,7 @@ var GardenHome = (function () {
     placeNew: function (id) { if (!item(id)) { return; } if (openFromMain()) { tab = "inv"; renderList(); startPlacing(id); } },
     openDecor: function () { if (openFromMain()) { if (canEnter("room")) { setScene("room"); } tab = "room"; roomView = "decor"; renderList(); } },
     _sceneCard: sceneCard,
-    cycleMain: cycleMain,
+    cycleMain: cycleMain, shows: shows,
     // 1.20: bìa cuốn nhật ký — ảnh xem trước của giao diện mùa, và ảnh vườn tự chụp mỗi tuần (cảnh đang xem, ×2)
     themePreview: themePreview,
     snapshot: function () {
@@ -6112,6 +6331,7 @@ var GardenHome = (function () {
     _state: () => ({ scene: scene, tab: tab, placing: placing, selected: selected, payWait: payWait, peekCode: peekCode }),
     _spotError: spotError,
     // test / ảnh phác: hàm vẽ nội bộ (không dùng trong giao diện)
+    _floor: () => ({ floor: houseFloor, split: floorsSplit(), cam: camAt(Date.now()), nav: navList(), cur: navCur(), view: mainView }),
     _lib: () => ({ SPR, ALT, P, T, ROOM, SIDE, HOUSE3, box, sprite, drawItem, drawNight, skyColors, skyNow, timeOfDay, lights, SEA, drawWeather }),
     _clickCell: function (x, y) {
       const cv = $("kb-home-canvas"), r = cv.getBoundingClientRect();

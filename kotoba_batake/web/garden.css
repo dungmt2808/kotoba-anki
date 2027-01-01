@@ -834,7 +834,7 @@ input[type="radio"], input[type="checkbox"], input[type="range"] { accent-color:
 .kb-h-build { grid-column: span 2; }
 .kb-h-icon { width: 68px; height: 68px; flex: none; image-rendering: pixelated; background: var(--kb-mist); border: 2px solid var(--kb-ink); }
 .kb-h-house { width: 64px; height: 76px; flex: none; image-rendering: pixelated; border: 2px solid var(--kb-ink); }
-.kb-h-house3 { flex: none; image-rendering: pixelated; border: 2px solid var(--kb-ink); align-self: flex-start; }   /* 1.25: ảnh nhỏ nhà 3 gian */
+.kb-h-house3, .kb-h-uppic { flex: none; image-rendering: pixelated; border: 2px solid var(--kb-ink); align-self: flex-start; }   /* 1.25: ảnh nhỏ nhà 3 gian */
 .kb-h-info > .kb-h-house3 { margin: 2px 0; }
 .kb-h-btnrow { display: flex; gap: 6px; flex-wrap: wrap; }
 .kb-h-info { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
@@ -1045,6 +1045,7 @@ button { cursor: pointer; }
 .kb-home { position: relative; }
 .kb-h-scenes { flex-wrap: wrap; flex: 1 1 0; min-width: 0; }    /* 1.24: nhiều gian / vùng thì nút cảnh xuống dòng trong hàng của mình, Ví · Chụp ảnh · Thoát giữ bên phải */
 .kb-h-scenes .kb-btn { margin-left: 0; }
+.kb-home.kb-h-wide .kb-h-scenes { order: 5; flex: 1 1 100%; }          /* 1.38: không vừa một dòng cạnh tên bảng → hàng riêng rộng hết bảng */
 .kb-h-scene-lock { background: var(--kb-off-2); }
 .kb-h-list { height: clamp(170px, calc(100vh - 720px), 420px); }
 .kb-h-btns { flex-wrap: wrap; }

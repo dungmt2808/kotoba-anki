@@ -271,7 +271,7 @@ var GardenLeNoel = (function () {
   // =====================================================================================================
   // Cất đồ 1/1
   // =====================================================================================================
-  const ROOM_NAMES = { room: "Phòng chính", kitchen: "Bếp", bedroom: "Phòng ngủ" };
+  const ROOM_NAMES = { room: "Phòng chính", kitchen: "Bếp", bedroom: "Phòng ngủ", parlor: "Phòng khách", library: "Phòng sách", attic: "Gác mái" };
   function packLines(pk) {
     const v = le() || {}, out = [];
     if ((v.parts || []).length) { out.push("Áo Noel của nhà và đèn sân · cây thông về như lúc chưa có tủ lịch"); }

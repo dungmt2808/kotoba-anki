@@ -156,7 +156,7 @@ ok("GREET_TEST_OFF = True" in zz, "add-on test tắt màn chào cho kịch bản
 body = src("web", "body.html")
 ok('id="kb-news-btn"' in body and 'id="kb-news-pop"' in body and 'id="kb-news-today"' in body and 'id="kb-news-soon"' in body, "nút + bảng Tin làng")
 hjs = src("web", "home.js")
-ok("GardenGreet.strip(ctx, cw, hgt, sw / swMs, switchSnap, switchKind, switchDir)" in hjs and 'cur === "house" || next === "house" ? "curtain" : "sweep"' in hjs,
+ok("GardenGreet.strip(ctx, cw, hgt, sw / swMs, switchSnap, switchKind, switchDir)" in hjs and 'cur.indexOf("house") === 0 || next.indexOf("house") === 0 ? "curtain" : "sweep"' in hjs,
    "home.js: đổi cảnh ◂ ▸ → dải lá, Trong nhà → rèm")
 gjs = src("web", "garden.js")
 ok("GardenGreet.render(d)" in gjs and "GardenGreet.closeNews()" in gjs, "garden.js: vẽ Tin làng / màn chào, mở Nhiệm vụ thì đóng Tin làng")

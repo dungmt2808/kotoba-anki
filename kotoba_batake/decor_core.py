@@ -1,8 +1,8 @@
-"""ことば畑 1.30 — tường & sàn của ba gian trong nhà (thuần Python, không import anki / aqt → test offline được).
+"""ことば畑 1.30 — tường & sàn của các gian trong nhà (thuần Python, không import anki / aqt → test offline được).
 
 Người dùng (13/11): "có xưởng xây vùng được rồi nhưng không thể thiết kế bên trong ngôi nhà … có thể mở rộng thêm mua sàn,
-mua giấy dán tường không". Từ 1.25 nền ba gian đi theo kiểu nhà; nay mỗi gian (phòng chính / Bếp / Phòng ngủ) chọn riêng
-được giấy dán tường và sàn:
+mua giấy dán tường không". Từ 1.25 nền ba gian đi theo kiểu nhà; nay mỗi gian (phòng chính / Bếp / Phòng ngủ; 1.38: + ba gian
+tầng 2) chọn riêng được giấy dán tường và sàn:
   - mặc định "Theo kiểu nhà" (như 1.25, miễn phí, đổi kiểu nhà là đổi theo);
   - mẫu có sẵn: mua một lần, dùng cho gian nào cũng được, đổi qua lại miễn phí;
   - mẫu tự vẽ ở Xưởng: một ô 16×16 lặp lại kín tường / sàn (giá như món chế tác nhỏ, vẽ lại 50 xu, đổi tên miễn phí);
@@ -25,8 +25,11 @@ except ImportError:   # nạp riêng (test): garden_core gán decor.more = more 
     more = None  # type: ignore[assignment]
 
 DECOR_KEY = "decor"
-ROOMS = ("room", "kitchen", "bedroom")
-ROOM_NAMES = {"room": "Phòng chính", "kitchen": "Bếp", "bedroom": "Phòng ngủ"}
+DECOR2_KEY = "decor2"            # 1.38: phần mà bản 1.30 – 1.37 không hiểu (xem split)
+ROOMS_1 = ("room", "kitchen", "bedroom")
+ROOMS = ROOMS_1 + ("parlor", "library", "attic")
+ROOM_NAMES = {"room": "Phòng chính", "kitchen": "Bếp", "bedroom": "Phòng ngủ", "parlor": "Phòng khách",
+              "library": "Phòng sách", "attic": "Gác mái"}
 SLOTS = ("wall", "floor")
 SLOT_NAMES = {"wall": "Giấy dán tường", "floor": "Sàn"}
 ID_RE = re.compile(r"^[wf]_[a-z0-9]{1,20}$")
@@ -75,6 +78,15 @@ HOUSE: dict[str, dict[str, Any]] = {
     "f_hroom": {"name": "Sàn Phòng chính", "slot": "floor", "room": "room"},
     "f_hkitchen": {"name": "Sàn Bếp", "slot": "floor", "room": "kitchen"},
 }
+HOUSE_2: dict[str, dict[str, Any]] = {      # 1.38: nền vốn có của ba gian tầng 2 (bản cũ không biết → lưu ở "decor2")
+    "w_hparlor": {"name": "Tường Phòng khách", "slot": "wall", "room": "parlor"},
+    "w_hlibrary": {"name": "Tường Phòng sách", "slot": "wall", "room": "library"},
+    "w_hattic": {"name": "Tường Gác mái", "slot": "wall", "room": "attic"},
+    "f_hparlor": {"name": "Sàn Phòng khách", "slot": "floor", "room": "parlor"},
+    "f_hlibrary": {"name": "Sàn Phòng sách", "slot": "floor", "room": "library"},
+    "f_hattic": {"name": "Sàn Gác mái", "slot": "floor", "room": "attic"},
+}
+HOUSE.update(HOUSE_2)
 HOUSE_SAME = {("floor", "bedroom"): "f_hroom"}      # nền theo kiểu nhà của gian này = mẫu nhà nào (để khỏi hiện trùng)
 # 1.36: quà của tủ lịch Giáng sinh 2026 (le_core, ngăn 8: 3 mẫu tường · ngăn 15: 2 mẫu sàn) — không bán (price 0, "le").
 # Bản 1.30 – 1.35 ở máy khác giữ hộ id lạ trong "own" / "use" (đúng dạng id) và vẽ gian đó theo kiểu nhà.
@@ -129,10 +141,38 @@ def slot_of(did: Any) -> str | None:
     return None
 
 
-def clean(raw: Any) -> dict[str, Any]:
+def split(dec: dict[str, Any]) -> tuple[dict[str, Any], dict[str, Any]]:
+    """1.38: (phần "decor" mà bản 1.30 – 1.37 hiểu nguyên vẹn, phần "decor2"). Bản cũ chỉ đọc / ghi ba gian đầu và bỏ id nền
+    nhà nó không biết, nhưng giữ hộ nguyên khoá lạ "decor2" → tường / sàn của tầng 2 không mất khi lưu ở máy còn bản cũ.
+    Không có gì riêng của 1.38 thì "decor2" trống (không ghi khoá)."""
+    one, two = dict(dec, use={r: {} for r in ROOMS_1}), {}
+    for room, slots in (dec.get("use") or {}).items():
+        for slot, did in slots.items():
+            if room in ROOMS_1 and did not in HOUSE_2:
+                one["use"][room][slot] = did
+            else:
+                two.setdefault(room, {})[slot] = did
+    return one, ({"use": two} if two else {})
+
+
+def keep_foreign(two: Any, prev: Any) -> dict[str, Any]:
+    """Giữ phần "decor2" của bản mới hơn (gian lạ, khoá lạ) khi bản này ghi lại; gian đã biết thì theo bản này."""
+    out = dict(two) if isinstance(two, dict) else {}
+    if isinstance(prev, dict):
+        use = prev.get("use") if isinstance(prev.get("use"), dict) else {}
+        far = {r: v for r, v in use.items() if isinstance(r, str) and r not in ROOMS and isinstance(v, dict) and v}
+        if far:
+            out["use"] = dict(out.get("use") or {}, **far)
+        for k, v in prev.items():
+            if isinstance(k, str) and k != "use" and k not in out:
+                out[k] = v
+    return out
+
+
+def clean(raw: Any, raw2: Any = None) -> dict[str, Any]:
     out = empty()
     if not isinstance(raw, dict):
-        return out
+        raw = {}
     own = raw.get("own") if isinstance(raw.get("own"), list) else []
     for did in own:
         if slot_of(did) and did not in out["own"] and len(out["own"]) < OWN_MAX:
@@ -147,12 +187,16 @@ def clean(raw: Any) -> dict[str, Any]:
     biggest = max([int(t[1:]) for t in out["mine"]["items"]] or [0])
     out["mine"]["next"] = max(nxt if isinstance(nxt, int) and not isinstance(nxt, bool) and nxt > 0 else 1, biggest + 1)
     use = raw.get("use") if isinstance(raw.get("use"), dict) else {}
+    use2 = raw2.get("use") if isinstance(raw2, dict) and isinstance(raw2.get("use"), dict) else {}
     for room in ROOMS:
         cur = use.get(room) if isinstance(use.get(room), dict) else {}
+        cur2 = use2.get(room) if isinstance(use2.get(room), dict) else {}
         for slot in SLOTS:
-            did = cur.get(slot)
-            if usable(out, did, slot):
-                out["use"][room][slot] = did
+            # gian cũ: mẫu chọn ở "decor" (kể cả vừa chọn bằng bản cũ) thắng nền nhà mới còn nằm ở "decor2"
+            for did in (cur.get(slot), cur2.get(slot)):
+                if usable(out, did, slot):
+                    out["use"][room][slot] = did
+                    break
     return out
 
 
@@ -187,7 +231,7 @@ def use(dec: dict[str, Any], room: Any, slot: Any, did: Any, rooms_open: list[st
     if room not in ROOMS or slot not in SLOTS:
         raise DecorError("Không có gian này.")
     if room != "room" and room not in rooms_open:
-        raise DecorError("Mở rộng nhà (tab Xây nhà) rồi mới trang trí " + ROOM_NAMES[room] + " được.")
+        raise DecorError(("Mở rộng nhà" if room in ROOMS_1 else "Xây tầng 2") + " (tab Xây nhà) rồi mới trang trí " + ROOM_NAMES[room] + " được.")
     if did in (None, "", "none") or did == house_id(room, slot):      # nền nhà của chính gian này = Theo kiểu nhà
         dec["use"][room].pop(slot, None)
         return

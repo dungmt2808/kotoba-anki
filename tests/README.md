@@ -34,6 +34,8 @@ Nhớ tăng `human_version` trong `manifest.json` và ghi lịch sử phiên b�
 | `anki/e2e_phiendai.js` | 1.36.5: **phiên ôn dài** với vườn Giáng sinh đầy đồ (20 ngăn): 300 lượt chấm trong bảng ôn của vườn (mỗi lượt dựng lại cả vườn) + mở / đóng tủ lịch và bảng Nhà xen giữa; đo trước / sau: bộ nhớ JS sau dọn rác, phần tử DOM, bộ nghe trên window / document (`DOMDebugger.getEventListeners`), số rAF / giây, setInterval còn sống, setTimeout / giây, khung hình; bấm chip Tủ lịch một lần → bảng mở và ở yên |
 | `anki/e2e_dongvuon.js` | 1.36.5: **đóng / mở vườn 4 lần rồi sang ngày** — số cửa sổ vườn đã đóng còn chạy đồng hồ 60 giây (phải 0), vườn đang đóng mà ngày Anki sang 1/12 thì không ai nhận quà Giáng sinh thay người dùng, mở vườn mới tặng + thông báo "Quà tặng", cửa sổ đang mở vẫn tự sang ngày (1.36.4: đỏ 3/10 — lỗi cửa sổ ma) |
 | `anki/e2e_cungaddon.js` (`KB_EXTRA_ADDONS=<thư mục add-on khác>` của `run_versions.sh`) | 1.36.5: **cài chung với 6 add-on phổ biến** (Memory Forest, Onigiri, AnkiConnect, Review Heatmap, AJT Japanese, FSRS Helper — tải từ AnkiWeb, không đưa vào repo; thư mục đặt tên theo mã AnkiWeb): add-on nạp, nút ことば畑 trong thanh bên Onigiri, N / Esc, ôn 5 thẻ, AnkiConnect lúc vườn mở (version / deckNames / addNote), Giáng sinh 1/12, màn hình deck, không traceback trong log Anki |
+| `core/test_138.py ADDON` | 1.38.0 (offline, 45 kiểm tra, gồm 15 của `core/test_138.js`): **nhà có tầng 2** — xây từng gian (giá, thứ tự, thiếu xu, chưa mở rộng nhà, gửi lại lệnh), đặt đồ / tường / sàn; 8 bản cũ thật lưu đè rồi lên lại thì tầng 2 còn nguyên; 400 dữ liệu biến dạng; thú đi 3 giờ × 6 cách xây không xuyên tường |
+| `anki/e2e_138.js`, `anki/shots_138.js` | 1.38.0 (Anki thật, 30 kiểm tra): hộp hỏi + bấm đúp, ◂ ▸ 3 chặng và máy quay trượt, hai tầng ở cỡ Lớn, thú / StackChan ở tầng 2, 8 cỡ cửa sổ × 2 cỡ cảnh × 3 cách xây, ảnh chụp, cửa sổ trên mái; ảnh 4 kiểu nhà, ngày / tối / tuyết, xây dở |
 | `core/test_137.py ADDON` | 1.37.0 (offline, 34 kiểm tra + 20 của `core/test_137.js`): **26 món mới** — danh mục, hình, mua / đặt / lưu, mã 1.36.7 thật lưu đè rồi lên lại; 14 việc mới của StackChan; `ui.be`; **bé trên khung thẻ** — 54 việc × 6 bề ngang, việc theo mùa đúng tháng, 20.000 khung hình với lệnh bừa; **đồng hồ Giờ học** — tạm dừng, không động tay, sang ngày, 300 dữ liệu hỏng |
 | `anki/e2e_137.js` | 1.37.0 (Anki thật): bé đứng đúng mép khung ở 9 cỡ cửa sổ × 2 mặt thẻ, phản ứng khi chấm, mặc đồ theo StackChan, Dịu mắt, Trắng giấy, Phóng to; giờ học từ đầu đến cuối; mua + đặt 26 món bằng lệnh của trang, 13 việc mới |
 | `anki/shots_137.js`, `anki/shots_137_do.js`, `anki/gif_137.js`, `anki/mock_noi_nha.js` + `mock_noi_nha_ghep.py` | 1.37.0: ảnh bé + giờ học, ảnh 26 món ngày / đêm, GIF bé theo mùa (không cần Anki), ảnh phác nới nhà |
@@ -238,7 +240,11 @@ ANKI_PY=~/.venv-anki/bin/python tests/anki/run_ui.sh /tmp/kb_src/kotoba_batake /
 ```
 Cần Node ≥ 22 (có sẵn `fetch` và `WebSocket`). Cổng: `KB_CDP_PORT` (9333), `KB_CTRL_PORT` (9444). `kill_anki.sh` tắt Anki đang chạy từ các script này.
 
-## Kết quả lần chạy gần nhất (bản 1.37.0, 01/01/2027) — bé trên khung thẻ, giờ học, 26 món mới
+## Kết quả lần chạy gần nhất (bản 1.38.0, 01/01/2027) — nhà có tầng 2
+- `run_all.sh` 79/79; `e2e_138` 30/30 (26.9.4 + 23.10.1); hồi quy 43 kịch bản 26.9.4 + 9 kịch bản 23.10.1; `run_capnhat.sh` từ 1.35.6 / 1.37.0; `run_habanh.sh`. Báo cáo: `docs/kiem_thu/1.38.0/BAO_CAO.md`.
+- **Bài test phụ thuộc ngày máy** lộ ra khi ngày Anki sang 1/1 (qua 4 giờ sáng): đã sửa `test_120`, `e2e_126`, `e2e_131`, `e2e_124`. Viết test mới thì đừng đếm "trong năm nay" / "trong tháng này" bằng số cứng. `e2e_1253`: mục "localStorage trống" là điều kiện của máy test, có máy không đạt.
+
+## Lần trước (bản 1.37.0, 01/01/2027) — bé trên khung thẻ, giờ học, 26 món mới
 - Trên gói 1.37.0: mọi mục của `run_all.sh` đạt (78/78); `e2e_137` 39/39 (26.9.4 + 23.10.1); hồi quy 36 kịch bản 26.9.4; `run_capnhat.sh` từ 1.35.6 / 1.36.6 / 1.36.7 18/18; `run_habanh.sh` về 1.36.7 đạt. `e2e_131`: bước bấm khách có thể trượt ngẫu nhiên khi thú đi ngang qua (chạy lại đạt). `e2e_nhayanh` cần `KB_PIL_PY=<python có Pillow>`.
 
 ## Lần trước (bản 1.36.7, 01/01/2027) — báo về ngay, chép chính tả kanji / kana

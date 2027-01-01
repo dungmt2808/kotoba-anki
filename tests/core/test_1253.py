@@ -397,7 +397,7 @@ home = open(os.path.join(ADDON, "web", "home.js"), encoding="utf-8").read()
 body = home[home.index("function drawHouseScene("):home.index("// Kiểm tra chỗ đặt")]
 ok("gardenBand(ctx, S, hx - 4, hx + HOUSE3.W + 4, -1, hz + 1, hz, st, 0)" in body and "Math.min(hz, hy + 1)" not in body,
    "dải trời phía trên nhà dùng cùng đường chân trời hz với hai bên (1.25.2: hy + 1 → khối chữ nhật sáng hơn)")
-ok("drawWeather(ctx, S, 0, 0, now, hx - 4, hx + HOUSE3.W + 4, hy, st)" in body, "mưa / tuyết / chớp cả phía trên mái (1.25.2: chỉ hai bên)")
+ok("drawWeather(ctx, S, 0, 0, now, hx - 4, hx + HOUSE3.W + 4, hyTop, st)" in body, "mưa / tuyết / chớp cả phía trên mái (1.25.2: chỉ hai bên; 1.38: trên tầng cao nhất)")
 if NODE:
     r = node(r"""
 // dựng lại công thức dải màu của gardenBand: màu ở cùng một hàng y phải giống nhau giữa hai bên và phía trên mái
@@ -416,15 +416,15 @@ console.log(JSON.stringify(out));
            [x[2] for x in r] if r else "?", [x[0] for x in r] if r else "?"))
 
 print("== 1.25.4: cỡ cảnh Lớn ×5 (người dùng chọn A'), bỏ bụi cây vuông cạnh nhà, đèn lồng giấy")
-mainy = home[home.index("function drawMainYard("):home.index("// Bảng Nhà & Cửa hàng")]
-ok("Math.round(big * 5 / 7)" in mainy and "padTop: pad" in mainy and "const hgt = (YARD.H + pad) * S" in mainy,
+mainy = home[home.index("function drawMainYard("):home.index("// Bảng Nhà & Cửa hàng")] + home[home.index("function yardSize("):home.index("function houseFit(")]      # 1.38: tính cỡ ở yardSize()
+ok("Math.round(big * 5 / 7)" in mainy and "padTop: pad" in mainy and "hgt: (YARD.H + pad) * S" in mainy and "hgt = size.hgt" in mainy,
    "Lớn: điểm ảnh bằng 5/7 trước (×7 → ×5), dải cao như cũ, phần thêm là trời (padTop)")
 outd = home[home.index("function drawOutdoor("):home.index("function houseStyle(")]
 ok("drawSky(ctx, S, ox, oy - P0, now, bx0, bx1, YARD.SKY + P0, st)" in outd and "drawWeather(ctx, S, ox, oy - P0" in outd
    and outd.count("sea.garland(ctx, S, ox, oy - P0") == 2 and "skyPad = P0" in outd,
    "trời / mưa / dây trang trí trải cả phần trời thêm, cả ở các vùng (skyPad)")
 ok(home.count("drawSky(ctx, S, ox, oy - skyPad, now, x0, x1, G0 + skyPad, st)") == 2, "nền vùng có sẵn + vùng tự tạo dùng trời cao")
-ok(home.count("/ mainView.S - (mainView.oy || 0)") == 6, "bấm vào thú / khách / đồ / chỗ lấp lánh (1.28) / StackChan (1.30) / tủ lịch trong cả nhà (1.36) trên màn chính tính cả độ lệch dọc")
+ok(home.count("/ mainView.S - (mainView.oy || 0)") == 4 and home.count("mainPt(ev)") == 5, "bấm vào thú / khách / đồ / chỗ lấp lánh (1.28) / StackChan (1.30) / tủ lịch trong cả nhà (1.36) trên màn chính tính cả độ lệch dọc")
 band = home[home.index("function gardenBand("):home.index("function roofOver(")]
 ok("box(ctx, bx + 1, by + 3, 12, 6, P.k, S)" not in band, "dải Trong nhà: bỏ bụi cây vuông xanh sát tường (giữ hoa nhỏ)")
 cho = home[home.index("SPR.chochin = ["):home.index("SPR.maneki")]

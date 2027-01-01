@@ -85,12 +85,12 @@ for bad in (None, 3, "x", [], {"own": 5, "use": [], "mine": "?"}, {"own": [1, No
     c = D.clean(bad)
     ok(c == D.empty(), "rác %r → trống" % (bad if not isinstance(bad, dict) else list(bad)))
 c = D.clean({"own": ["w_kem", "w_kem", "f_soi", "w_moi2027", "x_abc", "W_KEM"], "use": {"room": {"wall": "w_kem", "floor": "w_kem"},
-             "kitchen": {"wall": "w_moi2027", "floor": "f_occho"}, "bedroom": {"wall": "t1", "floor": "t1"}, "attic": {"wall": "w_kem"}},
+             "kitchen": {"wall": "w_moi2027", "floor": "f_occho"}, "bedroom": {"wall": "t1", "floor": "t1"}, "cellar": {"wall": "w_kem"}},
              "mine": {"items": {"t1": {"name": "<b>Sọc</b>\x00", "kind": "floor"}}, "next": 1}})
 ok(c["own"] == ["w_kem", "f_soi", "w_moi2027"], "own: bỏ trùng / id sai dạng, giữ id của bản mới hơn")
 ok(c["use"]["room"] == {"wall": "w_kem"}, "mẫu tường không dùng được cho sàn")
 ok(c["use"]["kitchen"] == {"wall": "w_moi2027"}, "gian dùng mẫu của bản mới hơn: giữ nguyên; sàn chưa mua: bỏ")
-ok(c["use"]["bedroom"] == {"floor": "t1"} and "attic" not in c["use"], "mẫu tự vẽ chỉ đúng loại; gian lạ bị bỏ")
+ok(c["use"]["bedroom"] == {"floor": "t1"} and "cellar" not in c["use"], "mẫu tự vẽ chỉ đúng loại; gian lạ bị bỏ")
 ok(c["mine"]["items"]["t1"]["name"] == "bSọc/b" and c["mine"]["next"] == 2, "tên mẫu được làm sạch, next ≥ id lớn nhất + 1")
 many = {"mine": {"items": {"t%d" % i: {"name": "m", "kind": "wall"} for i in range(1, 30)}}}
 ok(len(D.clean(many)["mine"]["items"]) == D.TILE_MAX, "tối đa %d mẫu tự vẽ" % D.TILE_MAX)
@@ -106,10 +106,10 @@ st.decor_use("room", "wall", "w_sakura")
 ok(st.load()["more"]["decor"]["use"]["room"] == {"wall": "w_sakura"}, "dùng cho phòng chính")
 ok("dành cho" in err(st.decor_use, "room", "floor", "w_sakura"), "mẫu tường cho sàn: từ chối, nói rõ")
 ok("Chưa có" in err(st.decor_use, "room", "floor", "f_tatami"), "chưa mua: từ chối")
-ok("Không có gian" in err(st.decor_use, "attic", "wall", "w_sakura") and "Không có gian" in err(st.decor_use, "room", "roof", "w_sakura"), "gian / chỗ lạ: từ chối")
+ok("Không có gian" in err(st.decor_use, "cellar", "wall", "w_sakura") and "Không có gian" in err(st.decor_use, "room", "roof", "w_sakura"), "gian / chỗ lạ: từ chối")
 st.decor_buy("f_tatami"); st.decor_use("kitchen", "floor", "f_tatami"); st.decor_use("bedroom", "wall", "w_sakura")
 u = st.load()["more"]["decor"]["use"]
-ok(u == {"room": {"wall": "w_sakura"}, "kitchen": {"floor": "f_tatami"}, "bedroom": {"wall": "w_sakura"}}, "một mẫu dùng cho nhiều gian")
+ok({k: v for k, v in u.items() if v} == {"room": {"wall": "w_sakura"}, "kitchen": {"floor": "f_tatami"}, "bedroom": {"wall": "w_sakura"}}, "một mẫu dùng cho nhiều gian")
 c1 = st.load()["coins"]
 st.decor_use("room", "wall", "none"); st.decor_use("kitchen", "floor", "")
 ok(st.load()["more"]["decor"]["use"]["room"] == {} and st.load()["more"]["decor"]["use"]["kitchen"] == {} and st.load()["coins"] == c1,

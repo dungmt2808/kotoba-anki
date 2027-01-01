@@ -139,6 +139,10 @@ if hasattr(kb, "le_core"):          # 1.36: đã mở 21 ngăn tủ lịch Gián
             kb.le_core.save_card(ev, 1, dict(_c, t1="Thiệp vẽ tay", d="5U9595."), _today, _now)
             kb.le_core.save_orn(ev, 0, "..kkkk.." * 2 + ".kUUUUk." * 4 + "..kkkk.." * 2, 1, _today, _now)
         kb.LE.save(ev)
+if hasattr(st, "open_upper"):             # 1.38: xây tầng 2, bày đồ, đổi tường rồi máy khác còn bản cũ chạy chen
+    st.open_rooms(); [st.open_upper(k) for k in ("attic", "parlor")]
+    st.buy("lamp"); st.place("attic", "lamp", 2, 2); st.buy("irori"); st.place("parlor", "irori", 3, 3)
+    st.decor_buy("w_go"); st.decor_use("attic", "wall", "w_go"); st.decor_use("parlor", "floor", "f_hkitchen")
 kb.JOURNAL.update(kb.cal_today(), {"t": "viết bằng 1.32 trước khi hạ bản"})
 c = mw.addonManager.getConfig("kotoba_batake"); c.setdefault("prefs", {})["kb-glang"] = "zh"; mw.addonManager.writeConfig("kotoba_batake", c)
 result = did`);
@@ -217,8 +221,10 @@ async function p3() {
     ok(leIds.every((k) => got.owned[k] === first.owned[k]), 'đồ sự kiện Giáng sinh còn đủ sau khi bản cũ chạy chen: ' + leIds.map((k) => k + '×' + got.owned[k]).join(', '));
     ok(ex.room.some((e) => e.id === 'le_tulich') && ex.yard.some((e) => e.id === 'le_nguoituyet') && ex.yard.some((e) => e.id === 'xmastree'),
       'tủ lịch trên tường, người tuyết + cây thông ngoài sân vẫn ở chỗ cũ');
-    ok(ex.use.wall === 'w_noelkeo' && ['w_noeltuyet', 'w_noelkeo', 'w_noeldo', 'f_noelcaro', 'f_noellen'].every((t) => ex.own.indexOf(t) >= 0),
-      'tường Noel đang dùng + 5 mẫu Noel còn (bản cũ vẽ theo kiểu nhà, không xoá)');
+    // từ 1/1 bản mới tự cất đồ Noel (1.36.1) nên tường đã về mẫu cũ ngay ở p1 → so với lúc bản mới lưu, không so số cứng
+    const wall1 = ((((first.cfg.kotoba_batake_more || {}).decor || {}).use || {}).room || {}).wall, packed = !!((first.cfg.kotoba_batake_le || {}).noel2026 || {}).pack;
+    ok(ex.use.wall === wall1 && (packed || wall1 === 'w_noelkeo') && ['w_noeltuyet', 'w_noelkeo', 'w_noeldo', 'f_noelcaro', 'f_noellen'].every((t) => ex.own.indexOf(t) >= 0),
+      'tường phòng chính như lúc bản mới lưu (' + (packed ? 'đã cất đồ Noel 1/1' : wall1) + ') + 5 mẫu Noel còn');
     ok(ex.le && Object.keys(ex.le.noel2026.open).length === 21, 'sổ tủ lịch còn 21 ngăn đã mở');
     const n26 = (ex.le && ex.le.noel2026) || {};
     if (n26.cards) {
@@ -230,6 +236,12 @@ async function p3() {
           '1.36.3: hình vẽ trên thiệp + quả châu tự vẽ (đang treo) còn nguyên');
       }
     }
+  }
+  const up = await py(KB + 'd = st.load(); u = d["more"]["decor"]["use"]; result = None if not hasattr(st, "open_upper") else {"rooms": d["home"]["rooms"], "attic": d["home"].get("attic"), "parlor": d["home"].get("parlor"), "wall": u["attic"].get("wall"), "floor": u["parlor"].get("floor")}');
+  if (up) {                   // 1.38
+    ok(up.rooms.join() === 'kitchen,bedroom,parlor,attic' && up.attic.length === 1 && up.attic[0].id === 'lamp' && up.attic[0].x === 2 && up.parlor.length === 1 && up.parlor[0].id === 'irori',
+      '1.38: hai gian tầng 2 + đồ bày ở đó còn nguyên sau khi bản cũ chạy chen');
+    ok(up.wall === 'w_go' && up.floor === 'f_hkitchen', '1.38: tường Gác mái, sàn Phòng khách còn nguyên');
   }
   await openGarden();
   const did = await py(KB + 'result = mw.col.decks.id_for_name("ZH::Hạ bản")');

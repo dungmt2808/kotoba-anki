@@ -62,7 +62,7 @@ def new_state(name, coins=50000, rooms=True):
 
 
 print("== tường & sàn: nền theo kiểu nhà của gian khác")
-ok(set(D.HOUSE) == {"w_hroom", "w_hkitchen", "w_hbedroom", "f_hroom", "f_hkitchen"}, "5 mẫu nhà: 3 tường + sàn phòng chính / Bếp")
+ok(set(D.HOUSE) - set(getattr(D, "HOUSE_2", {})) == {"w_hroom", "w_hkitchen", "w_hbedroom", "f_hroom", "f_hkitchen"}, "5 mẫu nhà: 3 tường + sàn phòng chính / Bếp")
 ok(all(D.ID_RE.match(k) and k[0] == v["slot"][0] and v["room"] in D.ROOMS for k, v in D.HOUSE.items()), "id đúng dạng w_… / f_…, gian hợp lệ")
 ok(not set(D.HOUSE) & set(D.PRESETS), "không trùng id mẫu bán")
 ok(D.house_id("bedroom", "floor") == "f_hroom" and D.house_id("kitchen", "floor") == "f_hkitchen" and D.house_id("bedroom", "wall") == "w_hbedroom",

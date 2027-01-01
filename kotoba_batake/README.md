@@ -124,6 +124,15 @@ Sau khi trả lời có hiện cách đọc, Hán Việt, nghĩa (và cách dùn
 - **Hiệu ứng thành tích** (`web/joy.js`, Python tính `data.joy` = `more_core.joy_view`): **xong hết thẻ hôm nay** trong deck đang xem (`deck_due_tree` = 0 và hôm nay đã ôn ≥ 1 lượt) → cầu vồng trên ruộng và trên trời sân, giọt sương lấp lánh; **đạt mục tiêu ngày**; **cả vườn xanh tốt / ra hoa / trĩu quả** (≥ 5 cây, không cây nào héo, mọi cây từ Cây non / Ra hoa / Ra quả) → lá lấp lánh / cánh hoa anh đào bay / đốm sáng vàng bay lên; **mốc chuỗi ngày** (7, 14, 21, 30, 50, 75, 100, 150, 200, 250, 300, 365, 500, 730, 1000) → pháo hoa trên trời sân; **xong 3 nhiệm vụ** → đèn trời bay lên. Huy hiệu cạnh chú thích ruộng; dải chúc mừng + linh vật chúc mỗi thành tích **một lần mỗi ngày** (nhớ ở `localStorage kb-joy-<ngày>-<loại>`), đang ôn thẻ thì để dành tới khi đóng bảng ôn.
 - **Lưu trữ**: khoá collection mới `kotoba_batake_more` (`more_core.MORE_KEY`) — mục 4. Bản ≤ 1.13 ở máy khác không đọc khoá này nên không xoá được gì.
 
+### Mới ở 1.38.0: nhà có tầng 2 (01/01/2027)
+- **Ba gian ngay trên ba gian cũ**: Phòng khách (chiếu tatami, vách giấy shoji) 3.000 xu, Phòng sách (ốp gỗ, cửa sổ) 4.000 xu, Gác mái (cửa
+  trời: ngày thấy mây, tối đầy sao, mưa tuyết rơi trên kính) 5.000 xu. Xây từng gian ở tab Xây nhà → Tầng 2, gian nào trước cũng được, sau
+  khi đã mở rộng nhà. Mỗi gian có nền riêng cho 4 kiểu nhà, tường và sàn chọn riêng, bày được mọi món trong nhà.
+- **Màn chính**: dải cảnh đủ cao (cỡ cảnh Lớn) thì thấy cả hai tầng; không thì ◂ ▸ có thêm chặng "Tầng 2". Ảnh chụp cảnh Trong nhà gồm cả hai tầng.
+- **Thú nuôi** lên xuống tầng, **StackChan** thêm 3 việc ở tầng 2 (84 việc). Nhà ngoài sân mọc thêm cửa sổ trên mái cho mỗi gian đã xây.
+- Gian và đồ lưu ở `kotoba_batake_nha`, tường / sàn tầng 2 ở `decor2` trong `kotoba_batake_more`; máy còn bản cũ giữ hộ nguyên vẹn. Không thêm
+  khoá collection / mục config.
+
 ### Mới ở 1.37.0: bé trên khung thẻ, giờ học, 26 món mới (01/01/2027)
 - **Bé trên khung thẻ** (`web/be.js`, `web/be_acts.js`): StackChan nhỏ ở khoảng trống trên khung thẻ của bảng ôn — 54 việc, 30 việc theo
   mùa / dịp (sưởi kotatsu, hứng hoa anh đào, đập dưa hấu, ngắm trăng, rước đèn…), phản ứng khi chấm thẻ, mặc đúng đồ của StackChan.

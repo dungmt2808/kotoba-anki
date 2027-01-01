@@ -234,6 +234,9 @@ echo "$OUT" | grep -E "✗|KẾT QUẢ"; [ $RC = 0 ] || FAIL=1
 echo "== core/test_137.py (1.37.0: 26 món mới — danh mục, hình, mua / đặt / lưu, máy còn 1.36.7 lưu đè rồi lên lại; 14 việc mới; cài đặt bé trên khung thẻ; test_137.js: mọi động tác, mùa, đồng hồ giờ học)"
 OUT=$(python3 -W ignore "$HERE/core/test_137.py" "$ADDON" 2>&1); RC=$?
 echo "$OUT" | grep -E "✗|KẾT QUẢ"; [ $RC = 0 ] || FAIL=1
+echo "== core/test_138.py (1.38.0: tầng 2 — xây từng gian, bày đồ, tường / sàn riêng, 8 bản cũ thật lưu đè rồi lên lại, 400 biến dạng; test_138.js: thú không đi xuyên tường 3 giờ × 6 cách xây, StackChan đúng tầng)"
+OUT=$(python3 -W ignore "$HERE/core/test_138.py" "$ADDON" 2>&1); RC=$?
+echo "$OUT" | grep -E "✗|KẾT QUẢ"; [ $RC = 0 ] || FAIL=1
 echo "== trang/test_trang.py (trang web: đăng / gỡ mã, biểu mẫu issue, GitHub Actions, dữ liệu khớp add-on)"
 OUT=$(python3 "$HERE/trang/test_trang.py" "$ADDON" 2>&1); RC=$?
 echo "$OUT" | grep -E "✗|KẾT QUẢ"; [ $RC = 0 ] || FAIL=1

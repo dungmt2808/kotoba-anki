@@ -601,7 +601,8 @@ var GardenLe = (function () {
   const LATER = { card: 1, cdel: 1, hang: 1, fix: 1, fixed: 1, code: 1, seen: 1, read: 1, recv: 1, rdel: 1, rpeek: 1, rcode: 1, orn: 1 };
   // 1.36.2 (audit #09): tủ lịch tự treo sang Bếp / Phòng ngủ khi tường phòng chính kín chỗ — báo đúng chỗ
   function whereName(scene) {
-    return { room: "tường phòng khách", kitchen: "tường Bếp", bedroom: "tường Phòng ngủ", yard: "sân" }[scene] || "sân";
+    return { room: "tường Phòng chính", kitchen: "tường Bếp", bedroom: "tường Phòng ngủ", parlor: "tường Phòng khách", library: "tường Phòng sách",
+      attic: "tường Gác mái", yard: "sân" }[scene] || "sân";       // 1.38: + tầng 2 ("phòng khách" cũ là phòng chính)
   }
   function result(res) {
     if (res && LATER[res.act]) {

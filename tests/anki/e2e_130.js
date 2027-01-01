@@ -194,7 +194,7 @@ const PUT = (list) => list.map(([sc, id, x, y]) => `st.buy("${id}"); st.place("$
 
   console.log('== 5. lệnh lạ, lưu lại');
   const before5 = JSON.stringify(await decor()), c5 = await coins();
-  await js('["home:decor:buy:w_khongco", "home:decor:buy:bench", "home:decor:use:attic:wall:w_sakura", "home:decor:use:room:floor:w_sakura", "home:decor:use:room:wall:f_tatami", "home:decor:use:room:wall:t9", "home:decor:buy:w_sakura", "home:tile:del:t9", "craft:tile:{}", "craft:tile:[1]", "craft:tile:{\\"kind\\":\\"wall\\",\\"px\\":\\"zzz\\"}"].forEach((c) => pycmd(c)); return 1;');
+  await js('["home:decor:buy:w_khongco", "home:decor:buy:bench", "home:decor:use:cellar:wall:w_sakura", "home:decor:use:room:floor:w_sakura", "home:decor:use:room:wall:f_tatami", "home:decor:use:room:wall:t9", "home:decor:buy:w_sakura", "home:tile:del:t9", "craft:tile:{}", "craft:tile:[1]", "craft:tile:{\\"kind\\":\\"wall\\",\\"px\\":\\"zzz\\"}"].forEach((c) => pycmd(c)); return 1;');
   await sleep(900);
   ok(JSON.stringify(await decor()) === before5 && (await coins()) === c5, '11 lệnh sai (mẫu lạ, sai chỗ, chưa có, mua trùng, mẫu hỏng): ví và trang trí không đổi');
   ok(await py(KB + 'result = bool(kb._dialog and kb._dialog.isVisible())'), 'cửa sổ vườn vẫn mở sau các lệnh sai');

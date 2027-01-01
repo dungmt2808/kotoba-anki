@@ -8,7 +8,9 @@ Cập nhật: 2026-11-17. Add-on **1.34.1** (1.34.1: Đuổi quạ so đáp án 
 
 ## 0. Đọc nhanh (cho phiên chat mới)
 
-> 01/01/2027 (chiều): **1.37.0 — bé trên khung thẻ, giờ học, 26 món mới** (mục 2.6z33). Người dùng sau khi xem bản mẫu bé: "có nhé, với thêm nhiều động tác nữa nhé, động tác liên quan đến mùa nè, và nếu được thì vẽ thêm nhiều vật phẩm nữa nhé. 1 điều là hiện tại coi vậy chứ nhà hơi ít diện tích, không trang trí được gì nhiều". Nới nhà: **mới có ảnh phác, chờ người dùng chọn** (`docs/ke_hoach_noi_nha/KE_HOACH.md`, mục 10.0i). Báo cáo: `docs/kiem_thu/1.37.0/BAO_CAO.md`.
+> 01/01/2027 (tối): **1.38.0 — nhà có tầng 2** (mục 2.6z34). Người dùng xem ba ảnh phác nới nhà rồi chọn: "Xây tầng 2". Ba gian mới ngay trên ba gian cũ — Phòng khách 3.000, Phòng sách 4.000, Gác mái 5.000 xu, xây từng gian, gian nào trước cũng được; 84 → 168 ô sàn. Báo cáo: `docs/kiem_thu/1.38.0/BAO_CAO.md`. **Chi tiết Claude chọn, người dùng chưa xem trên máy.**
+>
+> 01/01/2027 (chiều): **1.37.0 — bé trên khung thẻ, giờ học, 26 món mới** (mục 2.6z33). Người dùng sau khi xem bản mẫu bé: "có nhé, với thêm nhiều động tác nữa nhé, động tác liên quan đến mùa nè, và nếu được thì vẽ thêm nhiều vật phẩm nữa nhé. 1 điều là hiện tại coi vậy chứ nhà hơi ít diện tích, không trang trí được gì nhiều". Nới nhà: người dùng chọn cách A, đã làm ở 1.38.0. Báo cáo: `docs/kiem_thu/1.37.0/BAO_CAO.md`.
 >
 > 01/01/2027: **1.36.7 — báo về ngay khi viết xong, chép chính tả nhận cả kanji lẫn kana** (mục 2.6z32) + **bản mẫu động "bé trên mép khung"** (mục 10.0h — đã duyệt, làm ở 1.37.0). Người dùng: "báo mới làm hơi lâu, có thể thêm option đọc được dài hơn hoặc có nhiều câu hỏi hơn để trả lời, dictation tiếng nhật nhận cả kanji và hiragana · đổi font chữ … với cương vị là người tạo ra thì tớ thấy addon càng ngày càng chán dần rồi" → "làm 1.36.7 đi" + "muốn làm giống 1 bé giống claude á, ở khung màn hình ví dụ lúc đang pomodoro hoặc đang học thẻ … với cái xây người tuyết trên khung chat của claude web nữa". Lộ trình Claude đề xuất, **chưa được chọn**: 1.37 về báo (độ dài / số câu hỏi, chọn font, truyện có lựa chọn cuối kỳ, viết sẵn số mai) → Tết (mùng 1 = 6/2/2027, dùng lại khung `le_core`) → Làng bản nhỏ + Sổ ép hoa. Báo cáo: `docs/kiem_thu/1.36.7/BAO_CAO.md`.
 >
@@ -451,6 +453,26 @@ Giờ thật / giờ game / cố định, 6 buổi trong ngày, thời tiết đ
 - **Tên gọi** (thử thật 09/11: Gemini đặt tên "Soncho" — phiên âm 村長 — cho ông trưởng làng, gọi quán là "Kotobaya", rồi báo Anh in "Mayor Soncho", "Grandma Hana"): lời nhắc dặn ông trưởng làng không có tên riêng, quán là "Quán Kotoba"; bảng tên của bước kể lại ghi Hana khoảng 30 tuổi (không "Grandma" / おばあさん); `story_core.fix_names_vi` đưa "Soncho" / "Kotobaya" về đúng tên trong bản gốc (truyện, tóm tắt, tin, mục thứ ba) trước khi lưu và kể lại; `clean_episode` sửa luôn phần tiếng Việt của bộ nhớ cũ (tóm tắt "quán trọ Kotobaya" của kỳ trước chính là chỗ Gemini học theo).
 - **Nhận xét Hay / Nhạt** (`ai.feedback_bases`): số viết từ truyện chung mang `"truyen_chung": true` trong `bao.json` → nhận xét vào `bao_chung/truyen.json`; số cũ (trước 1.25.2) → thư mục của báo đó, và cả `bao_chung` nếu kỳ ấy đã được chép sang (cùng kỳ, ngày, tóm tắt). Không bao giờ tạo `bao_chung` từ một nhận xét — trước đây bấm Nhạt ở số cũ trước lần viết đầu của 1.25.2 tạo `truyen.json` chung chỉ có một dòng, `migrate_story` thấy đã có nên không chép truyện cũ sang → truyện bắt đầu lại (tìm thấy khi chạy lại `e2e_123`).
 - Test: `core/test_1251.py` (viết lại: bản gốc + 3 báo cùng ngày với Gemini giả, thời tiết khớp `sky.js` 80 khung, nối kỳ / nối tin hôm sau, dự phòng khi bận / kể lại hỏng, chép bộ nhớ), `anki/e2e_1251.js` (48 kiểm tra), Gemini thật một ngày (bản gốc → Nhật N4 + Anh A2 + Việt) — `docs/kiem_thu/1.25.2/BAO_CAO.md`.
+
+### 2.6z34 Bản 1.38.0 — nhà có tầng 2 (01/01/2027)
+- **Ba gian mới** (`garden_core.UP_ROOMS`, id cảnh `parlor` / `library` / `attic`): Phòng khách (chiếu tatami, vách shoji), Phòng sách (cửa
+  sổ), Gác mái (cửa trời). Xây từng gian bằng `home:nha:up:<id>` → `GardenState.open_upper`, cần đã mở rộng nhà; 3.000 / 4.000 / 5.000 xu.
+  `ROOM_GRID` = số cột + ô tường có cửa của từng gian (gửi trang ở `catalog.grid`); đừng viết cứng 9 / 10 cột nữa.
+- **Lưu trữ**: gian + đồ ở `kotoba_batake_nha` như Bếp / Phòng ngủ (bản ≥ 1.24 giữ hộ gian lạ). Tường / sàn của gian tầng 2 ở khoá con
+  mới `decor2` trong `kotoba_batake_more`: bản 1.30–1.37 đọc `decor` theo ba gian cố định nên gian lạ để ở đó là mất; `decor2` là khoá lạ ở
+  tầng trên cùng nên được giữ. `decor.split` lúc ghi, `decor.clean(raw, raw2)` lúc đọc; mẫu chọn ở `decor` thắng `decor2`. Chưa xây tầng 2
+  thì dữ liệu ghi ra y như 1.37.
+- **Toạ độ ảo**: thú, StackChan, chỗ bấm coi cả nhà là một hàng dài, tầng 2 = x + 1000 (`roomVX` ở `home.js`, `HOUSE_X` ở `life.js`, `HSEG` ở
+  `pets.js`). Vẽ thì dời lại: tầng 2 ở y − 88. Gốc `(hx, hy)` của `drawHouseScene` / `drawHouse3` vẫn là góc trên trái **tầng 1**.
+- **Màn chính**: `houseFit()` thử cho thấy cả hai tầng (cỡ điểm ảnh ≥ 2), không đủ cao thì từng tầng — ◂ ▸ có thêm chặng `house2` ("Tầng 2"),
+  máy quay trượt 0,6 giây (`camAt`, ⚙ Chuyển cảnh Tắt thì nhảy ngay). Cài đặt cảnh vẫn lưu `"house"`; tầng đang xem chỉ nhớ trong phiên.
+  `GardenHome.shows(gian)` = gian đó đang hiện. Gian chưa xây vẽ khung gỗ đang dựng (`frameRoom`), biển ghi giá.
+- **Thú** đổi tầng (hoặc sang gian không liền) thì ra mép trước, mờ đi rồi hiện ở gian kia (`goTo`, `a.stairs`) — không đi xuyên tường.
+  **StackChan** thêm 3 việc chỉ có ở tầng 2 (`rooms` trong `life_core.ACTS`): nằm lăn trên chiếu, xếp sách, ngắm sao trên gác (84 việc).
+- **Nhà ngoài sân**: mỗi gian đã xây thêm một ô cửa sổ trên mái (`drawUpperOut`), tối thì sáng đèn.
+- Hàng nút cảnh của bảng Nhà: không vừa một dòng thì xuống hàng riêng rộng hết bảng (`kb-h-wide`). Cấp nhà thứ 7 đổi tên thành "Cửa sổ mái &
+  đèn lồng" cho khỏi trùng gian Gác mái.
+- Test `core/test_138.py` + `.js`, `anki/e2e_138.js`, `e2e_habanh.js` thêm phần tầng 2; ảnh `anki/shots_138.js`.
 
 ### 2.6z33 Bản 1.37.0 — bé trên khung thẻ, giờ học, 26 món mới (01/01/2027)
 - **Bé trên khung thẻ** (`web/be.js` `GardenBe` + `web/be_acts.js`): StackChan nhỏ đứng ở khoảng trống sẵn có giữa tên cây và số thẻ của
@@ -1467,7 +1489,7 @@ Audio báo phát bằng `aqt.sound.av_player.play_file(đường_dẫn_tuyệt_�
 | `kotoba_batake_journal_<yyyy>_<mm>` (1.20) | nhật ký + luyện viết **theo tháng**: `{"<ngày>": {"m": sticker, "t": nhật ký, "w": {lang, goc, goi_y, gr, st ""/wait/queue/done, sent, retry_at, rq, sua, loi, con_lai, tu_nhien, nhan_xet, model, seen, err}, "u": lúc sửa}}`. Khoá nhỏ để hai máy viết khác tháng không đè nhau; làm sạch khi đọc, giữ khoá lạ khi ghi; bản ≤ 1.19.1 không đụng | `user_files/journal/<yyyy_mm>.json` (chỉ đọc khi không có collection) |
 | `kotoba_batake_paper_nguon` (1.23) | Kệ báo gộp hai nguồn: `mac_dinh` (nguồn có tiến độ ở `kotoba_batake_paper`, = nguồn đang dùng lúc chạy 1.23 lần đầu), `read` {"claude": {ngày: …}, "gemini": {ngày: …}} cho nguồn còn lại (`paper_core.clean_book` / `source_view`) | `user_files/paper_nguon.json` |
 | `kotoba_batake_paper_src` (1.19.1) | deck lấy từ cho báo: `{"ja": {"decks": [id…]}, "en": {"decks": […]}}` (1.25.1: thêm `"vi"` và `"mode": "deck" / "level"` = Không dùng deck), tối đa 5 deck mỗi báo; id deck đã xoá bị bỏ khi đọc; giữ khoá lạ của bản sau. Bản ≤ 1.19.0 không đụng | không (id deck gắn với collection) |
-| `kotoba_batake_nha` (1.24) | nhà 3 gian: `rooms` gian bên đã mở (`kitchen`, `bedroom`; 1.25: luôn cả hai — có một gian là coi như mở cả hai), `owned` đồ mới của 1.24, `places` {`kitchen` / `bedroom`: mọi đồ đặt ở gian bên, `room`: đồ mới đặt ở phòng chính}; giữ gian / món / khoá lạ của bản sau. Bản ≤ 1.23 không đọc / ghi khoá này | `user_files/nha.json` |
+| `kotoba_batake_nha` (1.24) | nhà 3 gian: `rooms` gian bên đã mở (`kitchen`, `bedroom`; 1.25: luôn cả hai — có một gian là coi như mở cả hai), `owned` đồ mới của 1.24, `places` {`kitchen` / `bedroom`: mọi đồ đặt ở gian bên, `room`: đồ mới đặt ở phòng chính}; **1.38: + ba gian tầng 2 `parlor` / `library` / `attic` trong `rooms` + `places`** (tường / sàn của chúng ở `decor2` của `kotoba_batake_more`); giữ gian / món / khoá lạ của bản sau. Bản ≤ 1.23 không đọc / ghi khoá này | `user_files/nha.json` |
 | `kotoba_batake_season` (1.8) | `unlocked` chủ đề đã mở, `mode` auto/pick/off, `pick`, `free_day` (ngày Anki của lần đổi chuỗi gần nhất), `owned` / `places` của **đồ theo mùa** | `user_files/season.json` |
 
 1.23 (KB-02): mỗi file sao lưu trong `user_files/` ghi thêm `"_ho_so"` (sha1 thư mục hồ sơ); collection chưa có khoá thì chỉ dùng file sao lưu đúng chủ — hồ sơ Anki mới không nhận dữ liệu của hồ sơ khác trên cùng máy.
@@ -1548,6 +1570,9 @@ Add-on chỉ **ghi hai file** trong `bao_dir`: `tien_do.json` và (1.25.8) `truy
 
 ## 7. Quyết định đã chốt (đừng đảo ngược khi chưa hỏi người dùng)
 
+- **1.38.0 (người dùng chọn "Xây tầng 2" sau khi xem ba ảnh phác; chi tiết Claude chọn, chưa xem trên máy)**: xây **từng gian**, gian nào
+  trước cũng được, 3.000 / 4.000 / 5.000 xu, không hoàn xu; gian thứ ba là **gác mái** (không phải phòng tắm); không thêm món đồ mới, không
+  đổi số cột / hàng của gian cũ (bản cũ coi hàng y > 3 là ngoài phòng).
 - **1.37.0 (người dùng đồng ý bản mẫu bé "có nhé", muốn nhiều động tác + theo mùa; chi tiết Claude chọn, chưa xem trên máy)**: bé là
   StackChan của vườn, **không chép linh vật của Claude**; đứng ở chỗ trống sẵn có, không đổi cỡ khung thẻ, không che chữ; "Lại" thì cổ
   vũ, không buồn; đồng hồ Giờ học **không thưởng / trừ xu, không chặn thẻ**, số phút 25 / 15 / 45 cố định; món mới không món nào "chỉ có một
@@ -1806,7 +1831,7 @@ Người dùng 07/11: "chốt những cái mình sẽ phát triển tiếp đi, 
 Bản mẫu đầu tiên còn ở `docs/ke_hoach_be_khung/` (mở `index.html` bằng trình duyệt). Còn có thể làm: bé hiện cả ở màn đọc báo / trò chơi;
 chọn số phút khác 25 / 15 / 45; âm báo riêng khi hết giờ.
 
-### 10.0i Nới nhà cho rộng — ảnh phác 01/01/2027, **chờ người dùng chọn**, chưa vào add-on
+### 10.0i Nới nhà cho rộng — **A đã làm ở 1.38.0** (mục 2.6z34); C (đồ nhỏ đặt lên bàn / tủ) để sau
 Người dùng: "nhà hơi ít diện tích, không trang trí được gì nhiều". 3 cách + ảnh ở `docs/ke_hoach_noi_nha/KE_HOACH.md`: **A. xây tầng 2** (3
 gian mới, sàn 84 → 168 ô, tường gấp đôi; Claude đề xuất — gian mới là tên cảnh mới trong `rooms` tầng `NHA_KEY`, bản cũ giữ hộ), **B. phòng
 sâu thêm 3 hàng** (bản cũ coi hàng y > 3 là ngoài phòng → đẩy đồ về kho), **C. đặt đồ nhỏ lên bàn / tủ** (làm sau A).
@@ -1975,6 +2000,8 @@ Kế hoạch + cách làm: **`KE_HOACH_VUON_3D.md`**. Phạm vi người dùng c
 ---
 
 ## 11. Lịch sử phiên bản
+- **1.38.0** (01/01/2027): nhà có tầng 2 — Phòng khách, Phòng sách, Gác mái xây từng gian; tường / sàn riêng; ◂ ▸ lên tầng; thú và StackChan
+  lên tầng 2; 3 việc mới của StackChan.
 - **1.37.0** (01/01/2027): bé StackChan trên khung thẻ của bảng ôn (54 việc, 30 việc theo mùa / dịp, phản ứng khi chấm thẻ), đồng hồ
   Giờ học 25 / 15 / 45 phút, 26 món mới cho nhà + sân, 14 việc mới của StackChan; ảnh phác nới nhà.
 - **1.36.7** (01/01/2027): báo về ngay khi viết xong chữ, giọng đọc làm sau; chép chính tả tiếng Nhật nhận kanji, kana hay trộn cả hai (`ja_core.py`); Google nghẽn thì sang Flash-Lite sớm hơn; "1–2 phút" → "vài phút".

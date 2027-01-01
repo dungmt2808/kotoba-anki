@@ -38,7 +38,7 @@ FAIL = []
 TMP = tempfile.mkdtemp(prefix="kbrand_")
 PALCH = list(core.CRAFT_PALETTE)
 ITEMS = list(core.CATALOG)
-SCENES = list(core.ALL_SCENES) + list(core.SIDE_IDS) + ["u1", "u2", "attic", ""]
+SCENES = list(core.ALL_SCENES) + list(core.INNER_IDS) + ["u1", "u2", "cellar", ""]
 PETS = list(more_core.PETS)
 SEEDIDS = list(more_core.SEEDS)
 THEMES = list(season_core.THEME_IDS)
@@ -125,7 +125,8 @@ def check_invariants(st, where):
             return "món tự làm %s thiếu điểm ảnh" % cid
     if any(z not in core.ZONE_IDS for z in home["zones"]) or home["zones"] != core.ZONE_IDS[:len(home["zones"])]:
         return "vùng mở không theo thứ tự: %r" % home["zones"]
-    if home["rooms"] not in ([], list(core.SIDE_IDS)):
+    up = [r for r in core.UP_IDS if r in home["rooms"]]          # 1.38: tầng 2 xây từng gian, cần đã mở rộng tầng 1
+    if home["rooms"] not in ([], list(core.SIDE_IDS) + up):
         return "gian bên mở lẻ: %r" % home["rooms"]
     # lưu rồi đọc lại: không đổi
     st.save(st.load())
@@ -175,12 +176,12 @@ def run_seed(seed):
         return st.place(sc, iid, *spot(sc))
 
     def a_move():
-        dd = st.load(); sc = rng.choice(list(core.scene_names(dd["home"])) + ["attic"])
+        dd = st.load(); sc = rng.choice(list(core.scene_names(dd["home"])) + ["cellar"])
         n = len(dd["home"].get(sc) or [])
         return st.move(sc, rng.randint(-1, n) if rng.random() < 0.2 else rng.randint(0, max(0, n - 1)), *spot(sc))
 
     def a_take():
-        dd = st.load(); sc = rng.choice(list(core.scene_names(dd["home"])) + ["attic"])
+        dd = st.load(); sc = rng.choice(list(core.scene_names(dd["home"])) + ["cellar"])
         n = len(dd["home"].get(sc) or [])
         return st.take(sc, rng.randint(-1, n) if rng.random() < 0.2 else rng.randint(0, max(0, n - 1)))
 
@@ -198,7 +199,7 @@ def run_seed(seed):
     def a_decor_use():
         dd = st.load()["more"][D.DECOR_KEY]
         pool = dd["own"] + list(dd["mine"]["items"]) + ["none", "", "w_khongco", "t9", "bench"]
-        return st.decor_use(rng.choice(list(D.ROOMS) + ["attic"]), rng.choice(["wall", "floor", "x"]), rng.choice(pool))
+        return st.decor_use(rng.choice(list(D.ROOMS) + ["cellar"]), rng.choice(["wall", "floor", "x"]), rng.choice(pool))
 
     def a_craft():
         dd = st.load(); mine = list(dd["craft"]["items"])
@@ -261,6 +262,7 @@ def run_seed(seed):
 
     actions = [
         (8, "xây", lambda: st.build()), (3, "mở rộng", lambda: st.open_rooms()),
+        (3, "xây tầng 2", lambda: st.open_upper(rng.choice([*core.UP_IDS, "x"]))),          # 1.38
         (3, "mở vùng", lambda: st.unlock_zone(rng.choice(core.ZONE_IDS + ["x"]))),
         (14, "mua", lambda: st.buy(rng.choice(ITEMS + ["khongco"]))), (16, "đặt", a_place), (6, "chuyển", a_move), (6, "cất", a_take),
         (2, "mua kiểu nhà", lambda: st.buy_style(rng.choice(list(core.HOUSE_STYLES) + ["x"]))),

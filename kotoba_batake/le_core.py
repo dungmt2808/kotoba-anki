@@ -600,7 +600,7 @@ PACK_ITEMS = ("le_tuanloc", "le_banhquy", "le_banhkem")
 NOEL_TILES = WALLS + FLOORS
 STICKER_RE = re.compile(r"^[a-z][a-z0-9_]{0,39}$")
 DT_RE = re.compile(r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2})?$")
-PREV_RE = re.compile(r"^(room|kitchen|bedroom):(wall|floor)$")
+PREV_RE = re.compile(r"^(room|kitchen|bedroom|parlor|library|attic):(wall|floor)$")
 TILE_ID_RE = re.compile(r"^[a-z0-9_]{1,40}$")
 _CTRL = re.compile("[\x00-\x08\x0b-\x1f\x7f​-‏‪-‮⁦-⁩﻿]")
 # Thư của ông già Noel: lời chào + ký tên theo Ngôn ngữ trong vườn (thân thư tiếng Việt)
@@ -1348,7 +1348,7 @@ def pack_plan(ev: dict[str, Any], placed: dict[str, int], use: dict[str, Any]) -
     items = {iid: int(placed[iid]) for iid in PACK_ITEMS if int(placed.get(iid, 0) or 0) > 0}
     tiles = []
     prev = ev.get("prev") or {}
-    for room in ("room", "kitchen", "bedroom"):
+    for room in ("room", "kitchen", "bedroom", "parlor", "library", "attic"):
         slots = use.get(room) if isinstance(use, dict) and isinstance(use.get(room), dict) else {}
         for slot in ("wall", "floor"):
             cur = slots.get(slot)

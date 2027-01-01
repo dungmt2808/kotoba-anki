@@ -47,6 +47,7 @@ d["home"]["owned"].update({"plant": 2, "tea": 1, "clock": 1})
 d["home"]["room"] = []
 st.save(d)
 os.environ["KB_TEST_PHOTO"] = "${PHOTO}"
+kb.save_config(season_event=False)       # ngày máy có thể đang trong dịp Giáng sinh / 1/1 (bảng sự kiện giữ phím)
 kb.open_garden(); result = 1`);
   await sleep(2500);
   page = await gardenPage();
