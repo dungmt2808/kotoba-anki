@@ -39,15 +39,18 @@ gần hết mọi thứ). Bản gốc: 1.38.0 (`a800d12`). Nhánh `claude/amazin
 
 | Bộ | Kết quả trên 1.39.0 |
 |---|---|
-| `core/test_139.py` + `.js` (mới) | 48/48 + 25/25: 600 lịch ôn ngẫu nhiên đối chứng tính tay; chạy hết 12 công trình; xu + sổ khi ghi lỗi từng lần; 3.000 dữ liệu biến dạng; sổ của bản sau; bản cũ thật lưu đè; 384 hình, 768 khung cảnh; bảng, khánh thành |
-| `anki/e2e_139.js` (mới) | 29/29 trên Anki 26.9.4 và 23.10.1: người mới → khởi công → ôn thẻ thật → Ctrl+Z → xây xong → khánh thành → trang hoàng → đổi công trình; đang đồng bộ; 620 px |
-<!--KQ-->
+| `core/test_139.py` + `.js` (mới) | 51/51 + 25/25: 600 lịch ôn ngẫu nhiên đối chứng tính tay; chạy hết 12 công trình; xu + sổ khi ghi lỗi từng lần; 3.000 dữ liệu biến dạng; sổ của bản sau; bản cũ thật lưu đè; 384 hình, 768 khung cảnh; bảng, khánh thành |
+| `anki/e2e_139.js` (mới) | 30/30 trên Anki 26.9.4 và 23.10.1: người mới → khởi công → ôn thẻ thật → Ctrl+Z → xây xong → khánh thành → trang hoàng → đổi công trình; đang đồng bộ; 620 px |
+| Hồi quy trong Anki 26.9.4, 23.10.1 | đang chạy lại trên gói cuối <!--KQ--> |
 
 ## 4. Lỗi tìm thấy khi test, đã sửa trước khi đóng gói
 
 - StackChan đợi thuyền ở bến bị cầu gỗ che gần hết: nay vẽ sau công trình.
 - Xích đu đưa quá rộng, StackChan văng ra ngoài khung: giảm biên độ.
 - Dây cờ bến thuyền quá tối, cánh cối xay lởm chởm, tán nhà-trên-cây mùa đông màu xám lệch hẳn cảnh: vẽ lại.
+- Câu mời "chọn công trình đầu tiên" chiếm chỗ tin thú nuôi và chỗ lấp lánh, mà lại nằm đó mãi: nay chỉ đứng đầu Tin làng 3 ngày đầu, sau đó lùi
+  xuống cuối. Vừa khởi công xong thì dòng Tin làng đổi theo ngay.
+- Lỗi có từ trước, lộ ra vì hôm nay là 1/1: Lịch năm ghi "Ôn liền 3 ngày · Liền lâu nhất 0 ngày" khi chuỗi bắt đầu từ năm ngoái. Đã sửa.
 - Hai việc của StackChan ở làng trùng câu tiếng Nhật với việc cũ: đổi câu.
 
 ## 5. Xem trên máy thật (khoảng 5 phút)
