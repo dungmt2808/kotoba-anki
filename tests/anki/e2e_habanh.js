@@ -139,6 +139,11 @@ if hasattr(kb, "le_core"):          # 1.36: đã mở 21 ngăn tủ lịch Gián
             kb.le_core.save_card(ev, 1, dict(_c, t1="Thiệp vẽ tay", d="5U9595."), _today, _now)
             kb.le_core.save_orn(ev, 0, "..kkkk.." * 2 + ".kUUUUk." * 4 + "..kkkk.." * 2, 1, _today, _now)
         kb.LE.save(ev)
+if hasattr(kb, "VIL"):                    # 1.39: làng — một công trình xong + trang hoàng, một đang xây
+    sv = kb.VIL.load(); sv["from"] = "2026-12-01"
+    sv["b"]["hashi"] = {"s": "2026-12-01", "x": 1500, "c": 0, "d": "2026-12-08", "u": "2026-12-09"}
+    sv["b"]["panya"] = {"s": "2026-12-10", "x": 4000, "c": 430, "d": "", "u": ""}
+    sv["cur"] = "panya"; kb.VIL.save(sv)
 if hasattr(st, "open_upper"):             # 1.38: xây tầng 2, bày đồ, đổi tường rồi máy khác còn bản cũ chạy chen
     st.open_rooms(); [st.open_upper(k) for k in ("attic", "parlor")]
     st.buy("lamp"); st.place("attic", "lamp", 2, 2); st.buy("irori"); st.place("parlor", "irori", 3, 3)
@@ -236,6 +241,11 @@ async function p3() {
           '1.36.3: hình vẽ trên thiệp + quả châu tự vẽ (đang treo) còn nguyên');
       }
     }
+  }
+  const vl = await py(KB + 'result = {k: v for k, v in kb.VIL.load().items()} if hasattr(kb, "VIL") else None');
+  if (vl) {                   // 1.39
+    ok(vl.cur === 'panya' && vl.b.hashi && vl.b.hashi.d === '2026-12-08' && vl.b.hashi.u === '2026-12-09' && vl.b.panya && vl.b.panya.c >= 430 && vl.b.panya.x === 4000,
+      '1.39: công trình đã xong, đang xây, đã trang hoàng còn nguyên sau khi bản cũ chạy chen');
   }
   const up = await py(KB + 'd = st.load(); u = d["more"]["decor"]["use"]; result = None if not hasattr(st, "open_upper") else {"rooms": d["home"]["rooms"], "attic": d["home"].get("attic"), "parlor": d["home"].get("parlor"), "wall": u["attic"].get("wall"), "floor": u["parlor"].get("floor")}');
   if (up) {                   // 1.38

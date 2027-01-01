@@ -8,6 +8,8 @@ Cập nhật: 2026-11-17. Add-on **1.34.1** (1.34.1: Đuổi quạ so đáp án 
 
 ## 0. Đọc nhanh (cho phiên chat mới)
 
+> 01/01/2027 (khuya): **1.39.0 — công trình của làng** (mục 2.6z35). Người dùng: "công trình của làng nhé … nhớ có test đầy đủ của các tính năng mới nha". Hai cảnh mới (Làng, Đồi trên làng), 12 công trình xây bằng **ngày ôn** (không phải chỉ bằng xu), mỗi lần chọn 1 trong 3, không phạt. Báo cáo: `docs/kiem_thu/1.39.0/BAO_CAO.md`. **Chi tiết Claude chọn, người dùng mới xem ba ảnh chụp giữa chừng.**
+>
 > 01/01/2027 (tối): **1.38.0 — nhà có tầng 2** (mục 2.6z34). Người dùng xem ba ảnh phác nới nhà rồi chọn: "Xây tầng 2". Ba gian mới ngay trên ba gian cũ — Phòng khách 3.000, Phòng sách 4.000, Gác mái 5.000 xu, xây từng gian, gian nào trước cũng được; 84 → 168 ô sàn. Báo cáo: `docs/kiem_thu/1.38.0/BAO_CAO.md`. **Chi tiết Claude chọn, người dùng chưa xem trên máy.**
 >
 > 01/01/2027 (chiều): **1.37.0 — bé trên khung thẻ, giờ học, 26 món mới** (mục 2.6z33). Người dùng sau khi xem bản mẫu bé: "có nhé, với thêm nhiều động tác nữa nhé, động tác liên quan đến mùa nè, và nếu được thì vẽ thêm nhiều vật phẩm nữa nhé. 1 điều là hiện tại coi vậy chứ nhà hơi ít diện tích, không trang trí được gì nhiều". Nới nhà: người dùng chọn cách A, đã làm ở 1.38.0. Báo cáo: `docs/kiem_thu/1.37.0/BAO_CAO.md`.
@@ -453,6 +455,24 @@ Giờ thật / giờ game / cố định, 6 buổi trong ngày, thời tiết đ
 - **Tên gọi** (thử thật 09/11: Gemini đặt tên "Soncho" — phiên âm 村長 — cho ông trưởng làng, gọi quán là "Kotobaya", rồi báo Anh in "Mayor Soncho", "Grandma Hana"): lời nhắc dặn ông trưởng làng không có tên riêng, quán là "Quán Kotoba"; bảng tên của bước kể lại ghi Hana khoảng 30 tuổi (không "Grandma" / おばあさん); `story_core.fix_names_vi` đưa "Soncho" / "Kotobaya" về đúng tên trong bản gốc (truyện, tóm tắt, tin, mục thứ ba) trước khi lưu và kể lại; `clean_episode` sửa luôn phần tiếng Việt của bộ nhớ cũ (tóm tắt "quán trọ Kotobaya" của kỳ trước chính là chỗ Gemini học theo).
 - **Nhận xét Hay / Nhạt** (`ai.feedback_bases`): số viết từ truyện chung mang `"truyen_chung": true` trong `bao.json` → nhận xét vào `bao_chung/truyen.json`; số cũ (trước 1.25.2) → thư mục của báo đó, và cả `bao_chung` nếu kỳ ấy đã được chép sang (cùng kỳ, ngày, tóm tắt). Không bao giờ tạo `bao_chung` từ một nhận xét — trước đây bấm Nhạt ở số cũ trước lần viết đầu của 1.25.2 tạo `truyen.json` chung chỉ có một dòng, `migrate_story` thấy đã có nên không chép truyện cũ sang → truyện bắt đầu lại (tìm thấy khi chạy lại `e2e_123`).
 - Test: `core/test_1251.py` (viết lại: bản gốc + 3 báo cùng ngày với Gemini giả, thời tiết khớp `sky.js` 80 khung, nối kỳ / nối tin hôm sau, dự phòng khi bận / kể lại hỏng, chép bộ nhớ), `anki/e2e_1251.js` (48 kiểm tra), Gemini thật một ngày (bản gốc → Nhật N4 + Anh A2 + Việt) — `docs/kiem_thu/1.25.2/BAO_CAO.md`.
+
+### 2.6z35 Bản 1.39.0 — công trình của làng (01/01/2027)
+- **Luật** (`vil_core.py`, thuần Python): 12 công trình, 3 cỡ — nhỏ 6 ngày công / 1.500 xu, vừa 10 / 4.000, lớn 14 / 8.000; trang hoàng thêm
+  (không bắt buộc) 3.000 / 8.000 / 15.000. Trả xu một lần lúc khởi công, sau đó **chỉ ôn thẻ mới xây tiếp được**. Mỗi lần có 3 lựa chọn
+  (`options`, theo thứ tự cố định — không may rủi); đổi giữa chừng thì cái cũ giữ công, quay lại không trả xu nữa.
+- **Ngày công**: 1 công = 100 điểm = ôn đủ **mức của riêng mình** = 80% trung vị lượt ôn các ngày có ôn trong 30 ngày, chốt lúc khởi công
+  (sàn 20, trần 5.000). Mỗi ngày tối đa 1 công; ôn ít thì được phần lẻ; nghỉ thì đứng chờ, không mất gì. Chưa chọn công trình thì để dành
+  tối đa 3 công. `settle` tính theo ngày từ revlog nên mở vườn lúc nào cũng ra một kết quả; hoàn tác lượt ôn không lấy lại công đã góp.
+- **Lưu trữ**: khoá collection mới `kotoba_batake_village` (mục 4), ghi qua `backup_core` cùng lần với xu. Bản cũ không đụng tới khoá lạ.
+- **Cầu nối**: `vil:get`, `vil:start:<id>:<giá>`, `vil:up:<id>:<giá>`, `vil:seen:<id>` → `Garden.village(res)`. Giá gửi kèm để từ chối khi lệch.
+- **Trang**: `web/village_art.js` (hình, toạ độ `POS` / `SCENE`), `web/village.js` (bảng `#kb-vil-pop`, thẻ `#kb-vil-card`, chip `#kb-vil-chip`,
+  khánh thành, dân làng = khách đã gặp, tối đa 4). Cảnh Làng có sẵn ở ◂ ▸; Đồi trên làng mở khi có công trình đầu tiên ở đó. Hai cảnh này
+  **không đặt đồ**: bảng Nhà mở từ Làng hiện Sân vườn, màn chính vẫn ở Làng (`home.js isVil`).
+- **Khánh thành** chỉ nổ khi đang xem đúng cảnh và không có bảng nào mở; ở cảnh khác thì nhắc một câu + dòng trong Tin làng.
+- **StackChan** thêm 12 việc, mỗi công trình một việc (96 việc); đứng trên cầu / xích đu / nhà cây thì vẽ sau công trình (`lifeAt`, `ON`).
+  Chữ 6 thứ tiếng ở `lang_core.VIL`, soát bằng `tests/tools/soat_chu_132.py` / `_135.py`.
+- Test `core/test_139.py` + `.js`, `anki/e2e_139.js`, `e2e_habanh.js` thêm phần làng; ảnh `anki/shots_139.js`. Để xem nhanh nhiều ngày trong test:
+  `kb.VIL_TEST = {"today", "counts"}`.
 
 ### 2.6z34 Bản 1.38.0 — nhà có tầng 2 (01/01/2027)
 - **Ba gian mới** (`garden_core.UP_ROOMS`, id cảnh `parlor` / `library` / `attic`): Phòng khách (chiếu tatami, vách shoji), Phòng sách (cửa
@@ -1482,6 +1502,7 @@ Audio báo phát bằng `aqt.sound.av_player.play_file(đường_dẫn_tuyệt_�
 | `kotoba_batake_start` (1.31) | mốc tính chuỗi ngày ôn `{"v": 1, "ms": mili giây}` — lúc ことば畑 chạy lần đầu trên collection (cài mới: lúc mở hồ sơ; người dùng cũ: `kotoba_batake_mobile.start`). Ghi một lần, chỉ đọc lại; bản ≤ 1.30.3 không đụng | không |
 | `kotoba_batake_rev` (1.31.2) | dấu phiên bản dữ liệu vườn `{"v": 1, "t": mili giây, "d": mã của lần chạy đã ghi}` — `backup_core.touch_rev` ghi lại sau mỗi lần ghi một khoá `kotoba_batake_*`; `sync_core` so dấu sau đồng bộ. Bản ≤ 1.31.1 không đụng (và không cập nhật dấu khi ghi) | không (bản chụp mọi khoá ở `user_files/ho_so/<mã>/dong_bo.json`) |
 | `kotoba_batake_more` (1.14) | 1.25.1: `paper_sub` {until, plan tuan/thang, auto, trial, paid} = gói báo; `repair` {day, seen, back}, `pets` {id: {name, scene, fed, love, got}}, `pet_auto`, `seeds` {owned, deck, kind, tag}, `zones` [{id u<n>, name, bg, ground, hills, lm}], `znext`, `places` {u<n>: [đồ đặt ở vùng tự tạo]}, `zenv` (1.16: cảnh nền), 1.25.9: `freeze` {n vé, days ngày đã dùng vé, since ngày mua}, `myseeds` (1.22: `{items: {g<n>: {name}}, next, rules: {deck, kind, tag}}` — giống tự vẽ + luật trỏ tới chúng, ở tầng trên cùng để bản cũ giữ hộ), `mywear` (1.31: `{items: {w<n>: {name, slot head/face/neck/shell, c: [màu thân, màu viền] (vỏ)}}, next, on: {chỗ: w<n>}}` — đồ tự vẽ cho StackChan, cũng ở tầng trên cùng). Tách trước tiên khi lưu (`split_more`), gắn lại sau cùng khi đọc (`attach_uzones`: vượt số đã có thì về kho); giữ khoá lạ của bản sau | `user_files/more.json` |
+| `kotoba_batake_village` (1.39) | Công trình của làng `{"v": 1, "from": ngày bắt đầu tính, "f": ngày đã gộp sổ, "cur": id đang xây, "m": mức một ngày công, "log": {ngày: {id: điểm}} (vài ngày gần nhất), "b": {"<id>": {"s": ngày khởi công, "x": xu đã trả, "c": điểm (100 = 1 công), "d": ngày xong, "u": ngày trang hoàng}}, "show": [id chờ khánh thành]}`; khoá lạ của bản sau giữ nguyên. Sao lưu `village.json` theo hồ sơ |
 | `kotoba_batake_le` (1.36) | Sự kiện mùa `{"v": 1, "noel2026": {"open": {"<ngăn>": {"d", "b"}}, "bu": {ngày: n}, "gift": {"tulich" \| "tree": ngày}, "box": {"<hộp>": ngày}}}` + 1.36.1 (chỉ có khi đã dùng): `"cards": [thiệp {f, st, t1, t2, c, w, wl, fx?, at} \| {at} \| null] ×3`, `"hang": {i, at}`, `"santa": {seen, read, facts}`, `"pack": {at, items, tiles}`, `"prev": {"<gian>:<wall\|floor>": mẫu}`, `"recv": [{k: mã KBC1, at, t? (1.36.2: lúc giữ / xoá), x?}]`, `"fixn": {ngày: n}`; 1.36.3: thiệp thêm `"d"` (hình vẽ 120 × 80 nén theo hàng), `"orn": [{p: 64 ký tự, on, at} \| {at} \| null] ×3` (quả châu tự vẽ); làm sạch khi đọc, giữ khoá lạ, hai máy gộp theo hợp (`merge_ev`); bản ≤ 1.35 không đụng. Đồ `le_*` ở `kotoba_batake_nha`, mẫu Noel ở `kotoba_batake_more` → `decor.own` | `user_files/ho_so/<mã>/le.json` |
 | `kotoba_batake_events` (1.28) | Hộp sưu tầm + gánh hàng `{"v": 1, "found": {id: {d, n}}, "days": {ngày: {spots: [3 cảnh], picked: [1..3]}}, "sets": {cảnh: ngày tặng quà}, "ped": {ngày: [ô đã mua]}}` ("days" / "ped" giữ 14 ngày); làm sạch khi đọc, giữ khoá lạ + món lạ khi ghi; bản ≤ 1.27 không đụng. Quà / món gánh hàng ở `kotoba_batake_nha` (tầng NHA_KEY) | `user_files/events.json` (chỉ đọc khi không có collection) |
 | `kotoba_batake_life` (1.30) | Sổ sinh hoạt `{"v": 1, "seen": {việc: {d: ngày thấy lần đầu, s: cảnh, n: số ngày đã thấy, l: ngày gần nhất}}}`; làm sạch khi đọc, giữ khoá + việc lạ của bản sau khi ghi; bản ≤ 1.28 không đụng. Tường / sàn từng gian **không** ở đây mà ở `kotoba_batake_more["decor"]` = `{own: [id], use: {gian: {wall, floor}}, mine: {items: {t<n>: {name, kind}}, next}}` (bản 1.14–1.28 giữ khoá lạ của `more`); điểm ảnh mẫu tự vẽ ở `kotoba_batake_px` khoá `t<n>` | `user_files/life.json` |
@@ -1570,6 +1591,8 @@ Add-on chỉ **ghi hai file** trong `bao_dir`: `tien_do.json` và (1.25.8) `truy
 
 ## 7. Quyết định đã chốt (đừng đảo ngược khi chưa hỏi người dùng)
 
+- **1.39.0 (người dùng chọn "công trình của làng"; đã hứa: mỗi đợt ~2 tuần, chọn 1 trong 3, theo mức ôn của chính mình, xong thì đứng mãi,
+  chưa xong không bị phạt)**: công trình xây bằng ngày ôn, không mua tắt bằng xu; không may rủi, không hết hạn. Giá, số ngày, hình: Claude chọn.
 - **1.38.0 (người dùng chọn "Xây tầng 2" sau khi xem ba ảnh phác; chi tiết Claude chọn, chưa xem trên máy)**: xây **từng gian**, gian nào
   trước cũng được, 3.000 / 4.000 / 5.000 xu, không hoàn xu; gian thứ ba là **gác mái** (không phải phòng tắm); không thêm món đồ mới, không
   đổi số cột / hàng của gian cũ (bản cũ coi hàng y > 3 là ngoài phòng).
@@ -1848,7 +1871,7 @@ giả 240 ngày ôn. Cài chung cả hai với ことば畑: `e2e_1314` 53/53, k
   thực / khoa học / vàng. Mức "một ngày" = **trung vị lượt ôn các ngày có ôn trong 30 ngày qua** (sàn 20), chốt lúc vào ván; quá
   mức đó thì mỗi thẻ được một nửa, quá 2,5 lần thì một phần tư ("A full day every day beats one huge day"). Mục tiêu nhỏ gắn với cách ôn ("15 thẻ đúng liền" → giảm 30% giá nghiên cứu).
   Mỗi lần vào đều có một lựa chọn. Cần máy chủ của tác giả; sau beta 12 / 20 nước tốn tiền.
-- **Claude đề xuất cho vườn** (chờ người dùng chọn): (1) **Công trình của làng theo đợt ~2 tuần** — mỗi đợt chọn một trong ba công trình, tiến
+- **Claude đề xuất cho vườn** (chờ người dùng chọn): (1) **Công trình của làng theo đợt ~2 tuần — đã làm ở 1.39.0** — mỗi đợt chọn một trong ba công trình, tiến
   độ tính theo mức ôn thường ngày của chính mình (trung vị 30 ngày), xong thì đứng mãi trong vườn; chưa xong thì làm tiếp, không phạt —
   nối với mục 10.0g ý 3; (2) **Tua lại khu vườn** từ revlog + tự chụp ảnh ở mốc; (3) dòng "sắp tới" (khách / mốc kế tiếp còn bao nhiêu).
   Không làm: cây chết / cháy, máy chủ, đấu với người khác, 3D trong cửa sổ vườn hiện tại.
@@ -1888,7 +1911,7 @@ không gacha, không nhân đôi xu, không phạt / mất đồ, không đổi 
    nghĩa + ngày ép, xếp theo deck / giống cây). Chỗ tiêu xu **lớn dần theo số từ đã thuộc** — người ôn nhiều tiêu nhiều.
 2. **Đồ dùng cho StackChan sinh hoạt** — cần câu, kính thiên văn, bộ trà đạo, bếp nướng, giá vẽ, đàn koto, xe đạp… (500–2.000 xu):
    mỗi món mở việc mới trong Sổ sinh hoạt + câu tiếng Nhật (`life_core` đã xét việc theo đồ đã đặt — `need`).
-3. **Công trình của làng** (ý A ở trên, cụ thể hơn) — đền nhỏ + cổng torii (rút quẻ omikuji 10 xu / lần — ý 1.27), suối nước nóng,
+3. **Công trình của làng — đã làm ở 1.39.0** (mục 2.6z35; ga tàu, đền, suối nóng đã là vùng riêng nên thay bằng công trình khác) (ý A ở trên, cụ thể hơn) — đền nhỏ + cổng torii (rút quẻ omikuji 10 xu / lần — ý 1.27), suối nước nóng,
    ga tàu (khách đến bằng tàu), cầu đá, cối xay gió, nhà kính; mỗi cái 4–6 bước như xây nhà, 8–25 nghìn xu, cả bộ ~100 nghìn.
 4. **Đồ dùng hết** — hoa tươi trong bình theo mùa (~60 xu, tươi 7 ngày, héo thì thôi — không phạt), pháo hoa tự bắn ban đêm (100–300
    xu, chọn màu / hình; mẫu tự vẽ ở Xưởng), bánh / đồ ăn sáng cho StackChan, quà vặt cho thú (chỉ thêm cảnh, không tăng độ thân).
@@ -2009,6 +2032,8 @@ Kế hoạch + cách làm: **`KE_HOACH_VUON_3D.md`**. Phạm vi người dùng c
 ---
 
 ## 11. Lịch sử phiên bản
+- **1.39.0** (01/01/2027): công trình của làng — cảnh Làng + Đồi trên làng, 12 công trình xây bằng ngày ôn, chọn 1 trong 3, trang hoàng, khánh
+  thành, dân làng; 12 việc mới của StackChan; khoá mới `kotoba_batake_village`.
 - **1.38.0** (01/01/2027): nhà có tầng 2 — Phòng khách, Phòng sách, Gác mái xây từng gian; tường / sàn riêng; ◂ ▸ lên tầng; thú và StackChan
   lên tầng 2; 3 việc mới của StackChan.
 - **1.37.0** (01/01/2027): bé StackChan trên khung thẻ của bảng ôn (54 việc, 30 việc theo mùa / dịp, phản ứng khi chấm thẻ), đồng hồ

@@ -124,6 +124,14 @@ Sau khi trả lời có hiện cách đọc, Hán Việt, nghĩa (và cách dùn
 - **Hiệu ứng thành tích** (`web/joy.js`, Python tính `data.joy` = `more_core.joy_view`): **xong hết thẻ hôm nay** trong deck đang xem (`deck_due_tree` = 0 và hôm nay đã ôn ≥ 1 lượt) → cầu vồng trên ruộng và trên trời sân, giọt sương lấp lánh; **đạt mục tiêu ngày**; **cả vườn xanh tốt / ra hoa / trĩu quả** (≥ 5 cây, không cây nào héo, mọi cây từ Cây non / Ra hoa / Ra quả) → lá lấp lánh / cánh hoa anh đào bay / đốm sáng vàng bay lên; **mốc chuỗi ngày** (7, 14, 21, 30, 50, 75, 100, 150, 200, 250, 300, 365, 500, 730, 1000) → pháo hoa trên trời sân; **xong 3 nhiệm vụ** → đèn trời bay lên. Huy hiệu cạnh chú thích ruộng; dải chúc mừng + linh vật chúc mỗi thành tích **một lần mỗi ngày** (nhớ ở `localStorage kb-joy-<ngày>-<loại>`), đang ôn thẻ thì để dành tới khi đóng bảng ôn.
 - **Lưu trữ**: khoá collection mới `kotoba_batake_more` (`more_core.MORE_KEY`) — mục 4. Bản ≤ 1.13 ở máy khác không đọc khoá này nên không xoá được gì.
 
+### Mới ở 1.39.0: công trình của làng (01/01/2027)
+- **Hai cảnh mới** ở ◂ ▸: Làng và Đồi trên làng. 12 công trình: cầu đá, tiệm bánh mì, tháp đồng hồ, bến thuyền, đài phun nước, thư viện, cối xay
+  gió, xích đu, giếng nước, nhà trên cây, nhà kính, đài thiên văn. Mỗi lần chọn một trong ba.
+- **Xây bằng ngày ôn**: trả xu lúc khởi công (1.500 / 4.000 / 8.000), rồi mỗi ngày ôn đủ mức thường ngày của bạn là thêm một ngày công (6 / 10 /
+  14 công). Nghỉ thì công trình đứng chờ, không mất gì. Đổi công trình giữa chừng được, cái cũ giữ nguyên công.
+- **Xây xong** có lễ khánh thành, StackChan và khách đã gặp ra chơi, bấm vào để xem. Trang hoàng thêm (không bắt buộc) bằng xu.
+- Lưu ở khoá mới `kotoba_batake_village`; không thêm mục config; máy còn bản cũ không đụng tới.
+
 ### Mới ở 1.38.0: nhà có tầng 2 (01/01/2027)
 - **Ba gian ngay trên ba gian cũ**: Phòng khách (chiếu tatami, vách giấy shoji) 3.000 xu, Phòng sách (ốp gỗ, cửa sổ) 4.000 xu, Gác mái (cửa
   trời: ngày thấy mây, tối đầy sao, mưa tuyết rơi trên kính) 5.000 xu. Xây từng gian ở tab Xây nhà → Tầng 2, gian nào trước cũng được, sau

@@ -297,9 +297,9 @@ ok(raw["moi"] == {"a": 1} and raw["seen"]["vieccuabansau"] == {"d": "2027-01-01"
 for bad in (None, 7, "x", {"seen": []}, {"seen": {"ocha": {"d": "2026-02-30"}}}, {"seen": {"ocha": {"d": "2026-11-13", "n": True, "s": "../../x", "l": "2020-01-01"}}}):
     cs = L.clean_seen(bad)
     ok(cs == {} or cs == {"ocha": {"d": "2026-11-13", "s": "room", "l": "2026-11-13", "n": 1}}, "clean_seen(%r) an toàn" % (bad if not isinstance(bad, dict) else "dict"))
-v = L.view(ls.seen(), home, SC, T, False, names)
+v = L.view(ls.seen(), home, list(SC) + ["village", "hill"], T, False, names)      # 1.39: hai cảnh làng
 ok(v["total"] == len(L.ACTS) and v["seen"] == 2 and sum(g["total"] for g in v["groups"]) == v["total"], "view: tổng khớp danh mục, đã thấy 2")
-ok([g["id"] for g in v["groups"]] == [g for g, _n in L.GROUPS] and all(g["open"] for g in v["groups"]), "8 nhóm theo thứ tự, vùng đã mở")
+ok([g["id"] for g in v["groups"]] == [g for g, _n in L.GROUPS] and all(g["open"] for g in v["groups"]), "10 nhóm theo thứ tự, vùng đã mở")
 ok(set(v["defs"]) == set(L.ACTS) and all(k in v["defs"]["neru"] for k in ("name", "ja", "kana", "vi", "where", "need", "hours", "wx", "w", "pose", "prop", "at", "pet")),
    "defs gửi JS đủ trường")
 ok(json.loads(json.dumps(v)) == v, "view là JSON thuần")

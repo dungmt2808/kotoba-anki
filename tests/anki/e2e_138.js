@@ -26,7 +26,7 @@ async function open() {
 }
 const coins = () => py(KB + 'result = st.load()["coins"]');
 const home = () => py(KB + 'h = st.load()["home"]\nresult = {"rooms": h["rooms"], "parlor": h.get("parlor"), "library": h.get("library"), "attic": h.get("attic")}');
-const fl = () => js('const f = GardenHome._floor(); return { floor: f.floor, split: f.split, cam: f.cam, nav: f.nav, cur: f.cur, S: f.view && f.view.S };');
+const fl = () => js('const f = GardenHome._floor(); return { floor: f.floor, split: f.split, cam: f.cam, nav: f.nav.filter((x) => x !== "village" && x !== "hill"), cur: f.cur, S: f.view && f.view.S };');
 const label = () => js('return document.querySelector("#kb-yard-nav").innerText.replace(/\\s+/g, " ").trim();');
 const send = (c) => py(KB + `d._dispatch(${JSON.stringify(c)})\nresult = 1`);
 const buildTab = async () => { await js('GardenHome.open("room"); document.querySelector(".kb-h-tab[data-tab=build]").click(); return 1;'); await sleep(350); };
@@ -76,11 +76,12 @@ result = 1`); await sleep(800);
 
   console.log('== 3. màn chính');
   await js('GardenSky.set("mode", "fixed"); GardenSky.set("fixedHour", 10); GardenSky.set("weather", "sunny"); GardenPrefs.set("kb-main-scene", "house"); return 1;'); await sleep(700);
-  let f = await fl(); ok(f.split && f.nav.join() === 'yard,house,house2' && /Trong nhà · 2\/3/.test(await label()), 'cỡ Vừa: ◂ ▸ có 3 chặng — ' + (await label()));
+  let f = await fl(); ok(f.split && f.nav.join() === 'yard,house,house2' && /Trong nhà · 2\/[34]/.test(await label()), 'cỡ Vừa: ◂ ▸ có 3 chặng — ' + (await label()));
   await clickEl('document.querySelector("#kb-yard-nav button:last-of-type")');
   const cams = []; for (let k = 0; k < 14; k++) { cams.push((await fl()).cam); await sleep(50); }
-  f = await fl(); ok(f.cur === 'house2' && /Tầng 2 · 3\/3/.test(await label()) && cams.some((c) => c > 0.02 && c < 0.98) && cams.every((c, i) => !i || c >= cams[i - 1]) && f.cam === 1, 'bấm ▸: trượt lên tầng 2 (' + cams.map((c) => c.toFixed(2)).join(' ') + ')'); await shot('03_tang2');
-  await js('GardenHome.cycleMain(1); return 1;'); await sleep(900); ok((await fl()).cur === 'yard', '▸ nữa: ra sân'); await js('GardenHome.cycleMain(-1); return 1;'); await sleep(900); f = await fl(); ok(f.cur === 'house2' && f.cam === 1, '◂ từ sân: vào thẳng tầng 2');
+  f = await fl(); ok(f.cur === 'house2' && /Tầng 2 · 3\/[34]/.test(await label()) && cams.some((c) => c > 0.02 && c < 0.98) && cams.every((c, i) => !i || c >= cams[i - 1]) && f.cam === 1, 'bấm ▸: trượt lên tầng 2 (' + cams.map((c) => c.toFixed(2)).join(' ') + ')'); await shot('03_tang2');
+  await js('GardenHome.cycleMain(1); return 1;'); await sleep(900); if ((await fl()).cur === 'village') { await js('GardenHome.cycleMain(1); return 1;'); await sleep(900); }
+  ok((await fl()).cur === 'yard', '▸ nữa: ra sân (1.39: qua Làng)'); await js('GardenHome.cycleMain(-1); if (GardenHome.mainScene() === "village") { GardenHome.cycleMain(-1); } return 1;'); await sleep(900); f = await fl(); ok(f.cur === 'house2' && f.cam === 1, '◂ từ sân: vào thẳng tầng 2');
   await js('GardenUI.setGlob("trans", "off"); GardenHome.cycleMain(-1); return 1;'); await sleep(60); f = await fl(); ok(f.cur === 'house' && f.cam === 0, '⚙ Chuyển cảnh Tắt: nhảy ngay'); await js('GardenUI.setGlob("trans", "on"); return 1;');
   await js('GardenUI.setGlob("scene", "large"); return 1;'); await size(1440, 980); await sleep(600); f = await fl();
   ok(!f.split && f.nav.join() === 'yard,house' && f.S >= 2 && await js('const v = GardenHome._floor().view; return v.oy >= 88;'), 'cỡ Lớn: thấy cả hai tầng (×' + f.S + '), ◂ ▸ về 2 chặng'); await shot('04_lon');
@@ -123,7 +124,7 @@ result = 1`); await sleep(900); const npet = await js('return ((Garden._data().w
       for (const ups of [[], ['attic'], ['parlor', 'library', 'attic']]) {
         const r = await js(`const hm = Garden._data().wallet.home; hm.rooms = ["kitchen", "bedroom"].concat(${JSON.stringify(ups)}); hm.style = ["classic", "minka", "teahouse", "castle"][Math.floor(Math.random() * 4)];
           const out = []; for (const sc of ["room"].concat(${JSON.stringify(ups)})) { GardenHome.showMain(sc); const t = performance.now(); GardenHome.drawMain ? GardenHome.drawMain() : 0; out.push(performance.now() - t); }
-          const f = GardenHome._floor(), v = f.view; return { ms: Math.max(...out), nav: f.nav.length, split: f.split, S: v.S, ox: v.ox, sw: document.documentElement.scrollWidth, iw: innerWidth };`);
+          const f = GardenHome._floor(), v = f.view; return { ms: Math.max(...out), nav: f.nav.filter((x) => x !== "village" && x !== "hill").length, split: f.split, S: v.S, ox: v.ox, sw: document.documentElement.scrollWidth, iw: innerWidth };`);
         worst = Math.max(worst, r.ms || 0);
         if (r.sw > r.iw) bad.push(`${w} ${big} tràn ${r.sw}`);
         if (r.S * 456 > w) bad.push(`${w} ${big} nhà rộng hơn cửa sổ`);

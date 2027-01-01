@@ -215,6 +215,10 @@ result = json.load(open(os.path.join(mw.addonManager.addonsFolder("kotoba_batake
     ok(!changed2.length, 'các khoá khác không đổi (chỉ ví + sổ bù xu ghi cùng ví / tầng đồ nhận quà + khoá mới kotoba_batake_le)' + (changed2.length ? ': ' + changed2.join(', ') : ''));
     await py(KB + 'kb.LE_TEST = None\nresult = 1');
   }
+  const vl = JSON.parse(await py(KB + 'import json\nresult = json.dumps(kb.vil_view(True) if hasattr(kb, "VIL") else None)'));
+  if (vl) {                   // 1.39: người đang chơi bản cũ cập nhật lên → Làng bắt đầu từ bãi đất trống
+    ok(vl.opts.length === 3 && !vl.cur && vl.done === 0 && !vl.show.length, '1.39: Làng bắt đầu trống, có 3 công trình để chọn');
+  }
   const errs = await py(KB + 'result = [e.get("where") for e in kb.ERRORS.entries() if e.get("ver") == kb.VERSION]');
   ok(!errs.length, 'nhật ký Báo lỗi không có lỗi của bản mới' + (errs.length ? ': ' + errs.join(', ') : ''));
 }

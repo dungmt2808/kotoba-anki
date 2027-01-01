@@ -62,6 +62,10 @@ Mở bảng Nhà & Cửa hàng bằng nút **Nhà & Cửa hàng ▸** (hiện kh
 
 **Tầng 2** (mới ở 1.38): mở rộng nhà xong thì xây tiếp được ba gian phía trên — **Phòng khách** trải chiếu tatami (3.000 xu), **Phòng sách** có cửa sổ (4.000 xu), **Gác mái** có cửa trời để nằm ngắm sao (5.000 xu). Xây từng gian, gian nào trước cũng được. Ở màn chính, cỡ cảnh Lớn thấy cả hai tầng; cỡ Vừa thì bấm ◂ ▸ để lên tầng.
 
+**Công trình của làng** (mới ở 1.39): bấm ◂ ▸ tới cảnh **Làng**, chọn một trong ba công trình rồi khởi công (1.500 – 8.000 xu). Từ đó công trình cao dần theo **ngày ôn**: ôn đủ mức thường ngày của bạn là thêm một ngày công, 6 – 14 ngày công thì xong. Nghỉ thì công trình đứng chờ, không mất gì. Có 12 công trình ở hai cảnh Làng và Đồi trên làng.
+
+![Làng và Đồi trên làng](docs/anh/139_lang_va_doi.png)
+
 ![Nhà hai tầng ở màn chính: Phòng khách, Phòng sách, Gác mái ở trên; Bếp, phòng chính, Phòng ngủ ở dưới](docs/anh/138_a_nha_hai_tang.png)
 
 ![Hai tầng theo bốn kiểu nhà, lúc tối và lúc đang xây dở](docs/anh/138_b_kieu_nha.png)
