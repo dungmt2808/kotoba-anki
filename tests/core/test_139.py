@@ -11,6 +11,7 @@ H. StackChan: 12 việc mới chỉ làm được khi công trình đã xong; Ti
 I. giao diện trong Chromium (test_139.js);
 K. hợp đồng dữ liệu: chỉ thêm khoá kotoba_batake_village, config.json y nguyên 1.38.0.
 Chạy: python3 tests/core/test_139.py ADDON"""
+import collections
 import datetime as dt
 import io
 import json
@@ -346,6 +347,11 @@ else:
     print("\n".join("  " + x for x in (js.stdout or js.stderr[-600:]).strip().splitlines()))
     ok(js.returncode == 0, "test_139.js")
 
+import journal_core as JC
+def _nam(y, st):
+    days = {(dt.date(2027, 1, 1) - dt.timedelta(days=k)).isoformat(): collections.defaultdict(int, n=5, reviews=5) for k in range(1, 4)}
+    return JC.year_view(y, dt.date(2027, 1, 1), days, {}, 20, None, st, (), set(days))["sum"]["best"]
+ok((_nam(2027, 3), _nam(2026, 3), _nam(2026, 9)) == (3, 3, 3), "Lịch năm ngày 1/1: kỷ lục năm nay không nhỏ hơn chuỗi đang có; năm cũ vẫn tính riêng")
 print("== K. hợp đồng dữ liệu")
 od = os.path.join(tmp, "cu_" + REF, "kotoba_batake")
 if os.path.isdir(od):

@@ -178,7 +178,7 @@ if names:
                # 1.38.0: tầng 2 (test_138.py)
                "decor_core.py", "le_core.py", "web/nha_art.js", "web/pets.js", "web/le.js",
                # 1.39.0: công trình của làng (test_139.py)
-               "vil_core.py", "web/village.js", "web/village_art.js", "web/greet.js", "web/icons.js", "web/fx.js", "event_core.py", "web/tour.js", "web/le_noel.js"}
+               "vil_core.py", "web/village.js", "web/village_art.js", "web/greet.js", "web/icons.js", "web/fx.js", "event_core.py", "journal_core.py", "web/tour.js", "web/le_noel.js"}
     ok(set(changed) <= allowed, "chỉ đổi: %s (ngoài danh sách: %s)" % (sorted(changed), sorted(set(changed) - allowed)))
 man = json.load(open(os.path.join(ADDON, "manifest.json"), encoding="utf-8"))
 ok(tuple(int(x) for x in man.get("human_version", "0").split(".")) >= (1, 36, 4), "manifest: 1.36.4 (" + man.get("human_version", "") + ")")

@@ -674,6 +674,8 @@ def year_view(y: int, today: _dt.date, counts: dict[str, dict[str, int]], entrie
     if streak_days is not None:
         sd &= set(streak_days)
     _cur, best = streaks(sd, today, [s for s in frozen if str(s).startswith("%04d-" % y)])
+    if y == today.year:          # 1.39: chuỗi đang có bắt đầu từ năm ngoái — 1/1 từng ghi "Ôn liền 3 ngày · Liền lâu nhất 0 ngày"
+        best = max(best, streak)
     lo = first.year if first else today.year
     for ds in entries:
         d = parse_date(ds)

@@ -872,9 +872,7 @@ var GardenCal = (function () {
     const v = year;
     const st = stage();
     st.textContent = "";
-    // năm nay: kỷ lục không nhỏ hơn chuỗi đang có (chuỗi bắt đầu từ năm ngoái — 1/1 từng ghi "Ôn liền 3 · Liền lâu nhất 0")
-    const best = Math.max(v.sum.best || 0, v.next ? 0 : v.streak || 0);
-    setHud([["Ôn liền", (v.streak || 0) + " ngày"], ["Liền lâu nhất", best + " ngày"]]);
+    setHud([["Ôn liền", (v.streak || 0) + " ngày"], ["Liền lâu nhất", (v.sum.best || 0) + " ngày"]]);
     const nav = el("div", "kb-cal-nav kb-cal-ynav");
     const prev = btn("kb-cal-arrow", "◂", () => { H.send("cal:year:" + v.prev); sfx("flip"); }, "Năm trước");
     const next = btn("kb-cal-arrow", "▸", () => { H.send("cal:year:" + v.next); sfx("flip"); }, "Năm sau");
