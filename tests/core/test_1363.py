@@ -345,7 +345,7 @@ try:
 except Exception as err:      # noqa: BLE001
     print("  (không có lịch sử git: %s)" % type(err).__name__)
 if old_keys:
-    ok(cur_keys <= old_keys, "không thêm khoá collection (so với 1.36.2): %s" % sorted(cur_keys - old_keys))
+    ok(cur_keys <= old_keys | {"kotoba_batake_village"}, "không thêm khoá collection (so với 1.36.2): %s" % sorted(cur_keys - old_keys))      # 1.39: công trình của làng
 if old_cfg is not None:
     cfg = json.load(open(os.path.join(ADDON, "config.json"), encoding="utf-8"))
     ok(set(cfg) == set(old_cfg), "config.json cùng các mục với 1.36.2: %s" % sorted(set(cfg) ^ set(old_cfg)))

@@ -221,7 +221,7 @@ if names:
             changed.append(rel + " (mất)")
         elif open(p, "rb").read() != old:
             changed.append(rel)
-    ok(cur_keys == old_keys, "khoá collection trong mã = 1.36.4: %s" % sorted(cur_keys ^ old_keys))
+    ok(cur_keys == old_keys | {"kotoba_batake_village"}, "khoá collection trong mã = 1.36.4: %s" % sorted(cur_keys ^ old_keys))      # 1.39: công trình của làng
     old_cfg = json.loads(subprocess.run(["git", "-C", ROOT, "show", REF + ":kotoba_batake/config.json"], capture_output=True,
                                         text=True, check=True).stdout)
     ok(json.load(open(os.path.join(ADDON, "config.json"), encoding="utf-8")) == old_cfg, "config.json y nguyên 1.36.4")

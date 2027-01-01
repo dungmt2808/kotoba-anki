@@ -469,6 +469,10 @@ Giờ thật / giờ game / cố định, 6 buổi trong ngày, thời tiết đ
   khánh thành, dân làng = khách đã gặp, tối đa 4). Cảnh Làng có sẵn ở ◂ ▸; Đồi trên làng mở khi có công trình đầu tiên ở đó. Hai cảnh này
   **không đặt đồ**: bảng Nhà mở từ Làng hiện Sân vườn, màn chính vẫn ở Làng (`home.js isVil`).
 - **Khánh thành** chỉ nổ khi đang xem đúng cảnh và không có bảng nào mở; ở cảnh khác thì nhắc một câu + dòng trong Tin làng.
+- **Tin làng**: vừa xây xong, hoặc 3 ngày đầu có Làng mà chưa chọn công trình (`vil_core.fresh`, ngày đầu thấy Làng nhớ ở `prefs` `kb-vil-new`) thì
+  lên đầu; còn lại đứng sau báo / khách / thú nuôi. `zz_kbtest` đặt `FRESH_DAYS = 0` cho kịch bản cũ. Khởi công xong dòng đổi ngay
+  (`GardenGreet.villageNews`).
+- Sửa kèm (lỗi có từ trước, lộ ra hôm 1/1): Lịch năm của năm nay ghi "Liền lâu nhất" nhỏ hơn chuỗi đang có (`journal_core.year_view`).
 - **StackChan** thêm 12 việc, mỗi công trình một việc (96 việc); đứng trên cầu / xích đu / nhà cây thì vẽ sau công trình (`lifeAt`, `ON`).
   Chữ 6 thứ tiếng ở `lang_core.VIL`, soát bằng `tests/tools/soat_chu_132.py` / `_135.py`.
 - Test `core/test_139.py` + `.js`, `anki/e2e_139.js`, `e2e_habanh.js` thêm phần làng; ảnh `anki/shots_139.js`. Để xem nhanh nhiều ngày trong test:

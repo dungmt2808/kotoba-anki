@@ -114,7 +114,8 @@ ok(not t2s_bad, "OpenCC phồn → giản không đổi chữ nào (đã là gi�
 
 TONE = {"\u0304": 1, "\u0301": 2, "\u030c": 3, "\u0300": 4}
 # chữ đa âm mà từ điển (pypinyin) chọn cách đọc mặc định sai trong ngữ cảnh này: (câu, chữ) → lý do
-NGOAI_LE = {("在长椅上休息", "长"): "长椅 (ghế dài) đọc cháng (dài); từ điển chọn zhǎng (lớn lên)"}
+NGOAI_LE = {("在长椅上休息", "长"): "长椅 (ghế dài) đọc cháng (dài); từ điển chọn zhǎng (lớn lên)",
+            ("数星星", "数"): "数星星 (đếm sao) đọc shǔ (động từ đếm); từ điển chọn shù (con số)"}
 SANDHI = set("一不")     # biến điệu: 一 yī → yí / yì, 不 bù → bú
 
 

@@ -116,7 +116,7 @@ ACTS: dict[str, tuple[str, str, str, str, str]] = {
     "v_ido": ("draw water", "打水", "dǎ shuǐ", "물을 긷다", "mureul gitda"),
     "v_onshitsu": ("grow flowers", "养花", "yǎng huā", "꽃을 가꾸다", "kkocheul gakkuda"),
     "v_ki": ("climb up to the treehouse", "爬上树屋", "pá shàng shùwū", "나무집에 올라가다", "namujibe ollagada"),
-    "v_fusha": ("grind flour", "磨面粉", "mó miànfěn", "가루를 빻다", "garureul ppata"),
+    "v_fusha": ("grind flour", "磨面粉", "mò miànfěn", "가루를 빻다", "garureul ppata"),
     "v_tenmon": ("count the stars", "数星星", "shǔ xīngxing", "별을 세다", "byeoreul seda"),
     "_idle": ("take a break", "休息一下", "xiūxi yíxià", "잠깐 쉬다", "jamkkan swida"),
 }
