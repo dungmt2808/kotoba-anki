@@ -157,6 +157,11 @@ def news(ctx: dict[str, Any]) -> dict[str, Any]:
     if isinstance(le, dict) and le.get("text"):
         items.append({"id": str(le.get("id") or "le"), "icon": "gift", "text": le["text"], "short": le.get("short") or le["text"],
                       "dup": True, "low": bool(le.get("low"))})
+    # 1c. 1.39: công trình của làng
+    vl = ctx.get("vil")
+    if isinstance(vl, dict) and vl.get("text"):
+        items.append({"id": "vil", "icon": "hammer", "text": vl["text"], "short": vl["text"][:1].lower() + vl["text"][1:],
+                      "dup": False, "low": bool(vl.get("low"))})
     # 2. báo mới (đã có dòng Báo trong thẻ)
     paper = ctx.get("paper") or {}
     if paper.get("enabled") and int(paper.get("unread") or 0) > 0:

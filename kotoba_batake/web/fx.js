@@ -115,6 +115,10 @@ var GardenFX = (function () {
     harvest: function () { tones([[784, 0.08], [988, 0.08], [1175, 0.08], [1568, 0.1], [1319, 0.08], [1568, 0.3]]); },
     combo: function () { tones([[880, 0.05], [1109, 0.05], [1319, 0.12]], "square", 0.04); },
     boop: function () { tones([[1047, 0.05], [1397, 0.08]], "triangle", 0.07); },
+    // 1.39: công trình của làng — gõ chuông, búa đóng, nước phun
+    bell: function () { tones([[784, 0.34], [659, 0.34], [587, 0.34], [392, 0.7]], "triangle", 0.08); },
+    hammer: function () { tones([[330, 0.04], [0, 0.09], [330, 0.04], [0, 0.09], [392, 0.05]], "square", 0.04); },
+    splash: function () { tones([[880, 0.04], [1175, 0.04], [1480, 0.04], [1175, 0.05], [1760, 0.1]], "triangle", 0.05); },
     done: function () { tones([[523, 0.1], [659, 0.1], [784, 0.1], [659, 0.1], [1047, 0.3]], "triangle", 0.07); }
   };
 

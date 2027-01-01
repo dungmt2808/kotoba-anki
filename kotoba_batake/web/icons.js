@@ -55,6 +55,8 @@ var GardenIcons = (function () {
     search: [".kkkk...", "kwwwwk..", "kwwwwk..", "kwwwwk..", "kwwwwk..", ".kkkkkk.", ".....kkk", "......kk"],
     // 1.30.1: bảng Hôm nay (nút thu gọn / hiện ở góc dải cảnh)
     memo: ["kkkkkkkk", "kmmmmmmk", "kmkkkkmk", "kmmmmmmk", "kmkkkmmk", "kmmmmmmk", "kmkkkkmk", "kkkkkkkk"],
+    // 1.39: công trình của làng
+    hammer: [".ssss...", "ssssss..", "sSSSSs..", "..bB.s..", "..bB....", "..bB....", "..bB....", "..bB...."],
     // 1.30: StackChan (màn hình đen, mắt trắng) — chip "StackChan đang làm gì"
     stack: [".kkkkkk.", "kkkkkkkk", "kkwkkwkk", "kkwkkwkk", "kkkkkkkk", "kkkwwkkk", "kssssssk", ".kkkkkk."]
   };

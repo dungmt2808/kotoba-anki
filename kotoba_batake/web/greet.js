@@ -390,6 +390,13 @@ var GardenGreet = (function () {
           li.addEventListener("click", go);
           li.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); go(e); } });
         }
+        if (!soon && x.id === "vil" && typeof GardenVillage !== "undefined") {        // 1.39: công trình của làng
+          li.classList.add("is-link"); li.tabIndex = 0; li.setAttribute("role", "button");
+          li.appendChild(el("span", "kb-news-go", "▸"));
+          const gv = (e) => { e.stopPropagation(); closeNews(); GardenVillage.fromNews(); };
+          li.addEventListener("click", gv);
+          li.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); gv(e); } });
+        }
         u.appendChild(li);
       });
       u.previousElementSibling.hidden = !rows.length;

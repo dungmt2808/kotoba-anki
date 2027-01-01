@@ -22,10 +22,12 @@ var GardenLife = (function () {
   const SLOT_MS = 180000, WALK = 22, SEEN_S = 1.5, INVITE_MS = 240000;
   const SCENE_NAME = { yard: "Sân vườn", room: "Phòng chính", kitchen: "Bếp", bedroom: "Phòng ngủ", parlor: "Phòng khách",
     library: "Phòng sách", attic: "Gác mái", beach: "Bãi biển",
-    shrine: "Đền trên núi", festival: "Phố lễ hội", bamboo: "Rừng tre", onsen: "Suối nước nóng", station: "Ga làng quê" };
+    shrine: "Đền trên núi", festival: "Phố lễ hội", bamboo: "Rừng tre", onsen: "Suối nước nóng", station: "Ga làng quê", village: "Làng", hill: "Đồi trên làng" };
   // chỗ đứng mặc định của từng cảnh (toạ độ cảnh; trong nhà: toạ độ của gian)
   const SPOT = { room: [80, 80], kitchen: [72, 80], bedroom: [72, 80], parlor: [72, 78], library: [80, 74], attic: [72, 80], yard: [150, 70], beach: [150, 60], shrine: [78, 70],
-    festival: [150, 66], bamboo: [118, 71], onsen: [118, 64], station: [58, 68], u: [150, 66] };
+    festival: [150, 66], bamboo: [118, 71], onsen: [118, 64], station: [58, 68], u: [150, 66], village: [186, 64], hill: [150, 68] };
+  const VIL = (s) => s === "village" || s === "hill";                 // 1.39: cảnh của làng (không có nhà ở bên trái)
+  const X0 = (s) => (s === "hill" ? 10 : s === "village" ? 66 : 72);  // mép trái đi được ngoài trời (làng: bên trái là hồ)
   const SIDE_PREF = { ryouri: -1, arau: 1, gohan: 1, terebi: -1 };
   // chỗ đứng riêng của vài việc không cần đồ: [x, y, hướng mặt]
   const ACT_SPOT = { omairi: [78, 70, -1], suzu: [72, 72, -1], yatai: [74, 71, -1], densha: [58, 68, 1], te_furu: [50, 68, 1] };
@@ -389,7 +391,7 @@ var GardenLife = (function () {
   // ---------------------------------------------------------------------
   function clampFloor(sc, x, y) {
     if (isRoom(sc)) { return [Math.max(8, Math.min(ROOM_W[sc] - 8, x)), Math.max(FLOOR.y0, Math.min(FLOOR.y1, y))]; }
-    return [Math.max(GROUND.x0, Math.min(GROUND.x1, x)), Math.max(GROUND.y0, Math.min(GROUND.y1, y))];
+    return [Math.max(X0(sc), Math.min(GROUND.x1, x)), Math.max(GROUND.y0, Math.min(GROUND.y1, y))];
   }
   function freeSpot(sc, x, y, spots) {
     const all = spots ? spots("*") : [];
@@ -416,12 +418,13 @@ var GardenLife = (function () {
       if (wall) { const c = clampFloor(sc, it.cx, 54), f = freeSpot(sc, c[0], c[1], spots); t.x = f[0]; t.y = f[1]; t.dir = f[0] > it.cx ? -1 : 1; return t; }
       if (at === "on") {
         t.mode = "on"; t.x = it.cx; t.y = it.bottom; t.box = it;
+        if (VIL(sc)) { t.mode = "stand"; t.box = null; return t; }          // 1.39: trên cầu / sàn nhà cây / xích đu (village.js lifeAt)
         if (def.pose === "sleep" && (it.id === "beddo" || it.id === "futon")) { t.mode = "bed"; }
         return t;
       }
       if (at === "front") { const c = clampFloor(sc, it.cx, it.bottom + 4); t.x = c[0]; t.y = c[1]; t.dir = 1; return t; }       // đứng ngay trước món đồ
       // side: đứng cạnh món đồ, quay mặt vào nó
-      const lim = isRoom(sc) ? [10, ROOM_W[sc] - 10] : [GROUND.x0, GROUND.x1];
+      const lim = isRoom(sc) ? [10, ROOM_W[sc] - 10] : [X0(sc), GROUND.x1];
       const leftOk = it.left - 9 >= lim[0], rightOk = it.right + 9 <= lim[1];
       const pref = SIDE_PREF[cur.id] || 0;         // −1: bên trái món đồ (nồi ở đầu trái bếp) · +1: bên phải (bồn rửa)
       const onLeft = leftOk && (!rightOk || (pref ? pref < 0 : salt(cur.id) % 2 === 0));
@@ -699,6 +702,7 @@ var GardenLife = (function () {
   // theo nhà / theo StackChan như 1.30 (is-up / is-mini). Hàng chật thì garden.js (fitLegendRow) ẩn chữ, chỉ còn hình.
   const CHIP_MAX = 180;          // khớp max-width của .kb-life-chip
   function layoutChip(chip) { chip.classList.remove("is-up", "is-mini"); }
+  function doing() { return actor && actor.phase === "do" ? actor.act || "" : ""; }       // 1.39: village.js đặt StackChan lên cầu / xích đu
   function closeCard() { const c = $("kb-life-card"); if (c) { c.hidden = true; } cardFor = ""; }
   function goBook() {
     closeCard();
@@ -830,6 +834,7 @@ var GardenLife = (function () {
     at: at,
     poke: poke,
     call: call,
+    doing: doing,
     book: book,
     icon: icon,
     where: where,

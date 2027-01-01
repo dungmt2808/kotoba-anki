@@ -326,7 +326,7 @@ var GardenLeNoel = (function () {
     if (shown(g) || (shown(tr) && tr.style.opacity !== "0")) { return false; }
     // 1.36.2 (audit #10b): + bảng nổi ở màn chính (⚙, cây deck, Tin làng, nhiệm vụ, gánh hàng, chụp ảnh) — không bật cảnh đè lên
     const busy = ["kb-panel", "kb-game", "kb-home", "kb-paper", "kb-cal", "kb-ui", "kb-fields", "kb-le-pop", "kb-le-cardpop", "kb-le-ornpop", "kb-le-letter", "kb-le-packpop", "kb-le-show",
-      "kb-sound-pop", "kb-deck-pop", "kb-news-pop", "kb-quest-pop", "kb-ped-pop", "kb-snap-pop"]
+      "kb-sound-pop", "kb-deck-pop", "kb-news-pop", "kb-quest-pop", "kb-ped-pop", "kb-snap-pop", "kb-vil-pop"]
       .some((id) => { const e = $(id); return e && !e.hidden; });
     if (busy) { return false; }
     if (typeof GardenUI !== "undefined" && GardenUI.asking && GardenUI.asking()) { return false; }

@@ -47,6 +47,7 @@ from . import finds_core as finds
 from . import guest_core as guests
 from . import lang_core
 from . import life_core
+from . import vil_core     # 1.39: công trình của làng
 from . import journal_core as journal
 from . import launcher
 from . import le_core      # 1.36: sự kiện mùa Giáng sinh
@@ -2276,6 +2277,14 @@ STREAK_TEST_ALL = False     # 1.31: add-on test (zz_kbtest) cho kịch bản cũ
 _day_total: dict[str, Any] = {"key": None, "v": 0}
 
 
+def _vil_news(v: dict[str, Any] | None) -> dict[str, Any] | None:
+    """1.39: dòng Tin làng của công trình — đang xây bình thường thì chỉ là tin phụ."""
+    if not v or v.get("damaged") or not v.get("news"):
+        return None
+    cur = (v.get("b") or {}).get(v.get("cur") or "")
+    return {"text": v["news"], "low": bool(cur and not v.get("show") and cur["k"] < 0.9)}
+
+
 def _news_and_greet(data: dict[str, Any], today: dict[str, Any], cfg: dict[str, Any]) -> tuple[dict[str, Any], Any]:
     """1.26: Tin làng (Hôm nay / Sắp tới + dòng cho thẻ Hôm nay) và nội dung màn chào (None = không chào)."""
     w = data["wallet"]
@@ -2299,7 +2308,8 @@ def _news_and_greet(data: dict[str, Any], today: dict[str, Any], cfg: dict[str, 
            "reviewed_today": reviewed, "total_days": total, "freeze": (w.get("more") or {}).get("freeze") or {},
            "pets": mv.get("pets") or [], "wear": mv.get("wear") or {}, "season": w.get("season") or {}, "home": home,
            "scenes": _guest_scenes(w), "album": GUESTS.album(), "sub": (w.get("more") or {}).get("paper_sub") or {},
-           "finds": data.get("finds") or {}, "le": (data.get("le") or {}).get("news"), "le_soon": (data.get("le") or {}).get("soon")}
+           "finds": data.get("finds") or {}, "le": (data.get("le") or {}).get("news"), "le_soon": (data.get("le") or {}).get("soon"),
+           "vil": _vil_news(data.get("vil"))}
     nw = event_core.news(ctx)
     greet = None
     if not GREET_TEST_OFF and more_core.clean_ui(cfg.get("ui")).get("greet") != "off":
@@ -3044,9 +3054,38 @@ def le_view(wallet: dict[str, Any], stats: dict[str, Any] | None, cfg: dict[str,
     return v
 
 
+# 1.39: công trình của làng (khoá collection kotoba_batake_village, vil_core.py)
+VIL = vil_core.VilStore(os.path.join(ADDON_DIR, "user_files", "village.json"), col_getter=lambda: mw.col)
+VIL_TEST: dict[str, Any] | None = None      # add-on test (zz_kbtest): {"today": "yyyy-mm-dd", "counts": {ngày: lượt ôn}} — ghi thật
+
+
+def _vil_ctx() -> tuple[datetime.date, dict[str, int]]:
+    """(ngày Anki hôm nay, {ngày: lượt ôn} 35 ngày gần nhất — mọi deck, cả lượt ôn trên điện thoại)."""
+    if VIL_TEST:
+        return datetime.date.fromisoformat(VIL_TEST["today"]), dict(VIL_TEST.get("counts") or {})
+    today = cal_today()
+    rows = journal.revlog_days(mw.col, today - datetime.timedelta(days=vil_core.BACK_DAYS), today)
+    return today, {d: int(r.get("n") or 0) for d, r in rows.items()}
+
+
+def vil_view(settle: bool = False) -> dict[str, Any]:
+    """data.vil: cảnh Làng + bảng Công trình. `settle`: cộng công của các ngày đã ôn vào sổ trước (lúc dựng vườn / mở bảng)."""
+    today, counts = _vil_ctx()
+    st = VIL.load()
+    if settle and not st.get("_damaged") and not _sync_hold() and mw.col is not None:
+        changed, _fin = vil_core.accrue(st, today, counts)
+        if changed:
+            VIL.save(st)
+    return vil_core.view(st, today, counts)
+
+
 def _life_ctx(wallet: dict[str, Any]) -> tuple[dict[str, Any], list[str], bool]:
     """(nhà, các cảnh StackChan tới được, có thú nuôi đang ở trong nhà không)."""
-    home = wallet.get("home") or {}
+    home = dict(wallet.get("home") or {})
+    try:          # 1.39: công trình đã xong như món đã đặt ở cảnh Làng
+        home.update(vil_core.pseudo_home(VIL.load()))
+    except Exception as err:
+        _warn("làng", err)
     scenes = life_core.open_scenes(home, core.ROOM_UNLOCK_LEVEL)
     pets = ((wallet.get("more_view") or {}).get("pets")) or []
     pets_home = any(isinstance(p, dict) and p.get("scene") == "room" and p.get("state") != "away" for p in pets)
@@ -3061,6 +3100,7 @@ def life_view(wallet: dict[str, Any]) -> dict[str, Any]:
     """1.30: việc StackChan làm được ở từng cảnh hôm nay + sổ Sinh hoạt (data.life)."""
     home, scenes, pets_home = _life_ctx(wallet)
     names = {k: v["name"] for k, v in core.CATALOG.items()}
+    names.update({"vil_" + k: v["name"] for k, v in vil_core.BUILDINGS.items()})
     return life_core.view(LIFE.seen(), home, scenes, cal_today(), pets_home, names)
 
 
@@ -3346,7 +3386,7 @@ class GardenDialog(QDialog):
             js=[
                 f"{WEB_BASE}/diag.js", f"{WEB_BASE}/prefs.js", f"{WEB_BASE}/fix.js", f"{WEB_BASE}/icons.js", f"{WEB_BASE}/glang.js", f"{WEB_BASE}/sky.js", f"{WEB_BASE}/season.js", f"{WEB_BASE}/fx.js", f"{WEB_BASE}/music.js",
                 f"{WEB_BASE}/games.js", f"{WEB_BASE}/fields.js", f"{WEB_BASE}/season_art.js", f"{WEB_BASE}/rare_art.js", f"{WEB_BASE}/nha_art.js", f"{WEB_BASE}/pets.js", f"{WEB_BASE}/guests.js",
-                f"{WEB_BASE}/finds_art.js", f"{WEB_BASE}/do_art.js", f"{WEB_BASE}/finds.js", f"{WEB_BASE}/le_art.js", f"{WEB_BASE}/le_card.js", f"{WEB_BASE}/le_orn.js", f"{WEB_BASE}/le_noel.js", f"{WEB_BASE}/le.js", f"{WEB_BASE}/life.js", f"{WEB_BASE}/be.js", f"{WEB_BASE}/be_acts.js", f"{WEB_BASE}/home.js", f"{WEB_BASE}/craft.js", f"{WEB_BASE}/paper.js", f"{WEB_BASE}/seeds.js",
+                f"{WEB_BASE}/finds_art.js", f"{WEB_BASE}/do_art.js", f"{WEB_BASE}/finds.js", f"{WEB_BASE}/le_art.js", f"{WEB_BASE}/le_card.js", f"{WEB_BASE}/le_orn.js", f"{WEB_BASE}/le_noel.js", f"{WEB_BASE}/le.js", f"{WEB_BASE}/life.js", f"{WEB_BASE}/village_art.js", f"{WEB_BASE}/village.js", f"{WEB_BASE}/be.js", f"{WEB_BASE}/be_acts.js", f"{WEB_BASE}/home.js", f"{WEB_BASE}/craft.js", f"{WEB_BASE}/paper.js", f"{WEB_BASE}/seeds.js",
                 f"{WEB_BASE}/joy.js", f"{WEB_BASE}/ui.js", f"{WEB_BASE}/calendar.js", f"{WEB_BASE}/greet.js", f"{WEB_BASE}/tour.js", f"{WEB_BASE}/garden.js",
             ],
             context=self,
@@ -3474,6 +3514,11 @@ class GardenDialog(QDialog):
             except Exception as err:
                 _warn("nhặt đồ / gánh hàng", err)
                 data["finds"] = None
+            try:      # 1.39: công trình của làng (trước sinh hoạt: công trình vừa xong có việc mới)
+                data["vil"] = vil_view(settle=True)
+            except Exception as err:
+                _warn("làng", err)
+                data["vil"] = None
             try:      # 1.30: sinh hoạt của StackChan + sổ Sinh hoạt
                 data["life"] = life_view(data["wallet"])
                 if LIFE_TEST_OFF:
@@ -3955,6 +4000,7 @@ class GardenDialog(QDialog):
     AUTO_CMDS = ("ready", "refresh", "life:", "guest:", "ai:status", "paper:index", "game:exaudio", "deck:tree")
     AUTO_CMDS += ("le:seen", "le:read")     # 1.36.1: cảnh đêm 24 / thư tự gửi "đã xem / đã đọc" (lần mở sau gửi lại)
     AUTO_CMDS += ("le:card:",)              # 1.36.2: thiệp tự lưu — xưởng thiệp tự báo + gửi lại sau đồng bộ (không báo lặp)
+    AUTO_CMDS += ("vil:seen", "vil:get")    # 1.39: khánh thành đã xem / mở bảng (lần sau gửi lại)
     DRAFT_LOCAL = ("home:draft:get", "home:draft:put:", "home:draft:pick:")     # 1.35.1: lệnh chỉ đụng file bản thử
     _sync_note = 0.0
 
@@ -4084,6 +4130,8 @@ class GardenDialog(QDialog):
             self._on_find(cmd)
         elif cmd.startswith("le:"):           # 1.36: sự kiện mùa Giáng sinh
             self._on_le(cmd[len("le:"):])
+        elif cmd.startswith("vil:"):          # 1.39: công trình của làng
+            self._on_vil(cmd[len("vil:"):])
         elif cmd.startswith("share:"):
             self._on_share(cmd[len("share:"):])
         elif cmd.startswith("snap:save:"):
@@ -5339,6 +5387,61 @@ class GardenDialog(QDialog):
             return
         view["new"] = aid if new else ""
         self._js("life", view)
+
+    # -- 1.39: công trình của làng ---------------------------------------------------
+
+    def _on_vil(self, cmd: str) -> None:
+        """vil:get — mở bảng (cộng công mới nhất) · vil:start:<id>:<giá đang hiện> — khởi công / xây tiếp · vil:up:<id>:<giá> —
+        trang hoàng · vil:seen:<id> — đã xem khánh thành. Python xét lại (lựa chọn, đã xong chưa, xu) rồi ghi sổ + ví một lần."""
+        action, _, arg = cmd.partition(":")
+        if action not in ("get", "start", "up", "seen"):
+            return
+        out: dict[str, Any] = {"ok": False, "act": action}
+        wallet = None
+        try:
+            if action in ("start", "up"):
+                bid, _, shown = arg.partition(":")
+                today, counts = _vil_ctx()
+                st = VIL.load()
+                if st.get("_damaged"):
+                    raise vil_core.VilError("Chưa đọc được sổ của làng nên chưa đổi gì. Đóng vườn rồi mở lại nhé.")
+                vil_core.accrue(st, today, counts)
+                if action == "start":
+                    price = vil_core.start(st, bid, today, counts)
+                else:
+                    price = vil_core.upgrade(st, bid, today)
+                if shown.isdigit() and int(shown) != price:      # bảng đang hiện giá khác (vừa đồng bộ về…) → không trừ
+                    raise vil_core.VilError("Giá vừa đổi, xem lại rồi bấm lần nữa nhé.")
+                if price > 0:
+                    wallet = STATE.pay_with(price, [VIL.write(st)])
+                else:
+                    VIL.save(st)
+                out = {"ok": True, "act": action, "id": bid, "paid": price}
+            elif action == "seen":
+                st = VIL.load()
+                if not st.get("_damaged") and vil_core.mark_seen(st, arg):
+                    VIL.save(st)
+                out["ok"] = True
+            else:
+                out["ok"] = True
+        except (vil_core.VilError, core.HomeError, backup_core.StoreFailed) as err:
+            out = {"ok": False, "act": action, "msg": str(err)}
+            wallet = None
+        except Exception as err:
+            _warn("làng", err)
+            out = {"ok": False, "act": action, "msg": "Không làm được (%s)." % type(err).__name__}
+            wallet = None
+        if wallet is not None:
+            out["wallet"] = wallet
+        try:
+            out["vil"] = vil_view(settle=True)
+            if action != "seen":
+                out["life"] = life_view(wallet or STATE.load())
+                if LIFE_TEST_OFF:
+                    out["life"]["off"] = True
+        except Exception as err:
+            _warn("làng", err)
+        self._js("village", out)
 
     # -- 1.22: mã chia sẻ thiết kế --------------------------------------------------
 

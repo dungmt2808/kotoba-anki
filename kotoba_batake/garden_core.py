@@ -3848,6 +3848,13 @@ class GardenState:
         self.save(data, extra=extra)          # 1.33.3 (F07): sổ phiên gánh hàng ghi cùng lần với xu
         return data
 
+    def pay_with(self, price: int, extra: list[tuple[Any, ...]]) -> dict[str, Any]:
+        """1.39: trả xu cho công trình của làng — sổ của làng (`extra`) ghi cùng một lần với ví."""
+        data = self.load()
+        self._pay(data, max(0, int(price)))
+        self.save(data, extra=extra)
+        return data
+
     @_more_errors
     def seed_buy_at(self, sid: str, price: int, extra: list[tuple[Any, ...]] | None = None) -> dict[str, Any]:
         data = self.load()

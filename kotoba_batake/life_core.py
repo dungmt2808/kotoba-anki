@@ -33,8 +33,9 @@ LIFE_KEY = "kotoba_batake_life"
 ROOMS = ("room", "kitchen", "bedroom", "parlor", "library", "attic")      # 1.38: + tầng 2
 ROOM_NAMES = {"parlor": "Phòng khách", "library": "Phòng sách", "attic": "Gác mái"}
 ZONES = ("beach", "shrine", "festival", "bamboo", "onsen", "station")
+VILLAGE = ("village", "hill")              # 1.39: Công trình của làng (vil_core.SCENES) — cảnh không đặt đồ
 OUTDOOR = ("yard",) + ZONES
-SCENE_RE = re.compile(r"^(yard|room|kitchen|bedroom|parlor|library|attic|beach|shrine|festival|bamboo|onsen|station|u[1-9]\d?)$")
+SCENE_RE = re.compile(r"^(yard|room|kitchen|bedroom|parlor|library|attic|beach|shrine|festival|bamboo|onsen|station|village|hill|u[1-9]\d?)$")
 DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 MAX_DAYS = 100000
 ALL_DAY = ((0.0, 24.0),)
@@ -43,7 +44,8 @@ COLD = (10, 11, 12, 1, 2, 3)
 
 # Nhóm trong sổ Sinh hoạt (thứ tự hiện)
 GROUPS = (("home", "Trong nhà"), ("yard", "Sân vườn"), ("beach", "Bãi biển"), ("shrine", "Đền trên núi"),
-          ("festival", "Phố lễ hội"), ("bamboo", "Rừng tre"), ("onsen", "Suối nước nóng"), ("station", "Ga làng quê"))
+          ("festival", "Phố lễ hội"), ("bamboo", "Rừng tre"), ("onsen", "Suối nước nóng"), ("station", "Ga làng quê"),
+          ("village", "Làng"), ("hill", "Đồi trên làng"))
 GROUP_NAMES = dict(GROUPS)
 
 # Việc (thứ tự = thứ tự trong sổ). Các trường:
@@ -250,6 +252,31 @@ ACTS: dict[str, dict[str, Any]] = {
              "need": ("vending",), "hours": ((8.0, 21.5),), "w": 8, "pose": "hold", "prop": "can2", "at": "side"},
     "jitensha": {"name": "Lau xe đạp", "ja": "自転車を洗う", "kana": "じてんしゃをあらう", "vi": "rửa xe đạp", "where": "station",
                  "need": ("bicycle",), "hours": ((8.0, 17.0),), "wx": "dry", "w": 8, "pose": "reach", "at": "side"},
+    # ---------------------------------------------------------------- Làng (1.39: mỗi công trình đã xây một việc; "need" = "vil_<id>")
+    "v_hashi": {"name": "Qua cầu đá", "ja": "橋を渡る", "kana": "はしをわたる", "vi": "đi qua cầu", "where": "village",
+                "need": ("vil_hashi",), "hours": ((6.0, 21.0),), "w": 8, "pose": "walk", "at": "on"},
+    "v_funsui": {"name": "Nghỉ bên đài phun nước", "ja": "噴水のそばで休む", "kana": "ふんすいのそばでやすむ", "vi": "nghỉ bên đài phun nước",
+                 "where": "village", "need": ("vil_funsui",), "hours": ((9.0, 18.0),), "w": 10, "pose": "sit", "at": "side"},
+    "v_fune": {"name": "Đợi thuyền", "ja": "船を待つ", "kana": "ふねをまつ", "vi": "đợi thuyền", "where": "village",
+               "need": ("vil_fune",), "hours": ((6.0, 18.5),), "wx": "nosnow", "w": 10, "pose": "sit", "at": "on"},
+    "v_panya": {"name": "Mua bánh mì", "ja": "パンを買う", "kana": "パンをかう", "vi": "mua bánh mì", "where": "village",
+                "need": ("vil_panya",), "hours": ((6.5, 10.0), (15.0, 18.0)), "w": 16, "pose": "hold", "prop": "snack", "at": "front"},
+    "v_tokei": {"name": "Xem đồng hồ", "ja": "時計を見る", "kana": "とけいをみる", "vi": "xem đồng hồ", "where": "village",
+                "need": ("vil_tokei",), "hours": ((11.5, 13.0), (17.0, 20.0)), "w": 12, "pose": "stand", "at": "front"},
+    "v_tosho": {"name": "Mượn sách", "ja": "本を借りる", "kana": "ほんをかりる", "vi": "mượn sách ở thư viện", "where": "village",
+                "need": ("vil_tosho",), "hours": ((9.0, 19.0),), "w": 12, "pose": "read", "prop": "book", "at": "front"},
+    "v_buranko": {"name": "Chơi xích đu", "ja": "ブランコに乗る", "kana": "ブランコにのる", "vi": "chơi xích đu", "where": "hill",
+                  "need": ("vil_buranko",), "hours": ((9.0, 11.5), (14.5, 18.5)), "wx": "dry", "w": 18, "pose": "sit", "at": "on"},
+    "v_ido": {"name": "Múc nước giếng", "ja": "水をくむ", "kana": "みずをくむ", "vi": "múc nước", "where": "hill",
+              "need": ("vil_ido",), "hours": ((5.5, 9.5), (16.0, 18.0)), "w": 14, "pose": "hold", "prop": "bucket", "at": "side"},
+    "v_onshitsu": {"name": "Chăm hoa nhà kính", "ja": "花を育てる", "kana": "はなをそだてる", "vi": "chăm hoa", "where": "hill",
+                   "need": ("vil_onshitsu",), "hours": ((8.0, 17.0),), "w": 12, "pose": "hold", "prop": "can", "at": "front"},
+    "v_ki": {"name": "Lên nhà trên cây", "ja": "ツリーハウスに登る", "kana": "ツリーハウスにのぼる", "vi": "leo lên nhà trên cây",
+             "where": "hill", "need": ("vil_ki",), "hours": ((9.0, 12.0), (14.0, 21.0)), "w": 12, "pose": "wave", "at": "on"},
+    "v_fusha": {"name": "Xay bột", "ja": "粉をひく", "kana": "こなをひく", "vi": "xay bột", "where": "hill",
+                "need": ("vil_fusha",), "hours": ((8.0, 12.0), (13.5, 17.0)), "w": 12, "pose": "cook", "at": "front"},
+    "v_tenmon": {"name": "Đếm sao", "ja": "星を数える", "kana": "ほしをかぞえる", "vi": "đếm sao", "where": "hill",
+                 "need": ("vil_tenmon",), "hours": ((19.0, 24.0),), "wx": "dry", "w": 22, "pose": "reach", "at": "front"},
 }
 ORDER = list(ACTS)
 POSES = ("stand", "walk", "sit", "sleep", "stretch", "reach", "hold", "cook", "eat", "read", "sweep", "pray", "wave",
@@ -257,7 +284,7 @@ POSES = ("stand", "walk", "sit", "sleep", "stretch", "reach", "hold", "cook", "e
 ATS = ("front", "on", "side", "window", "spot", "roam", "pet", "sea", "shore", "bath")
 for _k, _a in ACTS.items():
     assert _a["pose"] in POSES and _a["at"] in ATS and _a.get("wx", "any") in WX, _k
-    assert _a["where"] in ("home", "yard", "out") or _a["where"] in ZONES, _k
+    assert _a["where"] in ("home", "yard", "out") or _a["where"] in ZONES + VILLAGE, _k
 
 
 def group_of(aid: str) -> str:
@@ -313,6 +340,7 @@ def open_scenes(home: dict[str, Any], room_level: int) -> list[str]:
     out += [z for z in ZONES if z in zones]
     uz = home.get("uzones") if isinstance(home.get("uzones"), list) else []
     out += [u for u in uz if is_uzone(u)]
+    out += [v for v in VILLAGE if isinstance(home.get(v), list)]      # 1.39: `home` kèm vil_core.pseudo_home
     return out
 
 

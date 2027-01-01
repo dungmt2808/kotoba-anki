@@ -1539,6 +1539,7 @@ var Garden = (function () {
     if (typeof GardenHome !== "undefined") { GardenHome.dataChanged(); }
     if (typeof GardenMusic !== "undefined") { GardenMusic.config(d.fx); }
     if (typeof GardenJoy !== "undefined") { GardenJoy.render(d.joy); }
+    if (typeof GardenVillage !== "undefined") { GardenVillage.render(d); }      // 1.39
     if (typeof GardenLe !== "undefined") { GardenLe.render(d); fitTodayList(); }      // 1.36: tủ lịch Giáng sinh (chip, dòng Hôm nay)
     syncSoundUi();
     if (typeof GardenGreet !== "undefined") { GardenGreet.render(d); fitTodayList(); }      // 1.26: Tin làng, màn chào
@@ -1832,7 +1833,10 @@ var Garden = (function () {
     "kb-le-cardpop": function () { if (typeof GardenLeCard !== "undefined") { GardenLeCard.close(); } else { $("kb-le-cardpop").hidden = true; } },
     "kb-le-letter": function () { $("kb-le-letter").hidden = true; },
     "kb-le-ornpop": function () { if (typeof GardenLeOrn !== "undefined") { GardenLeOrn.close(); } },
-    "kb-le-packpop": function () { $("kb-le-packpop").hidden = true; }
+    "kb-le-packpop": function () { $("kb-le-packpop").hidden = true; },
+    // 1.39: bảng / thẻ công trình của làng
+    "kb-vil-pop": function () { if (typeof GardenVillage !== "undefined") { GardenVillage.close(); } else { $("kb-vil-pop").hidden = true; } },
+    "kb-vil-card": function () { if (typeof GardenVillage !== "undefined") { GardenVillage.closeCard(); } else { $("kb-vil-card").hidden = true; } }
   };
   var BIG_PANELS = ["kb-panel", "kb-game", "kb-home", "kb-paper", "kb-cal", "kb-fields", "kb-ui"];
   function closePops(except) {
@@ -2084,6 +2088,7 @@ var Garden = (function () {
     }
     if (typeof GardenGuests !== "undefined") { GardenGuests.init({ data: function () { return data; }, send: send }); }
     if (typeof GardenFinds !== "undefined") { GardenFinds.init({ data: function () { return data; }, send: send, toast: toast }); }
+    if (typeof GardenVillage !== "undefined") { GardenVillage.init({ data: function () { return data; }, send: send, toast: toast }); }      // 1.39
     if (typeof GardenLe !== "undefined") { GardenLe.init({ data: function () { return data; }, send: send, toast: toast }); }      // 1.36
     if (typeof GardenLife !== "undefined") { GardenLife.init({ data: function () { return data; }, send: send }); }      // 1.30
     if (typeof GardenBe !== "undefined") { GardenBe.init({ data: function () { return data; }, note: rvNote }); }      // 1.37
@@ -2195,6 +2200,7 @@ var Garden = (function () {
       if (typeof GardenHome !== "undefined") { GardenHome.update(res); }
     },
     finds: function (res) { if (typeof GardenFinds !== "undefined") { GardenFinds.result(res); } },      // 1.28
+    village: function (res) { if (typeof GardenVillage !== "undefined") { GardenVillage.result(res); } },      // 1.39: công trình của làng
     le: function (res) { if (typeof GardenLe !== "undefined") { GardenLe.result(res); } },      // 1.36: tủ lịch Giáng sinh
     uiSaved: function (c) { if (ui()) { ui().saved(c); } },
     homeError: function (msg) { if (typeof GardenHome !== "undefined") { GardenHome.error(msg); } },
