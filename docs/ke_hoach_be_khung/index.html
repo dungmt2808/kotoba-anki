@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bé trên mép khung</title>
+<meta name="claude:search" content="Bản xem thử động cho add-on vườn từ vựng: bé robot StackChan pixel ngồi trên mép khung thẻ lúc ôn bài và trong giờ học pomodoro. Bấm nút chấm thẻ để xem bé phản ứng, chọn từng động tác như đắp người tuyết, ngủ gật, ló đầu. Nền giấy kem, viền nâu, hình pixel.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=M+PLUS+1+Code:wght@400;500;700&display=swap">
+<style>
+:root{color-scheme:light;--ink:#3a2a22;--ink2:#6b5546;--page:#efe0c4;--panel:#fcefc9;--paper:#fffaf0;--green:#8ed9a0}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--page);color:var(--ink);color-scheme:light;font:16px/1.55 "M PLUS 1 Code","Noto Sans Mono",monospace;overflow-x:clip}
+main{max-width:1120px;margin:0 auto;padding:22px 16px 48px}
+h1{font-size:clamp(28px,5vw,38px);line-height:1.1;margin:0 0 6px;font-weight:700}
+h2{font-size:19px;margin:30px 0 10px}
+p{margin:0 0 12px;max-width:68ch}
+button{font:inherit;color:inherit;cursor:pointer;border:3px solid var(--ink);background:var(--paper);box-shadow:3px 3px 0 var(--ink);min-height:44px;padding:6px 14px}
+button:hover{background:#fff3dc}button:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+button:focus-visible{outline:3px solid #3f86c9;outline-offset:2px}
+button[aria-pressed=true]{background:#ffd23f}
+.row{display:flex;flex-wrap:wrap;gap:10px}
+.top{justify-content:space-between;align-items:end;margin-bottom:14px}
+.rv{border:4px solid var(--ink);background:var(--panel);box-shadow:5px 5px 0 var(--ink);padding:10px 12px 14px;position:relative}
+.head{display:flex;align-items:center;gap:12px;height:86px}
+#plant{width:112px;height:64px;border:3px solid var(--ink);flex:none;image-rendering:pixelated}
+#lab{white-space:nowrap}
+.cnt{margin-inline-start:auto;display:flex;gap:16px;font-weight:700}
+.cnt b:nth-child(1){color:#2b62b5}.cnt b:nth-child(2){color:#c02c3a}.cnt b:nth-child(3){color:#2b7a3c}
+#be{position:absolute;image-rendering:pixelated;touch-action:manipulation;z-index:2}
+.card{border:3px solid var(--ink);background:#fff;min-height:250px;display:grid;place-content:center;text-align:center;padding:26px 12px}
+#jp{font-size:clamp(46px,9vw,72px);line-height:1.15}
+#mean{font-size:20px;color:var(--ink2);margin-top:6px}
+.gr{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:12px}
+.gr button{padding:8px 4px;min-height:56px}
+.gr small{display:block;font-size:13px;color:#4c3a30}
+ul{margin:0;padding-inline-start:20px;max-width:72ch}li{margin-bottom:6px}
+@media(max-width:620px){#lab{display:none}#plant{width:70px;height:46px}.head{height:138px;align-items:start}.card{min-height:190px}.gr{gap:7px}}
+</style></head><body><main>
+<div class="row top"><div><h1>Bé trên mép khung</h1><p style="margin:0">Bản xem thử, chưa vào vườn. Bấm nút chấm thẻ hoặc bấm vào bé.</p></div>
+<div class="row"><button id="m-on" aria-pressed="true">Học thẻ</button><button id="m-po" aria-pressed="false">Giờ học 25 phút</button></div></div>
+<div class="rv" id="rv"><div class="head"><canvas id="plant" width="56" height="32" aria-hidden="true"></canvas><span id="lab">Cây non</span><span class="cnt" id="cnt"><b>12</b><b>3</b><b>41</b></span></div>
+<canvas id="be" role="img" aria-label="Bé StackChan trên mép khung thẻ"></canvas>
+<div class="card" id="card"><div id="jp" lang="ja">雪</div><div id="mean">ゆき · tuyết</div></div>
+<div class="gr" id="gr"></div></div>
+<h2>Xem từng động tác</h2><div class="row" id="acts"></div>
+<h2 id="n-h">Bé ở đâu, lúc nào</h2>
+<ul><li>Bé đứng ở khoảng trống sẵn có giữa tên cây và số thẻ, nên khung thẻ không đổi cỡ và không chữ nào bị che.</li>
+<li>Chấm thẻ thì bé phản ứng chưa tới một giây rồi làm tiếp việc đang dở. Chấm "Lại" bé cổ vũ, không buồn.</li>
+<li>Giờ học: bé đi dần tới lá cờ, tới nơi là hết 25 phút. Giờ nghỉ: bé đắp người tuyết, đội mũ xong là hết 5 phút. Bản này tua nhanh.</li>
+<li>Mỗi giờ học xong để lại một người tuyết. Mùa khác có thể là lâu đài cát, đống lá, hoa anh đào.</li></ul>
+</main><script src="be.js"></script><script>
+{
+  const $=(i)=>document.getElementById(i),cv=$('be'),calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const CARDS=[['雪','ゆき · tuyết'],['橋','はし · cây cầu'],['手紙','てがみ · bức thư'],['図書館','としょかん · thư viện'],['約束','やくそく · lời hứa'],['星','ほし · ngôi sao']];
+  let ci=0,mode='on',S=3,left=[12,3,41];
+  const clock=(k,m)=>{const s=Math.max(0,Math.round(m*60));$('lab').textContent=(k==='nghi'?'Giờ nghỉ · ':k==='co'?'Xong giờ học!':'Giờ học · ')+(k==='co'?'':Math.floor(s/60)+':'+String(s%60).padStart(2,'0'));};
+  const be=Be.make(cv,{seed:Date.now()%9999+3,onact:(n)=>{for(const b of $('acts').children)b.setAttribute('aria-pressed',String(b.dataset.a===n));},onclock:clock});
+  const fit=()=>{const rv=$('rv').getBoundingClientRect(),card=$('card').getBoundingClientRect(),narrow=innerWidth<=620;S=3;
+    const lab=$('lab').getBoundingClientRect(),cnt=$('cnt').getBoundingClientRect();
+    const x0=narrow?card.left:Math.max(lab.right,rv.left+300)+10,x1=narrow?card.right:cnt.left-14,w=Math.floor((x1-x0)/S);
+    be.size(w);cv.style.width=w*S+'px';cv.style.height=be.H*S+'px';cv.style.left=(x0-rv.left-4)+'px';cv.style.top=(card.top-rv.top-4-be.EY*S)+'px';};
+  const plant=()=>{const c=$('plant').getContext('2d'),r=(x,y,w,h,k)=>{c.fillStyle=k;c.fillRect(x,y,w,h);};r(0,0,56,32,'#bfe6fb');r(0,22,56,10,'#5cc96a');r(18,23,20,7,'#8a4a22');r(18,23,20,1,'#5a3010');r(27,11,2,12,'#2e8b3a');r(21,13,6,3,'#3ccb5e');r(29,10,6,3,'#3ccb5e');r(23,7,5,3,'#3ccb5e');r(28,6,4,3,'#3ccb5e');};
+  $('gr').innerHTML=[['Lại','#f5a3a3','<1m'],['Khó','#f9c590','<6m'],['Được','#8ed9a0','3d'],['Dễ','#a5d4ea','8d']].map((g,i)=>`<button id="g${i+1}" style="background:${g[1]}">${g[0]}<small>${i+1} · ${g[2]}</small></button>`).join('');
+  const grade=(n)=>{be.grade(n);ci=(ci+1)%CARDS.length;$('jp').textContent=CARDS[ci][0];$('mean').textContent=CARDS[ci][1];if(n>2&&left[2]>0)left[2]--;[...$('cnt').children].forEach((b,i)=>{b.textContent=left[i];});};
+  for(let n=1;n<5;n++)$('g'+n).addEventListener('click',()=>grade(n));
+  addEventListener('keydown',(e)=>{if(/^[1-4]$/.test(e.key)&&!e.ctrlKey&&!e.metaKey)grade(+e.key);});
+  const set=(m)=>{mode=m;$('m-on').setAttribute('aria-pressed',String(m==='on'));$('m-po').setAttribute('aria-pressed',String(m==='po'));if(m==='on')$('lab').textContent='Cây non';else clock('hoc',25);fit();be.pomo(m==='po');if(m==='on')be.play('ngoi');};
+  $('m-on').addEventListener('click',()=>set('on'));$('m-po').addEventListener('click',()=>set('po'));
+  $('acts').innerHTML=be.list().map(([k,t])=>`<button data-a="${k}" id="a-${k}" aria-pressed="false">${t}</button>`).join('');
+  $('acts').addEventListener('click',(e)=>{const b=e.target.closest('button');if(!b)return;if(mode!=='on')set('on');be.play(b.dataset.a);if(innerHeight<800)$('rv').scrollIntoView({behavior:'smooth',block:'start'});});
+  cv.addEventListener('click',(e)=>{const r=cv.getBoundingClientRect();if(be.hit((e.clientX-r.left)/S,(e.clientY-r.top)/S))be.grade(3);});
+  plant();fit();be.auto(!calm);be.play(calm?'ngoi':'tuyet');
+  const ro=new ResizeObserver(()=>fit());ro.observe($('rv'));if(document.fonts)document.fonts.ready.then(fit);
+  let last=performance.now();const loop=(now)=>{const dt=Math.min(.1,(now-last)/1000);last=now;if(!calm||be.state().act!=='ngoi')be.tick(dt);be.draw();requestAnimationFrame(loop);};requestAnimationFrame(loop);
+}
+</script></body></html>
