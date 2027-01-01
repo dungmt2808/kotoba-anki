@@ -171,7 +171,10 @@ if names:
     allowed = {"event_core.py", "web/le_noel.js", "web/tour.js", "manifest.json", "README.md",
                "__init__.py",      # 1.36.5: cửa sổ vườn đã đóng dừng đồng hồ (test_1365.py giữ hợp đồng = 1.36.4)
                "web/garden.js",    # 1.36.6: khung thẻ tải sẵn ảnh (test_1366.js)
-               "ai_core.py", "paper_core.py", "web/paper.js"}    # 1.36.7: chép chính tả, giọng đọc làm sau (test_1367.py)
+               "ai_core.py", "paper_core.py", "web/paper.js",    # 1.36.7: chép chính tả, giọng đọc làm sau (test_1367.py)
+               # 1.37.0: bé trên khung thẻ, giờ học, 26 món mới (test_137.py)
+               "garden_core.py", "life_core.py", "lang_core.py", "more_core.py", "web/body.html", "web/garden.css", "web/garden.js",
+               "web/home.js", "web/life.js", "web/ui.js"}
     ok(set(changed) <= allowed, "chỉ đổi: %s (ngoài danh sách: %s)" % (sorted(changed), sorted(set(changed) - allowed)))
 man = json.load(open(os.path.join(ADDON, "manifest.json"), encoding="utf-8"))
 ok(tuple(int(x) for x in man.get("human_version", "0").split(".")) >= (1, 36, 4), "manifest: 1.36.4 (" + man.get("human_version", "") + ")")

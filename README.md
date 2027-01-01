@@ -24,6 +24,14 @@ Bấm **Tưới ngay** để ôn ngay trong vườn. Đây là lượt ôn Anki 
 
 ![Ôn thẻ trong vườn: thẻ của bạn hiện như trong Anki, bốn nút Lại / Khó / Được / Dễ](docs/anh/02_on_the.png)
 
+**Bé StackChan trên khung thẻ** (mới ở 1.37): lúc ôn có một StackChan nhỏ đứng trên khung thẻ, tự làm việc này việc kia theo mùa — sưởi kotatsu ăn quýt, hứng hoa anh đào, đập dưa hấu, ngắm trăng, rước đèn ông sao, đắp người tuyết — và cổ vũ bạn mỗi lần chấm thẻ. Bé mặc đúng bộ đồ của StackChan. Không thích thì tắt: ⚙ → Giao diện → Bé trên khung thẻ.
+
+![Bé StackChan trên khung thẻ theo mùa: sưởi kotatsu, múa lân, hứng hoa anh đào, che ô, đập dưa hấu, pháo hoa que, rước đèn, nhảy vào đống lá, trang trí cây thông](docs/video/be_theo_mua.gif)
+
+**Giờ học** (pomodoro): nút cạnh nút chấm thẻ, học 25 / 15 / 45 phút rồi nghỉ 5 / 3 / 10 phút. Bé đi dần tới lá cờ; giờ nghỉ bé xếp một món theo mùa. Đồng hồ không chặn thẻ nào, không tính xu, rời máy thì tự đợi.
+
+![Bảng ôn với bé, đồ bé đã xếp và nút Giờ học](docs/anh/137_a_be_bang_on.png)
+
 ### 14 giao diện mùa
 
 Vườn thay áo theo mùa: Tết, hoa anh đào, mùa mưa cẩm tú cầu, lễ hội mùa hè, Thất Tịch, Trung thu, lá đỏ, Halloween, Giáng sinh, năm mới Nhật Bản và bốn mùa xuân, hạ, thu, đông. Mỗi giao diện đổi màu trời, núi, dây cờ, hạt bay, **nhạc nền riêng**, và phủ cả các vùng lẫn màn trò chơi. Mở một giao diện bằng 1000 xu hoặc bằng chuỗi 7–10 ngày ôn liên tục, kèm quà là các món đồ của mùa đó. Ở chế độ **Tự động**, giao diện đã mở tự bật đúng dịp trong năm.
@@ -71,7 +79,7 @@ StackChan giờ **sống trong ngôi nhà của bạn**. Cứ vài phút bạn �
 - **Buổi sáng** tập thể dục, pha trà, nấu cơm, tưới chậu cây, ra hòm thư lấy thư. **Buổi trưa** ăn cơm, rửa bát, ngủ trưa trên thảm. **Buổi chiều** học bài ở bàn học, đọc sách cạnh kệ sách, chơi đàn koto. **Buổi tối** xem TV, sưởi lửa, ngồi bàn sưởi kotatsu, viết nhật ký. **22:30** thì lên giường ngủ tới sáng.
 - Có đồ nào thì có việc đó: đặt bể cá thì bạn ấy cho cá ăn, đặt xích đu thì ra chơi xích đu. Thẻ món đồ ở cửa hàng ghi sẵn món đó mở ra việc gì. Nhà chưa có đồ vẫn có việc để làm (quét nhà, đọc báo, ngắm ngoài cửa sổ, nghe mưa, ngắm sao).
 - **Mỗi vùng có việc riêng**, mua vùng không chỉ để ngắm: **tắm biển**, xây lâu đài cát, câu cá, ngắm hoàng hôn ở Bãi biển; **tắm suối nước nóng**, uống sữa sau khi tắm ở Suối nước nóng; viếng đền, rung chuông ở Đền trên núi; vớt cá vàng, ăn kẹo táo, xem pháo hoa ở Phố lễ hội; ngồi thiền, đào măng, ngắm đom đóm ở Rừng tre; đợi tàu, vẫy tay chào tàu ở Ga làng quê.
-- **Mỗi việc một câu tiếng Nhật.** Bấm vào StackChan để xem câu, cách đọc và nghĩa: お茶を入れる (おちゃをいれる) · pha trà. **Sổ sinh hoạt** (Nhà → Album → Sinh hoạt) ghi lại 67 việc bạn đã thấy; ô chưa thấy có gợi ý cần món gì, giờ nào.
+- **Mỗi việc một câu tiếng Nhật.** Bấm vào StackChan để xem câu, cách đọc và nghĩa: お茶を入れる (おちゃをいれる) · pha trà. **Sổ sinh hoạt** (Nhà → Album → Sinh hoạt) ghi lại 81 việc bạn đã thấy; ô chưa thấy có gợi ý cần món gì, giờ nào.
 - Không có xu, không có chuỗi, không phải chăm. Bỏ lỡ hôm nay thì mai việc đó lại có. Muốn vườn yên tĩnh thì tắt ở ⚙ → Giao diện.
 
 | Buổi sáng nấu ăn trong Bếp | Bấm StackChan: câu tiếng Nhật của việc đang làm |
@@ -111,11 +119,13 @@ StackChan giờ **sống trong ngôi nhà của bạn**. Cứ vài phút bạn �
 
 ### Đồ đạc, tủ đồ, kho đồ
 
-- **160 món đồ**: hơn 100 món ngoài sân và các vùng (cổng torii, ao cá koi, cây anh đào, đài phun nước…), 50 món nội thất cho cả ba gian (kotatsu, bể cá, tủ lạnh, giường…), 18 món hiếm chỉ có trong rương quà nhiệm vụ và 15 món của Hộp sưu tầm / gánh hàng rong.
+- **Gần 190 món đồ** (26 món mới ở 1.37: nhà cây, cối xay gió, xe kem, lều trại, võng, lò sưởi, kính thiên văn, tủ bánh kem…): hơn 110 món ngoài sân và các vùng (cổng torii, ao cá koi, cây anh đào, đài phun nước…), hơn 60 món nội thất cho cả ba gian (kotatsu, bể cá, tủ lạnh, giường…), 18 món hiếm chỉ có trong rương quà nhiệm vụ và 15 món của Hộp sưu tầm / gánh hàng rong.
 - **6 thú nuôi**: gà, vịt, thỏ, rùa, mèo mướp, chó Shiba. Thú có tên, có độ thân, đi lại khắp sân. Mỗi con có món ưa thích: mèo nằm cạnh bàn sưởi và ngắm bể cá, chó nằm cạnh ghế gỗ, vịt ra ao (1.30).
 - **Tủ đồ**: 17 món cho StackChan (linh vật ở góc trái): mũ rơm, nón lá, kính tròn, khăn quàng, vỏ màu sakura… cùng 7 biểu cảm. Muốn món riêng thì **tự vẽ** mũ, đồ đeo mặt, đồ đeo cổ (vẽ thẳng lên hình StackChan ở Xưởng) hoặc chọn hai màu cho vỏ (1.31). StackChan đang sinh hoạt trong nhà, ngoài sân cũng **mặc đúng bộ đồ đó**.
 - **Kho đồ**: mọi món đã có, kể cả quà của giao diện mùa. Đặt ra sân, di chuyển hay cất lại lúc nào cũng được, không mất gì.
 - **Xưởng**: tự vẽ đồ pixel (bút, đổ màu, kẻ thẳng, đối xứng, 3 cỡ 16 / 24 / 32), giống cây riêng và vùng riêng, hoặc chọn một tấm ảnh để chuyển thành pixel. Thiết kế chia sẻ được cho bạn bè bằng một đoạn mã — và gửi lên [trang Mã cộng đồng](https://dungmt2808.github.io/kotoba-anki/#cong-dong) cho mọi người cùng chép.
+
+![Món mới ở 1.37: nhà cây, cối xay gió, giàn nho, lều trại, võng, chuồng thỏ, xe kem, xe đạp ngoài sân; bếp, lò sưởi, kính thiên văn trong nhà](docs/anh/137_b_do_moi.png)
 
 | Tự vẽ mũ cho StackChan ở Xưởng | StackChan trong nhà đội mũ vừa vẽ |
 |---|---|

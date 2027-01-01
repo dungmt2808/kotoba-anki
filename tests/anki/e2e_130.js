@@ -218,7 +218,7 @@ const PUT = (list) => list.map(([sc, id, x, y]) => `st.buy("${id}"); st.place("$
   await py(KB + 'st.buy("tv"); kb._dialog.refresh(); result = 1'); await sleep(900);
   const canTv0 = await js('return (Garden._data().life.can.room || []).indexOf("terebi") >= 0;');
   await js('pycmd("home:place:room:tv:7:1"); return 1;');
-  ok(!canTv0 && await waitFor('(Garden._data().life.can.room || []).indexOf("terebi") >= 0', 5000), 'vừa đặt TV (home:place) → "Xem TV" vào danh sách việc làm được ngay, còn nguyên danh mục 67 việc: ' + (await js('return Object.keys(Garden._data().life.defs).length;')));
+  ok(!canTv0 && await waitFor('(Garden._data().life.can.room || []).indexOf("terebi") >= 0', 5000), 'vừa đặt TV (home:place) → "Xem TV" vào danh sách việc làm được ngay, còn nguyên danh mục 81 việc (1.37): ' + (await js('return Object.keys(Garden._data().life.defs).length;')));
   const tvIdx = await py(KB + 'result = [i for i, e in enumerate(st.load()["home"]["room"]) if e["id"] == "tv"][0]');
   await js('pycmd("home:take:room:' + tvIdx + '"); return 1;');
   ok(await waitFor('(Garden._data().life.can.room || []).indexOf("terebi") < 0', 5000), 'cất TV (home:take) → "Xem TV" rời danh sách ngay');
@@ -307,7 +307,7 @@ const PUT = (list) => list.map(([sc, id, x, y]) => `st.buy("${id}"); st.place("$
   console.log('== 9. Album → Sinh hoạt, thẻ cửa hàng, Lịch hoa');
   await js('GardenHome.openLife(); return 1;'); await sleep(700);
   const alb = await js('return [...document.querySelectorAll(".kb-album-chip")].map((b) => b.textContent.replace(/ · .*/, "") + (b.classList.contains("is-on") ? "*" : "")).join("|");');
-  ok(alb === 'Khách ghé vườn|Hộp sưu tầm|Sinh hoạt*', 'Album có 3 nút: ' + alb);
+  ok(alb.replace('|Kỷ niệm', '') === 'Khách ghé vườn|Hộp sưu tầm|Sinh hoạt*', 'Album có 3 nút (từ 1/1 có thêm Kỷ niệm của Giáng sinh): ' + alb);
   const cells = await js('const l = Garden._data().life; const c = [...document.querySelectorAll("[data-life]")]; const o = document.querySelector(\'[data-life="ocha"]\'); return [c.length === l.total, document.querySelectorAll("[data-life-group]").length, o.classList.contains("is-found"), o.querySelector(".kb-box-ja").textContent, document.querySelector(\'[data-life="neru"] .kb-life-hint\').textContent].join("|");');
   ok(/^true\|8\|true\|お茶を入れる\|22:30–5:30 · cần Giường/.test(cells), 'sổ: đủ ô, 8 nhóm, ô đã thấy có chữ Nhật, ô chưa thấy có gợi ý (' + cells + ')');
   const noOverflow = await js('const L = document.getElementById("kb-h-list"); return L.scrollWidth <= L.clientWidth + 1 && [...document.querySelectorAll(".kb-life-cell")].every((c) => c.scrollWidth <= c.clientWidth + 1);');

@@ -1,7 +1,7 @@
 // 1.32 — kiểm tra lần cuối trong Anki thật, kịch bản NGOÀI các test có sẵn (người dùng 17/11: "kiểm tra lại logic, giao diện,
 // tính năng, lần cuối nhé. test kỹ hơn, tạo kịch bản test ngoài các test đã có sẵn, có làm mất dữ liệu không").
 //   1. dữ liệu: chỉ xem / đổi ngôn ngữ (40 lần, mở đủ bảng, đóng mở lại vườn) → collection + user_files KHÔNG đổi một byte
-//   2. Album đầy đủ (67 sinh hoạt, 42 đồ nhặt, 16 khách, tường / sàn, mùa) ở 5 ngôn ngữ × 2 cỡ cửa sổ: chữ không tràn ô,
+//   2. Album đầy đủ (81 sinh hoạt, 42 đồ nhặt, 16 khách, tường / sàn, mùa) ở 5 ngôn ngữ × 2 cỡ cửa sổ: chữ không tràn ô,
 //      không lẫn chữ Nhật (trừ tên add-on), ảnh chụp để xem bằng mắt
 //   3. đổi ngôn ngữ dồn dập khi đang mở Nhà / Trò chơi / Lịch hoa / Cấu hình trường / ⚙ / thẻ sinh hoạt — không lỗi JS
 //   4. đổi ngôn ngữ giữa lúc đang chơi Đuổi quạ: trò vẫn chạy, chữ của trò vẫn theo deck

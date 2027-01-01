@@ -1,8 +1,10 @@
-# Bé trên mép khung — bản mẫu động (01/01/2027, chờ duyệt)
+# Bé trên mép khung — bản mẫu động (01/01/2027)
+
+> **Người dùng đồng ý ("có nhé") — đã làm thật ở 1.37.0** với nhiều động tác hơn, theo mùa: `kotoba_batake/web/be.js`, `be_acts.js`; PHAT_TRIEN.md mục 2.6z33.
 
 Người dùng gửi ảnh trang claude.ai có linh vật ngồi trên mép khung nhập: "tớ muốn làm giống 1 bé giống claude á, ở khung màn hình ví dụ
 lúc đang pomodoro hoặc đang học thẻ", "bé đó có nhiều chuyển động hay lắm, kiểu khá ấn tượng á. với cái xây người tuyết trên khung chat
-của claude web nữa". **Chưa vào add-on** — đây là bản mẫu để duyệt.
+của claude web nữa". Đây là bản mẫu đầu tiên để duyệt.
 
 | File | Nội dung |
 |---|---|

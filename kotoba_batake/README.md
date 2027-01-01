@@ -124,6 +124,15 @@ Sau khi trả lời có hiện cách đọc, Hán Việt, nghĩa (và cách dùn
 - **Hiệu ứng thành tích** (`web/joy.js`, Python tính `data.joy` = `more_core.joy_view`): **xong hết thẻ hôm nay** trong deck đang xem (`deck_due_tree` = 0 và hôm nay đã ôn ≥ 1 lượt) → cầu vồng trên ruộng và trên trời sân, giọt sương lấp lánh; **đạt mục tiêu ngày**; **cả vườn xanh tốt / ra hoa / trĩu quả** (≥ 5 cây, không cây nào héo, mọi cây từ Cây non / Ra hoa / Ra quả) → lá lấp lánh / cánh hoa anh đào bay / đốm sáng vàng bay lên; **mốc chuỗi ngày** (7, 14, 21, 30, 50, 75, 100, 150, 200, 250, 300, 365, 500, 730, 1000) → pháo hoa trên trời sân; **xong 3 nhiệm vụ** → đèn trời bay lên. Huy hiệu cạnh chú thích ruộng; dải chúc mừng + linh vật chúc mỗi thành tích **một lần mỗi ngày** (nhớ ở `localStorage kb-joy-<ngày>-<loại>`), đang ôn thẻ thì để dành tới khi đóng bảng ôn.
 - **Lưu trữ**: khoá collection mới `kotoba_batake_more` (`more_core.MORE_KEY`) — mục 4. Bản ≤ 1.13 ở máy khác không đọc khoá này nên không xoá được gì.
 
+### Mới ở 1.37.0: bé trên khung thẻ, giờ học, 26 món mới (01/01/2027)
+- **Bé trên khung thẻ** (`web/be.js`, `web/be_acts.js`): StackChan nhỏ ở khoảng trống trên khung thẻ của bảng ôn — 54 việc, 30 việc theo
+  mùa / dịp (sưởi kotatsu, hứng hoa anh đào, đập dưa hấu, ngắm trăng, rước đèn…), phản ứng khi chấm thẻ, mặc đúng đồ của StackChan.
+  Không đổi cỡ khung thẻ, không che chữ. Tắt ở ⚙ → Giao diện → Bé trên khung thẻ (`ui.be`, từng máy).
+- **Giờ học**: nút cạnh nút chấm, 25 / 15 / 45 phút, nghỉ 5 / 3 / 10 phút; bé đi tới lá cờ, giờ nghỉ xếp một món theo mùa. Không chặn thẻ,
+  không tính xu, để yên 3 phút thì đồng hồ đợi. Nhớ ở `prefs` `kb-pomo`.
+- **26 món mới** (`DO_ITEMS`, `web/do_art.js`): 15 món trong nhà, 11 món ngoài sân, 160–980 xu, lưu ở tầng `NHA_KEY`.
+- **14 việc mới của StackChan** gắn với món mới (81 việc), đủ chữ 5 thứ tiếng. Không thêm khoá / mục config.
+
 ### Mới ở 1.36.7: báo về ngay khi viết xong, chép chính tả nhận cả kanji lẫn kana (01/01/2027)
 - **Chép chính tả tiếng Nhật nhận kanji, kana hay trộn cả hai** (`ja_core.py`): trước chỉ đúng khi gõ y nguyên câu gốc hoặc gõ toàn
   kana. Nay so từng cụm: 昨日のよる = きのうの夜, 30名 = ３０名 = 三十名 = さんじゅうめい, 下さい = ください. Bộ gõ gửi kèm chữ kana đã gõ trước khi
@@ -430,7 +439,7 @@ Sau khi trả lời có hiện cách đọc, Hán Việt, nghĩa (và cách dùn
 - Test: `tests/core/test_1301.py`, `test_1301.js`; Anki thật `tests/anki/e2e_1301.js`. Báo cáo: `docs/kiem_thu/1.30.1/BAO_CAO.md`.
 
 ### Mới ở 1.30.0: StackChan sinh hoạt, tường & sàn từng gian, việc riêng của từng vùng (`life_core.py`, `decor_core.py`, `web/life.js`)
-- **StackChan sinh hoạt**: StackChan sống trong nhà — mỗi 3 phút làm một việc hợp **giờ trong vườn**, **đồ đã đặt**, thời tiết, tháng: sáng tập thể dục, pha trà, nấu cơm, tưới cây, lấy thư; trưa ăn cơm, ngủ trưa; chiều học bài, đọc sách, chơi đàn; tối xem TV, sưởi lửa, viết nhật ký; 22:30 lên giường ngủ. 67 việc: 29 trong nhà (ưu tiên), 11 ngoài sân, 27 **việc riêng của từng vùng** (tắm biển, câu cá, tắm suối nước nóng, uống sữa sau khi tắm, viếng đền, vớt cá vàng, xem pháo hoa, ngồi thiền, đào măng, đợi tàu…). Nhà chưa có đồ vẫn có việc không cần đồ.
+- **StackChan sinh hoạt**: StackChan sống trong nhà — mỗi 3 phút làm một việc hợp **giờ trong vườn**, **đồ đã đặt**, thời tiết, tháng: sáng tập thể dục, pha trà, nấu cơm, tưới cây, lấy thư; trưa ăn cơm, ngủ trưa; chiều học bài, đọc sách, chơi đàn; tối xem TV, sưởi lửa, viết nhật ký; 22:30 lên giường ngủ. 81 việc: 37 trong nhà (ưu tiên), 17 ngoài sân, 27 **việc riêng của từng vùng** (tắm biển, câu cá, tắm suối nước nóng, uống sữa sau khi tắm, viếng đền, vớt cá vàng, xem pháo hoa, ngồi thiền, đào măng, đợi tàu…). Nhà chưa có đồ vẫn có việc không cần đồ.
 - **Câu tiếng Nhật cho từng việc**: bấm StackChan hoặc chip tên việc trên dải cảnh → thẻ có câu (お茶を入れる), cách đọc, nghĩa; **Đến xem** / **Gọi về đây**. **Sổ sinh hoạt** (Nhà → Album → Sinh hoạt) ghi việc đã thấy, ô chưa thấy có gợi ý cần món gì / giờ nào. Không xu, không chuỗi, bỏ lỡ không mất gì. Thẻ đồ và thẻ vùng ở cửa hàng ghi việc mà món / vùng đó mở ra.
 - **Tường & sàn từng gian** (Nhà → Nội thất → Tường & sàn): 12 mẫu giấy dán tường + 9 mẫu sàn (150–400 xu, mua một lần dùng mọi gian), xem thử trước khi mua, "Theo kiểu nhà" để về như cũ; **vẽ mẫu riêng** một ô 16×16 lặp lại ở Xưởng (250 xu, vẽ lại 50 xu, tối đa 12).
 - **Thú nuôi** tìm tới món ưa thích (mèo nằm bàn sưởi / ngắm bể cá, chó nằm cạnh ghế, vịt ra ao), tối về chỗ ngủ quen.

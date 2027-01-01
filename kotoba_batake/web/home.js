@@ -20,6 +20,7 @@ var GardenHome = (function () {
   let RARE = null;                // móc của rare_art.js (1.16: 12 món hiếm mới): frameOf, emit, pal
   let NHA = null;                 // 1.24: móc của nha_art.js (đồ Bếp / Phòng ngủ, nền hai gian bên)
   let ART = null;                 // móc của season_art.js (đồ theo mùa): motion, pal, emit, stepPart, drawPart, frameOf
+  let DO = null;                  // 1.37: móc của do_art.js (26 món mới ở cửa hàng): frameOf
   let FIND = null;                // 1.28: móc của finds_art.js (quà Hộp sưu tầm, món gánh hàng rong): frameOf, pal
   // 1.36: sự kiện Giáng sinh (le.js) — chỉ khi đang chạy (trong mùa + ⚙ Sự kiện mùa = Bật): cây thông theo ngăn, áo nhà, đèn sân
   function LE() { return typeof GardenLe !== "undefined" && GardenLe.active && GardenLe.active() ? GardenLe : null; }
@@ -2082,6 +2083,7 @@ var GardenHome = (function () {
     if (RARE) { const f = RARE.frameOf(e, now); if (f) { return f; } }
     if (NHA) { const f = NHA.frameOf(e, now); if (f) { return f; } }
     if (FIND) { const f = FIND.frameOf(e, now); if (f) { return f; } }
+    if (DO) { const f = DO.frameOf(e, now); if (f) { return f; } }
     if (ART) { const f = ART.frameOf(e, now); if (f) { return f; } }
     return BASE[e.id] || spr;
   }
@@ -2412,6 +2414,10 @@ var GardenHome = (function () {
   // 1.28: quà đủ bộ Hộp sưu tầm + món chỉ có ở gánh hàng rong (finds_art.js)
   if (typeof GardenFindArt !== "undefined") {
     FIND = GardenFindArt.install({ SPR, ALT, GLOW, EXTRA: EXTRA17, P, box });
+  }
+  // 1.37: 26 món mới ở cửa hàng (do_art.js)
+  if (typeof GardenDoArt !== "undefined") {
+    DO = GardenDoArt.install({ SPR, ALT, GLOW, EXTRA: EXTRA17, P, box });
   }
   // 1.36: món của sự kiện Giáng sinh (le_art.js): tủ lịch, cây thông nhỏ, tất Noel, quả cầu tuyết, bánh kem, gấu bông, người
   // tuyết, đèn ngủ, đèn lồng ngôi sao, tuần lộc đèn, bàn bánh quy + sữa
@@ -4779,6 +4785,7 @@ var GardenHome = (function () {
     if (tab === "yard" || tab === "room") {
       // 1.36: quà Lịch chờ Giáng sinh chỉ hiện khi đã có (không bán)
       extra = items.filter((i) => i.only && (i.only !== "le" || (home.owned[i.id] || 0) > 0)); items = items.filter((i) => !i.only);
+      items = items.filter((i) => i.new).concat(items.filter((i) => !i.new));      // 1.37: món mới vẽ lên đầu nhóm
     }
     const extraSec = () => {
       const a = extra.filter((i) => i.only !== "le"), b = extra.filter((i) => i.only === "le");

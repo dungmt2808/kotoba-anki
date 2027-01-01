@@ -1076,6 +1076,12 @@ var Garden = (function () {
     activeNid = c.nid;
     markActive();
     fx("setActive", c.nid);
+    be("sync");
+  }
+  // 1.37: bé trên mép khung thẻ + đồng hồ Giờ học (be.js) — lỗi ở đó không được làm hỏng bảng ôn
+  function be(name, a) {
+    if (typeof GardenBe === "undefined") { return; }
+    try { GardenBe[name](a); } catch (e) { if (typeof GardenDiag !== "undefined" && GardenDiag.report) { GardenDiag.report(e); } }
   }
 
   var flipTimer = null;
@@ -1083,6 +1089,7 @@ var Garden = (function () {
     if (!card || showingAnswer || waiting || flipping) { return; }
     flipping = true;
     fx("flip");
+    be("touch");
     // Python dựng mặt sau (chấm phần gõ đáp án giống Anki) rồi gọi showAnswer.
     // 1.35.5 (audit 19/11 #11): lệnh bị bỏ (Anki đang đồng bộ) / dựng mặt sau lỗi → Python gọi flipRetry; phòng khi không có
     // trả lời nào (trang vừa nạp lại, lỗi lạ) thì sau 8 giây cũng mở khoá — trước đây bảng ôn kẹt, không lật / chấm được nữa
@@ -1110,6 +1117,7 @@ var Garden = (function () {
     if (!card || !showingAnswer || waiting) { return; }
     waiting = true;
     fx("rate", ease);
+    be("rate", ease);
     send("rv:ans:" + ease);
   }
   // 1.31.1 (audit 14/11 F08): Anki không lưu được lượt chấm (chưa ghi gì) → Python trả thẻ về, nút chấm dùng lại được
@@ -1165,6 +1173,7 @@ var Garden = (function () {
     fx("done");
     activeNid = null;
     markActive(false);
+    be("done");
   }
 
   function closePanel(notify) {
@@ -1183,6 +1192,7 @@ var Garden = (function () {
     queued = null;
     activeNid = null;
     markActive(false);
+    be("sync");
   }
 
   // 1.34: chỉ coi là "đang gõ" khi ở ô chữ / ô gõ đáp án / textarea / chỗ sửa được / ô thả xuống — bấm radio, checkbox, nút
@@ -1808,6 +1818,7 @@ var Garden = (function () {
   var POP_CLOSE = {
     "kb-sound-pop": function () { $("kb-sound-pop").hidden = true; },
     "kb-deck-pop": function () { closeDeckFind(); },
+    "kb-pomo-menu": function () { be("closeMenu"); },          // 1.37
     "kb-quest-pop": function () { toggleQuests(false); },
     "kb-news-pop": function () { if (typeof GardenGreet !== "undefined" && GardenGreet.closeNews) { GardenGreet.closeNews(); } else { $("kb-news-pop").hidden = true; } },
     "kb-snap-pop": function () { $("kb-snap-pop").hidden = true; },
@@ -2075,6 +2086,7 @@ var Garden = (function () {
     if (typeof GardenFinds !== "undefined") { GardenFinds.init({ data: function () { return data; }, send: send, toast: toast }); }
     if (typeof GardenLe !== "undefined") { GardenLe.init({ data: function () { return data; }, send: send, toast: toast }); }      // 1.36
     if (typeof GardenLife !== "undefined") { GardenLife.init({ data: function () { return data; }, send: send }); }      // 1.30
+    if (typeof GardenBe !== "undefined") { GardenBe.init({ data: function () { return data; }, note: rvNote }); }      // 1.37
     if (typeof GardenSeeds !== "undefined" && GardenSeeds.source) { GardenSeeds.source(function () { return data && data.catalog; }); }
     if (typeof GardenPaper !== "undefined") {
       GardenPaper.init({

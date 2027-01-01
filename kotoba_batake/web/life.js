@@ -115,6 +115,9 @@ var GardenLife = (function () {
     rod: (g, h) => { for (let i = 1; i <= 5; i++) { D(g, h[0] + i, h[1] - i, "b"); } for (let j = h[1] - 4; j < h[1] + 5; j++) { D(g, h[0] + 5, j, "m"); } },
     bucket: (g, h) => { R(g, h[0], h[1] + 1, 4, 3, "m"); R(g, h[0] + 1, h[1] + 1, 2, 1, "l"); },
     milk: (g, h) => { R(g, h[0] + 1, h[1] - 3, 2, 4, "w"); R(g, h[0] + 1, h[1] - 3, 2, 1, "d"); },
+    cake: (g, h) => { R(g, h[0] + 1, h[1] - 1, 4, 2, "y"); R(g, h[0] + 1, h[1] - 2, 4, 1, "w"); D(g, h[0] + 2, h[1] - 3, "r"); R(g, h[0] + 1, h[1] + 1, 4, 1, "m"); },
+    cone: (g, h) => { R(g, h[0] + 1, h[1] - 4, 3, 3, "p"); D(g, h[0] + 2, h[1] - 5, "w"); R(g, h[0] + 1, h[1] - 1, 3, 1, "t"); D(g, h[0] + 2, h[1], "t"); },
+    carrot: (g, h) => { D(g, h[0] + 1, h[1], "G"); D(g, h[0] + 2, h[1] - 1, "G"); R(g, h[0] + 2, h[1], 3, 2, "o"); D(g, h[0] + 5, h[1] + 1, "o"); },
     can2: (g, h) => { R(g, h[0] + 1, h[1] - 2, 2, 3, "r"); R(g, h[0] + 1, h[1] - 2, 2, 1, "m"); },
     sand: (g, h, gh) => { R(g, 18, gh - 3, 5, 3, "c"); R(g, 19, gh - 5, 3, 2, "c"); D(g, 20, gh - 7, "b"); D(g, 20, gh - 6, "b"); D(g, 21, gh - 7, "r"); R(g, 18, gh - 1, 5, 1, "t"); },
     snowman: (g, h, gh) => { R(g, 18, gh - 5, 5, 5, "w"); R(g, 19, gh - 8, 3, 3, "w"); D(g, 19, gh - 7, "k"); D(g, 21, gh - 7, "k"); D(g, 20, gh - 6, "o"); D(g, 20, gh - 3, "k"); },
@@ -607,7 +610,7 @@ var GardenLife = (function () {
     let yy = top;
     if (doing && sp.mode === "on" && sp.box) {             // ngồi lên ghế / mép bồn / gối
       const bh = sp.box.bottom - sp.box.top;
-      yy = sp.box.top + (sp.item === "bench" ? 9 : Math.max(2, bh - 4)) - rows.length;
+      yy = sp.box.top + (sp.item === "bench" ? 9 : sp.item === "vong" ? 15 : Math.max(2, bh - 4)) - rows.length;
     }
     ctx.globalAlpha = 0.2; ctx.fillStyle = "#1b1b2f"; ctx.fillRect(Math.round((ox + x - 5) * S), Math.round((oy + (sp.mode === "on" && doing ? yy + rows.length : y) - 1) * S), 10 * S, S); ctx.globalAlpha = 1;
     paint(ctx, rows, ox + x - GW / 2, oy + yy, S, flip);
@@ -824,6 +827,10 @@ var GardenLife = (function () {
       paint(ctx, rows, x, y, S, false, undefined, sh ? Object.assign({}, PAL, { s: sh[0], S: sh[1] }) : PAL);
       return wearOver(ctx, S, x + HX, y, false, null, on || wearOn());
     },
+    // 1.37: bé trên mép khung thẻ (be.js) mặc cùng bộ với StackChan — (x, y) = góc trên trái của đầu, 1 ô = 1 điểm ảnh
+    worn: wearOn,
+    shell: () => shellHex(wearOn()),
+    dress: (ctx, x, y, skip) => { wearOver(ctx, 1, x, y, false, skip || null, wearOn()); },
     miniWear: miniWear, _miniOf: miniOf,
     // đồ vừa được đặt / chuyển / cất: tìm lại chỗ đứng của việc đang làm (món có thể đã sang ô khác)
     rethink: function () { if (actor && actor.phase !== "new") { actor.phase = "seek"; actor.spec = null; } syncChip(); },

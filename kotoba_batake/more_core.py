@@ -788,11 +788,12 @@ UI_GLOBAL: dict[str, tuple[str, ...]] = {
     "today": ("open", "mini"),                   # 1.30.1: bảng Hôm nay trên dải cảnh: mở / thu gọn (nút ở góc dải cảnh)
     "buyask": ("on", "off"),                     # 1.30.1: hỏi lại trước khi trả xu (mua đồ, xây, mở vùng…)
     "zoom": ("off", "on"),                       # 1.34: Phóng to khi ôn (nút / phím F): chỉ còn thẻ + nút chấm
+    "be": ("on", "off"),                         # 1.37: bé StackChan trên mép khung thẻ
 }
 UI_PRESETS: dict[str, dict[str, Any]] = {
     "full": {},                                  # như cũ: mọi thứ chuyển động
     "focus": {"review": {"yard": "hide", "field": "hide", "sky": "off", "weather": "off", "mascot": "off", "joy": "off"},
-              "card": "tall"},
+              "card": "tall", "be": "off"},
     "calm": {m: {"yard": "still", "field": "still", "sky": "off", "weather": "off"} for m in UI_MODES},
 }
 # 1.23 (người dùng: "tắt giao diện học buổi tối luôn vì có vẻ nhìn không đẹp lắm"): bỏ kiểu "Ôn buổi tối" và màu bảng
@@ -821,6 +822,9 @@ def clean_ui(raw: Any) -> dict[str, Any]:
     for k, choices in UI_GLOBAL.items():
         if raw.get(k) in choices:
             out[k] = raw[k]
+    # 1.37: cấu hình lưu từ bản cũ chưa có "be" — ai đã tắt hiệu ứng lúc ôn thẻ (kiểu "Tập trung khi ôn") thì bé cũng ẩn sẵn
+    if "be" not in raw and out["review"]["joy"] == "off":
+        out["be"] = "off"
     return out
 
 

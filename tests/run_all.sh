@@ -231,6 +231,9 @@ echo "$OUT" | grep -E "✗|KẾT QUẢ"; [ $RC = 0 ] || FAIL=1
 echo "== core/test_1367.py (1.36.7: chép chính tả tiếng Nhật nhận kanji lẫn kana — trộn, số, bộ gõ, sai vẫn sai; thời gian chờ Gemini theo model, model chậm; giọng đọc làm sau, dùng lại giọng có sẵn)"
 OUT=$(python3 -W ignore "$HERE/core/test_1367.py" "$ADDON" 2>&1); RC=$?
 echo "$OUT" | grep -E "✗|KẾT QUẢ"; [ $RC = 0 ] || FAIL=1
+echo "== core/test_137.py (1.37.0: 26 món mới — danh mục, hình, mua / đặt / lưu, máy còn 1.36.7 lưu đè rồi lên lại; 14 việc mới; cài đặt bé trên khung thẻ; test_137.js: mọi động tác, mùa, đồng hồ giờ học)"
+OUT=$(python3 -W ignore "$HERE/core/test_137.py" "$ADDON" 2>&1); RC=$?
+echo "$OUT" | grep -E "✗|KẾT QUẢ"; [ $RC = 0 ] || FAIL=1
 echo "== trang/test_trang.py (trang web: đăng / gỡ mã, biểu mẫu issue, GitHub Actions, dữ liệu khớp add-on)"
 OUT=$(python3 "$HERE/trang/test_trang.py" "$ADDON" 2>&1); RC=$?
 echo "$OUT" | grep -E "✗|KẾT QUẢ"; [ $RC = 0 ] || FAIL=1

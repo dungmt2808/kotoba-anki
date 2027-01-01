@@ -416,7 +416,62 @@ LE_ITEMS: dict[str, dict[str, Any]] = {
 for _k, _v in LE_ITEMS.items():
     assert _k not in CATALOG, _k
     CATALOG[_k] = _v
-TIER3_ITEMS = frozenset(NHA_ITEMS) | frozenset(FIND_ITEMS) | frozenset(LE_ITEMS)    # đồ lưu ở NHA_KEY (sở hữu + mọi chỗ đặt)
+# 1.37: 26 món mới bán ở cửa hàng (người dùng 01/01/2027: "vẽ thêm nhiều vật phẩm nữa"). Lưu cùng tầng NHA_KEY: bản 1.24 – 1.36
+# ở máy khác giữ hộ món lạ ở tầng này (keep_foreign_nha), không xoá. Hình + chuyển động: web/do_art.js.
+DO_ITEMS: dict[str, dict[str, Any]] = {
+    # --- phòng chính
+    "tusach": {"name": "Tủ sách lớn", "price": 480, "scene": "room", "w": 2, "place": "floor",
+               "desc": "Ba ngăn đầy sách, mèo ngủ trên nóc"},
+    "losuoi": {"name": "Lò sưởi", "price": 650, "scene": "room", "w": 2, "place": "floor",
+               "desc": "Lửa bập bùng, ban đêm sáng cả phòng"},
+    "maytinh": {"name": "Bàn máy tính", "price": 420, "scene": "room", "w": 2, "place": "floor",
+                "desc": "Màn hình chạy chữ, có đèn bàn đỏ"},
+    "caymeo": {"name": "Cây mèo", "price": 360, "scene": "room", "w": 1, "place": "floor",
+               "desc": "Có bé mèo thò đầu ra khỏi hốc"},
+    "mayhat": {"name": "Máy hát đĩa", "price": 300, "scene": "room", "w": 1, "place": "floor",
+               "desc": "Đĩa quay, nốt nhạc bay lên từ loa kèn"},
+    "gheluoi": {"name": "Ghế lười", "price": 160, "scene": "room", "w": 1, "place": "floor", "desc": "Ngồi xuống là lún"},
+    "kecay": {"name": "Kệ cây treo tường", "price": 260, "scene": "room", "w": 2, "place": "wall",
+              "desc": "Hai tầng chậu nhỏ, dây lá rủ xuống"},
+    "bando": {"name": "Bản đồ thế giới", "price": 240, "scene": "room", "w": 2, "place": "wall",
+              "desc": "Máy bay giấy bay từ Việt Nam sang Nhật"},
+    "remvai": {"name": "Rèm vải chàm", "price": 180, "scene": "room", "w": 2, "place": "wall", "desc": "Rèm noren chàm khẽ lay"},
+    # --- Bếp
+    "lonuong": {"name": "Lò nướng bánh", "price": 280, "scene": "room", "w": 1, "place": "floor", "group": "kitchen",
+                "desc": "Bánh nở dần trong lò rồi bốc hơi thơm"},
+    "mayphe": {"name": "Máy pha cà phê", "price": 240, "scene": "room", "w": 1, "place": "floor", "group": "kitchen",
+               "desc": "Nhỏ từng giọt xuống tách"},
+    "tubanh": {"name": "Tủ bánh ngọt", "price": 420, "scene": "room", "w": 2, "place": "floor", "group": "kitchen",
+               "desc": "Tủ kính bày bánh kem, donut, cupcake"},
+    # --- Phòng ngủ
+    "kinhthien": {"name": "Kính thiên văn", "price": 520, "scene": "room", "w": 1, "place": "floor", "group": "bedroom",
+                  "desc": "Trời tối thì thấy sao lấp lánh"},
+    "thubong": {"name": "Đống thú bông", "price": 220, "scene": "room", "w": 1, "place": "floor", "group": "bedroom",
+                "desc": "Gấu, thỏ, ếch nằm chồng lên nhau"},
+    "chuongsao": {"name": "Chuông trăng sao", "price": 200, "scene": "room", "w": 1, "place": "wall", "group": "bedroom",
+                  "desc": "Trăng, sao, mây đung đưa dưới thanh gỗ"},
+    # --- ngoài trời
+    "leutrai": {"name": "Lều cắm trại", "price": 450, "scene": "yard", "w": 2, "place": "ground",
+                "desc": "Trời tối thì trong lều sáng đèn"},
+    "luatrai": {"name": "Bếp lửa trại", "price": 260, "scene": "yard", "w": 1, "place": "ground",
+                "desc": "Lửa cháy tí tách, tàn lửa bay lên"},
+    "xedap": {"name": "Xe đạp giỏ hoa", "price": 320, "scene": "yard", "w": 2, "place": "ground", "desc": "Giỏ trước đầy hoa"},
+    "vong": {"name": "Võng", "price": 280, "scene": "yard", "w": 2, "place": "ground", "desc": "Mắc giữa hai cọc, khẽ đu đưa"},
+    "hocat": {"name": "Hố cát", "price": 240, "scene": "yard", "w": 2, "place": "ground", "desc": "Lâu đài cát cắm cờ đỏ"},
+    "cautruot": {"name": "Cầu trượt", "price": 340, "scene": "yard", "w": 2, "place": "ground", "desc": "Cầu trượt vàng có mái đỏ"},
+    "chuongtho": {"name": "Chuồng thỏ", "price": 480, "scene": "yard", "w": 2, "place": "ground",
+                  "desc": "Thỏ trắng nhảy ra sân chơi rồi lại vào"},
+    "giannho": {"name": "Giàn nho", "price": 380, "scene": "yard", "w": 2, "place": "ground",
+                "desc": "Nho chín tím, dưới giàn có ghế nghỉ"},
+    "xekem": {"name": "Xe kem", "price": 520, "scene": "yard", "w": 2, "place": "ground", "desc": "Dù hồng trắng, ba vị kem ốc quế"},
+    "coixay": {"name": "Cối xay gió", "price": 800, "scene": "yard", "w": 1, "place": "ground", "desc": "Bốn cánh vải quay chầm chậm"},
+    "nhacay": {"name": "Nhà trên cây", "price": 980, "scene": "yard", "w": 2, "place": "ground",
+               "desc": "Có thang dây, chim đậu trên mái, tối thì sáng đèn"},
+}
+for _k, _v in DO_ITEMS.items():
+    assert _k not in CATALOG, _k
+    CATALOG[_k] = _v
+TIER3_ITEMS = frozenset(NHA_ITEMS) | frozenset(FIND_ITEMS) | frozenset(LE_ITEMS) | frozenset(DO_ITEMS)    # đồ lưu ở NHA_KEY (sở hữu + mọi chỗ đặt)
 
 # Các cảnh: sân nhà + các vùng mới là ngoài trời (đồ ngoài trời đặt được ở mọi cảnh ngoài trời).
 OUTDOOR_SCENES = ("yard", "beach", "shrine", "festival", "bamboo", "onsen", "station")
@@ -617,7 +672,7 @@ def fits_scene(info: dict[str, Any], scene: str) -> bool:
 def home_catalog(data: dict[str, Any] | None = None, px: dict[str, str] | None = None,
                  today: datetime.date | None = None) -> dict[str, Any]:
     items = [dict(v, id=k, max=v.get("max", 99), rare=bool(v.get("rare")), desc=v.get("desc") or ITEM_DESC.get(k, ""),
-                  new=k not in V17_ITEMS) for k, v in CATALOG.items()]
+                  new=k in DO_ITEMS) for k, v in CATALOG.items()]      # nhãn "Mới": đồ của bản gần nhất có thêm đồ
     craft = (data or {}).get("craft") or {}
     for cid, meta in (craft.get("items") or {}).items():
         items.append(dict(craft_info(meta), id=cid, max=99, rare=False, px=(px or {}).get(cid, "")))

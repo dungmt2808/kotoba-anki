@@ -15,7 +15,7 @@ Gửi mã đó cho Claude để điền vào `README.md` (mục Cài đặt), tr
 
 | Ô | Điền |
 |---|---|
-| **File** | `kotoba_batake.ankiaddon` ở gốc repo (bản **1.36.7** — gồm 1.36.0–1.36.6; đóng bằng `python3 tests/tools/pack.py`). **Không** tải `tests/tools/kotoba_batake_test.ankiaddon` (công cụ test cho nhiều xu). |
+| **File** | `kotoba_batake.ankiaddon` ở gốc repo (bản **1.37.0** — gồm 1.36.0–1.36.7; đóng bằng `python3 tests/tools/pack.py`). **Không** tải `tests/tools/kotoba_batake_test.ankiaddon` (công cụ test cho nhiều xu). |
 | **Title** | `ことば畑 Kotoba Batake – pixel vocabulary garden (Vietnamese UI)` |
 | **Tags** | `japanese english vocabulary gamification garden pixel vietnamese fsrs` |
 | **Support page** | `https://github.com/dungmt2808/kotoba-anki/issues` (hoặc `https://dungmt2808.github.io/kotoba-anki/#bao-loi`) |
@@ -41,7 +41,8 @@ Mỗi lần ra bản mới: **Update** trên trang add-on của mình → tải 
 - **Tưới ngay**: ôn thẻ ngay trong vườn. Đây là lượt ôn Anki bình thường — lịch ôn, FSRS và đồng bộ AnkiWeb không đổi. Mỗi thẻ nhớ được +1 xu.
 - **Mới: Lịch chờ Giáng sinh (1/12 – 31/12)** — tủ lịch 24 ngăn, mỗi ngày có ôn thẻ (ôn trên điện thoại cũng tính) mở một ngăn quà trang trí: cây thông đầy dần, nhà khoác áo Noel, sân sáng đèn ban đêm; lỡ ngày thì ôn thêm để mở bù. Làm thiệp, tự vẽ lên thiệp và vẽ quả châu treo cây, viết điều ước — tối 24 có bất ngờ. Không tốn xu, tắt được ở ⚙ → Sự kiện mùa.
 - **14 giao diện mùa** có nhạc riêng: Tết, hoa anh đào, mùa mưa, Thất Tịch, lễ hội mùa hè, Trung thu, lá đỏ, Halloween, Giáng sinh, năm mới Nhật… tự bật đúng dịp trong năm.
-- **Nhà 3 gian & 160 món đồ**: xây nhà từng bậc, 4 kiểu nhà, Bếp và Phòng ngủ, giấy dán tường và sàn cho từng gian, đồ sân vườn, nội thất, đồ hiếm trong rương nhiệm vụ.
+- **Mới: bé StackChan trên khung thẻ** — lúc ôn có một StackChan nhỏ đứng trên khung thẻ, làm việc này việc kia theo mùa và cổ vũ mỗi lần bạn chấm thẻ; thêm đồng hồ **Giờ học** 25 / 15 / 45 phút (không chặn thẻ nào). Tắt được ở ⚙.
+- **Nhà 3 gian & gần 190 món đồ**: xây nhà từng bậc, 4 kiểu nhà, Bếp và Phòng ngủ, giấy dán tường và sàn cho từng gian, đồ sân vườn, nội thất, đồ hiếm trong rương nhiệm vụ.
 - **6 vùng mới** (bãi biển, đền trên núi, phố lễ hội, rừng tre, suối nước nóng, ga làng quê) và **vùng tự tạo**.
 - **Thú nuôi, khách ghé vườn, StackChan sinh hoạt**: 6 thú nuôi, 16 vị khách theo mùa / giờ / thời tiết, linh vật StackChan nấu ăn, ngủ trưa, ngâm suối nước nóng, bơi ở bãi biển… mỗi việc kèm một câu tiếng Nhật.
 - **Nhặt đồ & gánh hàng rong**: chỗ lấp lánh mở theo lượt ôn, 42 món sưu tầm có tên tiếng Nhật; gánh hàng rong ghé thứ Tư và Chủ nhật.
@@ -49,6 +50,8 @@ Mỗi lần ra bản mới: **Update** trên trang add-on của mình → tải 
 - **Lịch hoa & nhật ký**: mỗi ngày ôn là một chậu hoa; nhật ký một dòng kèm sticker tâm trạng, hết tháng đóng thành cuốn, xuất PDF.
 - **5 trò chơi ôn từ** bằng chính từ trong deck (không ghi vào lịch ôn).
 - **Báo mỗi sáng** (tuỳ chọn, Gemini với khoá miễn phí của bạn): tiếng Nhật có furigana / tiếng Anh / tiếng Việt, có giọng đọc, câu hỏi và truyện dài kỳ. Chép chính tả cho mọi deck.
+
+![Bé trên khung thẻ theo mùa](https://raw.githubusercontent.com/dungmt2808/kotoba-anki/master/docs/video/be_theo_mua.gif)
 
 ![14 giao diện mùa](https://raw.githubusercontent.com/dungmt2808/kotoba-anki/master/docs/anh/13_giao_dien_mua.png)
 

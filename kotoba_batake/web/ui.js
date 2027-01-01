@@ -24,7 +24,7 @@ var GardenUI = (function () {
   const DEF = { yard: "full", field: "full", sky: "on", weather: "on", pets: "on", mascot: "on", joy: "on" };
   const PRESETS = [
     ["full", "Đầy đủ", "Mọi thứ chuyển động."],
-    ["focus", "Tập trung khi ôn", "Khi ôn: ẩn sân và ruộng, tắt hiệu ứng, khung thẻ to."],
+    ["focus", "Tập trung khi ôn", "Khi ôn: ẩn sân, ruộng và bé trên khung, tắt hiệu ứng, khung thẻ to."],
     ["calm", "Dịu mắt", "Sân và ruộng đứng yên, không hạt bay, mưa, tuyết."]
   ];      // 1.23: bỏ "Ôn buổi tối" (bảng ôn Đêm vườn) — người dùng thấy không đẹp
 
@@ -45,7 +45,7 @@ var GardenUI = (function () {
     return (sub && sub[k]) || DEF[k];
   }
   const GLOB_DEF = { card: "normal", theme: "garden", scene: "normal", start: "last", deco: "on", greet: "on", trans: "on",
-    today: "open", buyask: "on", zoom: "off" };
+    today: "open", buyask: "on", zoom: "off", be: "on" };
   function glob(k) { const c = conf(); return (c && c[k]) || GLOB_DEF[k] || "garden"; }
 
   // thẻ đang ôn nằm trong iframe: bảng tối thì thêm lớp nightMode (như Anki) + màu nền dịu.
@@ -254,6 +254,7 @@ var GardenUI = (function () {
     g = el("div", "kb-ui-globals");
     radios("theme", "Màu bảng", [["garden", "Vàng vườn"], ["paper", "Trắng giấy"]]);
     radios("card", "Khung thẻ", [["normal", "Vừa"], ["tall", "To hết chỗ còn lại"]]);
+    radios("be", "Bé trên khung thẻ", [["on", "Hiện"], ["off", "Ẩn"]]);       // 1.37
     st.appendChild(g);
   }
   function open() {
