@@ -1836,13 +1836,22 @@ Người dùng: "nhà hơi ít diện tích, không trang trí được gì nhi�
 gian mới, sàn 84 → 168 ô, tường gấp đôi; Claude đề xuất — gian mới là tên cảnh mới trong `rooms` tầng `NHA_KEY`, bản cũ giữ hộ), **B. phòng
 sâu thêm 3 hàng** (bản cũ coi hàng y > 3 là ngoài phòng → đẩy đồ về kho), **C. đặt đồ nhỏ lên bàn / tủ** (làm sau A).
 
-### 10.0k Xem 2 add-on người dùng gửi 01/01/2027 (chỉ đọc trang AnkiWeb — tham khảo ý, không chép mã / hình)
-- **513705434 "3D forest, Focus Timer, Heatmap…"**: ôn thẻ → rừng 3D đi bộ được; 50 phút học = 1 cây; vàng theo phút; đồng hồ 25 + 5 ở mọi
-  màn; "Forest Memories" (mốc, nhật ký, tua nhanh khu rừng lớn dần). Đáng tham khảo: **tua lại khu vườn lớn dần** (đã có revlog để dựng),
-  đồng hồ học ở cả màn ôn Anki. Vườn khác ở chỗ mỗi cây là một từ thật, lớn theo trí nhớ.
-- **303879458 "Anki Empire (BETA)"**: chiến thuật kiểu Civilization, mỗi lượt ôn là một bước đi, chơi với bạn, cần máy chủ. Đáng tham khảo:
-  **mục tiêu tính theo mức ôn thường ngày của chính người đó** (không so số tuyệt đối), ván có đầu có cuối 1–2 tuần — hợp với "Bảng việc
-  làng" / công trình của làng (mục 10.0g). Không làm: máy chủ, đấu với người khác.
+### 10.0k Xem + chạy thử 2 add-on người dùng gửi 01/01/2027 (tham khảo ý, **không chép mã / hình**)
+Người dùng nhắc lại lúc làm 1.38: "làm xong thì xem thử 2 addon tớ gửi ở trên nhé". Đã tải từ AnkiWeb, đọc mã, mở trong Anki 26.9.4 với hồ sơ
+giả 240 ngày ôn. Cài chung cả hai với ことば畑: `e2e_1314` 53/53, không traceback. Không chơi được phần với người khác (cần máy chủ).
+- **513705434 "Vidstudy 3D forest…" (1.11.1, AGPL)**: rừng 3D đi bộ được, ngay dưới danh sách deck. 50 phút học = 1 cây, tối đa 2 cây / ngày;
+  **tính lại từ cả lịch sử Anki** nên mở lần đầu đã có 188 cây (hồ sơ thử). Nghỉ ôn thì cây khô rồi cháy (tắt được, có ngày nghỉ). Forest Memories:
+  mốc tự chụp ảnh ("First snowfall", "A hundred trees"), nhật ký, **tua nhanh từng ngày**, album thú, ngày nghỉ. Luôn ghi **mục tiêu kế tiếp**
+  ("Next visitor: Owl · 188 / 190 trees"). Cây chỉ theo phút học, không biết từ nào đang nhớ hay quên. Cần card đồ hoạ; thanh AI mở trang
+  ChatGPT… khi bắt đầu ôn; tác giả ghi chưa thử Windows / Linux.
+- **303879458 "Realm Empires" (0.70, beta)**: chiến thuật kiểu Civilization, ván 1–2 tuần, chơi với máy hoặc bạn; thẻ ôn sinh sản lượng / lương
+  thực / khoa học / vàng. Mức "một ngày" = **trung vị lượt ôn các ngày có ôn trong 30 ngày qua** (sàn 20), chốt lúc vào ván; quá hai lần
+  mức đó thì mỗi thẻ được ít hơn ("A full day every day beats one huge day"). Mục tiêu nhỏ gắn với cách ôn ("15 thẻ đúng liền" → giảm 30% giá nghiên cứu).
+  Mỗi lần vào đều có một lựa chọn. Cần máy chủ của tác giả; sau beta 12 / 20 nước tốn tiền.
+- **Claude đề xuất cho vườn** (chờ người dùng chọn): (1) **Công trình của làng theo đợt ~2 tuần** — mỗi đợt chọn một trong ba công trình, tiến
+  độ tính theo mức ôn thường ngày của chính mình (trung vị 30 ngày), xong thì đứng mãi trong vườn; chưa xong thì làm tiếp, không phạt —
+  nối với mục 10.0g ý 3; (2) **Tua lại khu vườn** từ revlog + tự chụp ảnh ở mốc; (3) dòng "sắp tới" (khách / mốc kế tiếp còn bao nhiêu).
+  Không làm: cây chết / cháy, máy chủ, đấu với người khác, 3D trong cửa sổ vườn hiện tại.
 
 ### 10.0e Thiệp Giáng sinh + Tô tranh theo số + các ý 20–21/11 — ảnh phác; **thiệp gộp vào 1.36.1 (bản gộp 23/11, bỏ lịch mở quà riêng + dây treo thiệp), Tô tranh để sau Noel**
 - **Thiệp Giáng sinh** (sự kiện 1/12 – 31/12, lịch mở quà 24 ô) và **Tô tranh theo số** (ô thứ 6 của bảng Trò chơi, tranh lấy từ hình có sẵn của vườn): ảnh phác + thiết kế + câu hỏi ở `docs/ke_hoach_thiep_to_mau/KE_HOACH.md`.
