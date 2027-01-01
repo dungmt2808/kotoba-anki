@@ -197,14 +197,17 @@ result = json.load(open(os.path.join(mw.addonManager.addonsFolder("kotoba_batake
   // khoá / xu / đồ có sẵn
   if (await py(KB + 'result = hasattr(kb, "le_core")')) {
     console.log('== 1.36: tới tháng 12 trên dữ liệu của bản cũ');
-    const c0 = await py(KB + 'd = st.load(); result = {"coins": d["coins"], "yard": d["home"]["yard"], "owned": d["home"]["owned"]}');
+    const c0 = await py(KB + 'd = st.load(); result = {"coins": d["coins"], "yard": d["home"]["yard"], "owned": d["home"]["owned"], "le": mw.col.get_config("kotoba_batake_le", None)}');
     await py(KB + 'kb.LE_TEST = {"today": "2026-12-03", "days": ["2026-12-01", "2026-12-02", "2026-12-03"], "reviews": 2}\nkb._dialog.refresh()\nresult = 1');
     await sleep(800);
     const c1 = await py(KB + 'd = st.load(); result = {"coins": d["coins"], "yard": d["home"]["yard"], "owned": d["home"]["owned"], "room": d["home"]["room"], "le": mw.col.get_config("kotoba_batake_le", None)}');
     const lv = await js('return Garden._data().le;');
     ok(c1.coins === c0.coins && c0.yard.every((e) => c1.yard.some((x) => x.id === e.id && x.x === e.x && x.y === e.y)) &&
       Object.keys(c0.owned).every((k) => (c1.owned[k] || 0) >= c0.owned[k]), 'xu / đồ / chỗ đặt cũ giữ nguyên');
-    ok(c1.owned.le_tulich === 1 && c1.le && c1.le.noel2026 && c1.le.noel2026.gift.tulich === '2026-12-03', 'tặng tủ lịch, ghi khoá kotoba_batake_le');
+    // 1.36.7: ngày máy thật đang trong mùa (1–31/12) → quà đã tặng lúc mở vườn phía trên → giữ nguyên ngày tặng, không tặng lần hai
+    const g0 = (((c0.le || {}).noel2026 || {}).gift || {}).tulich;
+    ok(c1.owned.le_tulich === 1 && c1.le && c1.le.noel2026 && c1.le.noel2026.gift.tulich === (g0 || '2026-12-03'),
+      'tặng tủ lịch, ghi khoá kotoba_batake_le' + (g0 ? ' (đã tặng ' + g0 + ' — giữ nguyên, không tặng lại)' : ''));
     ok(lv && lv.ready && lv.ready.join() === '1,2,3', 'ôn 1–3/12 trước khi mở vườn → 3 ngăn chờ mở (' + JSON.stringify(lv && lv.ready) + ')');
     const after = await py(SNAPSHOT);
     const changed2 = Object.keys(want.cfg).filter((k) => k !== 'kotoba_batake_rev' && k !== 'kotoba_batake_state' && k !== 'kotoba_batake_season' && k !== 'kotoba_batake_nha' && k !== 'kotoba_batake_mobile' &&

@@ -92,7 +92,7 @@ Sau khi trả lời có hiện cách đọc, Hán Việt, nghĩa (và cách dùn
   - Chưa có nguồn nào thì tab Báo chuyển sang tab Nguồn báo; Chép chính tả vẫn chạy với câu ví dụ của deck. `bao_source` = `auto` (có `bao_dir` thì Claude Code, không thì Gemini) / `claude` / `gemini`.
 - Mở bằng: bấm **hòm thư** ngoài sân (cờ đỏ dựng khi có số chưa đọc), chip "Báo mới N · Chép x/5 ▸" ở góc sân, hoặc phím **B**.
 - **Báo**: số mới nhất chưa đọc. Furigana (ẩn/hiện được), bấm từ gạch chân để xem nghĩa, bài học, giai đoạn của cây cùng tên trong vườn. Nút ▶ phát giọng đọc VOICEVOX của từng đoạn. Truyện dài kỳ có "Kỳ trước" và nhắc nếu kỳ trước chưa đọc. Phần luyện tập: câu hỏi đọc hiểu và chép chính tả. Mẫu câu của số báo ở cuối.
-- **Chép chính tả**: lượt 5 câu mỗi ngày Anki, chọn một lần mỗi ngày: câu chép sai đến hạn ôn (tối đa 2, `DICT_REVIEW_MAX`) → câu trong các số báo mới nhất (tối đa 4, `DICT_PAPER_MAX`) → câu ví dụ có audio của cây đang héo / khát trong deck đang xem (chỉ để lấp chỗ trống). Chỉ chọn câu nghe được (có audio). Gõ kana, kanji hoặc romaji (dùng bộ chuyển của Đuổi quạ). Câu sai quay lại sau 1, 3, 7 ngày.
+- **Chép chính tả**: lượt 5 câu mỗi ngày Anki, chọn một lần mỗi ngày: câu chép sai đến hạn ôn (tối đa 2, `DICT_REVIEW_MAX`) → câu trong các số báo mới nhất (tối đa 4, `DICT_PAPER_MAX`) → câu ví dụ có audio của cây đang héo / khát trong deck đang xem (chỉ để lấp chỗ trống). Chỉ chọn câu nghe được (có audio). Gõ kanji, kana hay trộn cả hai đều được (1.36.7, `ja_core.py`), romaji cũng được (bộ chuyển của Đuổi quạ). Câu sai quay lại sau 1, 3, 7 ngày.
 - **Kệ báo**: mọi số theo ngày, đọc bù lúc nào cũng được.
 - Add-on ghi đúng một file `<bao_dir>/tien_do.json` (từ sắp héo, từ chép sai 14 ngày gần nhất, các số chưa đọc) để số báo hôm sau nhắc lại đúng chỗ yếu và viết số rút gọn khi tồn nhiều báo.
 - Phím **B** bấm lần nữa thì đóng bảng (1.12 sửa: trước đó B chỉ mở).
@@ -123,6 +123,17 @@ Sau khi trả lời có hiện cách đọc, Hán Việt, nghĩa (và cách dùn
 - **Vùng tự tạo** (cuối tab Vùng mới): 5.000 xu / vùng, tối đa 6. Tên, kiểu nền (Đồng cỏ, Đồi hoa, Bãi cát, Đồng tuyết, Núi đá, Bờ hồ, Phố lát đá, Rừng thông), màu đất / đồi (16 màu mỗi loại), công trình **64×76** vẽ bằng Xưởng (chế độ vùng của craft.js: lưới chữ nhật, vạch xanh = chân trời, xem trước cả cảnh; chuyển ảnh cũng được), từ 1.16 thêm **cảnh nền 256×76** phủ cả vùng (xem "Mới ở 1.16"). Đổi tên / nền / màu miễn phí, vẽ lại công trình hoặc cảnh nền 50 xu. Đồ ngoài trời đặt được như vùng có sẵn, thú nuôi ở được, có trong nút ◂ ▸ của màn chính. Xoá vùng: đồ ở đó về kho, thú về sân, không hoàn xu. Id vùng `u1`…`u99` (không dùng lại).
 - **Hiệu ứng thành tích** (`web/joy.js`, Python tính `data.joy` = `more_core.joy_view`): **xong hết thẻ hôm nay** trong deck đang xem (`deck_due_tree` = 0 và hôm nay đã ôn ≥ 1 lượt) → cầu vồng trên ruộng và trên trời sân, giọt sương lấp lánh; **đạt mục tiêu ngày**; **cả vườn xanh tốt / ra hoa / trĩu quả** (≥ 5 cây, không cây nào héo, mọi cây từ Cây non / Ra hoa / Ra quả) → lá lấp lánh / cánh hoa anh đào bay / đốm sáng vàng bay lên; **mốc chuỗi ngày** (7, 14, 21, 30, 50, 75, 100, 150, 200, 250, 300, 365, 500, 730, 1000) → pháo hoa trên trời sân; **xong 3 nhiệm vụ** → đèn trời bay lên. Huy hiệu cạnh chú thích ruộng; dải chúc mừng + linh vật chúc mỗi thành tích **một lần mỗi ngày** (nhớ ở `localStorage kb-joy-<ngày>-<loại>`), đang ôn thẻ thì để dành tới khi đóng bảng ôn.
 - **Lưu trữ**: khoá collection mới `kotoba_batake_more` (`more_core.MORE_KEY`) — mục 4. Bản ≤ 1.13 ở máy khác không đọc khoá này nên không xoá được gì.
+
+### Mới ở 1.36.7: báo về ngay khi viết xong, chép chính tả nhận cả kanji lẫn kana (01/01/2027)
+- **Chép chính tả tiếng Nhật nhận kanji, kana hay trộn cả hai** (`ja_core.py`): trước chỉ đúng khi gõ y nguyên câu gốc hoặc gõ toàn
+  kana. Nay so từng cụm: 昨日のよる = きのうの夜, 30名 = ３０名 = 三十名 = さんじゅうめい, 下さい = ください. Bộ gõ gửi kèm chữ kana đã gõ trước khi
+  chuyển (khoá `k` của `paper:ct` / `dict:check`) để biết cách đọc chữ Hán lạ. Gõ khác mặt chữ câu gốc → "Đúng rồi … Câu gốc viết
+  là:"; câu của deck không có furigana mà gõ kana → "So lại cách đọc chữ Hán nhé:". Nghe sai / thiếu / thừa thì vẫn "Chưa đúng".
+- **Báo về hòm thư ngay khi viết xong chữ**, giọng đọc làm ở việc nền kế tiếp, sau khi mọi báo đã viết xong (`_ai["giong"]`,
+  `_ai_audio_next`). Câu nào có giọng thì số báo / lượt chép đang mở hiện nút ▶ câu đó, chữ đang gõ và con trỏ giữ nguyên. Câu đã đọc
+  rồi thì dùng lại, không nhờ Gemini đọc hai lần.
+- **Google nghẽn thì bớt chờ**: mỗi model tối đa 120–180 giây (trước 240), đã hai model quá giờ thì sang Flash-Lite, nhớ model chậm 1
+  giờ cho báo viết kế (`text_timeout`, `slow_last`). Câu "1–2 phút" đổi thành "vài phút". Không thêm lượt gọi Gemini, không đổi lưu trữ.
 
 ### Mới ở 1.36.6: ảnh trong thẻ không còn "nháy" khi sang thẻ (27/11)
 - Góp ý người dùng: "lúc học lâu lâu nó giật giật kiểu mất ảnh cái hiện lại". Bảng ôn của vườn thay nội dung khung thẻ ngay, nên

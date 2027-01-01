@@ -68,6 +68,12 @@ MAX_REPAIRS = 2            # số lần gửi lại danh sách lỗi cho Gemini 
 MAX_AUTO_TRIES = 2         # số lần tự viết thất bại tối đa mỗi ngày (bấm tay thì không giới hạn)
 MAX_MODELS = 8             # 1.13: số model viết chữ thử tối đa mỗi lượt (cả Flash-Lite, hạn mức riêng)
 TEXT_TIMEOUT = 240
+# 1.36.7 (góp ý "báo mới làm hơi lâu"; đo thật 01/01/2027: Hydrogen + Flash cùng nghẽn, riêng bước lập mạch truyện mất hơn 6
+# phút vì mỗi model chờ đủ 240 giây): bình thường một lượt Hydrogen ~10 giây, Flash ~90 giây → chờ vừa đủ rồi đổi model; đã
+# SLOW_TO_LITE model quá giờ thì thử Flash-Lite (vài giây một lượt) trước các model còn lại
+TIMEOUT_CLASS = {"h": 120, "f": 180, "l": 120}
+SLOW_TO_LITE = 2
+SLOW_KEEP = 3600.0          # nhớ model chậm 1 giờ cho báo viết kế tiếp (chỉ trong bộ nhớ)
 MISSING_SKIP = 3 * 86400    # 1.26.1: model Google còn liệt kê nhưng gọi thì 404 → bỏ qua 3 ngày
 TTS_TIMEOUT = 120
 # 1.31.5: hạn mức miễn phí giọng đọc (AI Studio của người dùng 16/11: Gemini 3.8 Flash TTS 3 lượt / phút, 10 / ngày; đã thấy
@@ -325,7 +331,7 @@ class Gemini:
                 "generationConfig": cfg}
         path = "/models/%s:generateContent" % urllib.parse.quote(model, safe="-._")
         try:
-            res = self._with_retry(lambda: self._request("POST", path, body, model=model))
+            res = self._with_retry(lambda: self._request("POST", path, body, timeout=text_timeout(model), model=model))
         except AIError as e:
             if e.kind == "schema" and "responseSchema" in cfg:
                 self.no_schema.add(model)        # model cũ / lạ: bỏ khuôn, vẫn yêu cầu JSON và tự kiểm tra
@@ -487,6 +493,21 @@ def model_class(name: str) -> str:
     """Nhóm của model: h = Gemini 4 Hydrogen, l = Flash-Lite, f = Flash, p = Pro / khác."""
     n = (name or "").lower()
     return "h" if "hydrogen" in n else "l" if "lite" in n else "f" if "flash" in n else "p"
+
+
+def text_timeout(name: str) -> float:
+    """1.36.7: thời gian chờ một lượt viết chữ theo nhóm model."""
+    return float(min(TEXT_TIMEOUT, TIMEOUT_CLASS.get(model_class(name), TEXT_TIMEOUT)))
+
+
+def slow_last(names: list[str], slow: Any) -> list[str]:
+    """1.31.5: model vừa quá thời gian chờ → thử sau cùng. 1.36.7: đã có SLOW_TO_LITE model như vậy (Google đang nghẽn) →
+    Flash-Lite lên trước, khỏi chờ thêm từng model Flash."""
+    slow = slow if isinstance(slow, (set, frozenset, list, tuple, dict)) else ()
+    fresh = [n for n in names if n not in slow]
+    if sum(1 for n in names if n in slow) >= SLOW_TO_LITE:
+        fresh.sort(key=lambda n: 0 if model_class(n) == "l" else 1)
+    return fresh + [n for n in names if n in slow]
 
 
 def role_order(names: list[str], role: str, client: "Gemini | None" = None, prefer: Any = None,
@@ -2750,8 +2771,7 @@ class Job:
                 raise AIError("Không thấy model Gemini nào viết được chữ.", "model")
         # 1.13: model đã chạy được (Thử khoá / số trước) trước; bỏ model hết hạn mức hôm nay; cả Flash-Lite
         names = role_order(self.models, role, self.c, [self.model_role.get(role), self.opts.get("prefer")])
-        slow = getattr(self.c, "slow", set())      # 1.31.5: model vừa quá thời gian chờ → các bước sau thử nó sau cùng
-        names = [n for n in names if n not in slow] + [n for n in names if n in slow]
+        names = slow_last(names, getattr(self.c, "slow", set()))
         if not names:
             raise AIError("Mọi model Gemini của khoá này đã hết hạn mức miễn phí hôm nay, thử lại ngày mai.", "quota",
                           daily=True)
@@ -2766,7 +2786,10 @@ class Job:
              thinking: str | None = None, role: str = "viet") -> Any:
         last: AIError | None = None
         real: AIError | None = None       # 1.26.1: lỗi cuối không phải "model không còn" (lý do thật khi mọi model hỏng)
-        for name in self._models(role):
+        every = self._models(role)
+        names = list(every)
+        while names:
+            name = names.pop(0)
             try:
                 text = self.c.generate(name, system, prompt, schema, temperature, thinking=thinking)
                 self.model = name
@@ -2779,6 +2802,8 @@ class Job:
                 last = e
                 if getattr(e, "slow", False) and isinstance(getattr(self.c, "slow", None), set):
                     self.c.slow.add(name)       # 1.31.5: các bước sau của lần chạy này thử model này sau cùng
+                    # 1.36.7: nghẽn nhiều model → Flash-Lite lên trước các model chưa thử
+                    names = [n for n in slow_last(every, self.c.slow) if n in names]
                 if e.kind != "model":
                     real = e
                 if e.kind == "model" and not self.opts.get("model"):
@@ -3235,9 +3260,23 @@ def _plausible(pcm: bytes, rate: int, text: str) -> bool:
     return 0.3 <= dur <= 1.2 * kana_len + 3
 
 
+def dictation_speech(base: str, date: str) -> list[str]:
+    """1.36.7: chữ sẽ đọc của các câu chép trong số báo (để không nhờ Gemini đọc hai lần cùng một câu)."""
+    raw = _read(issue_path(base, date), {})
+    raw = raw if isinstance(raw, dict) else {}
+    lang = raw.get("ngon_ngu") if raw.get("ngon_ngu") in ("en", "vi", "zh", "ko", "de", "fr") else "ja"
+    rows = raw.get("chinh_ta") if isinstance(raw.get("chinh_ta"), list) else []
+    return [s for s in (tts_text(c.get("cau", ""), lang) for c in rows[:4] if isinstance(c, dict)) if s]
+
+
 def make_audio(client: Gemini, base: str, date: str, mode: str, voice: str, model: str = "",
-               progress: Callable[[str], None] | None = None) -> dict[str, Any]:
+               progress: Callable[[str], None] | None = None,
+               ready: Callable[[str], tuple[str, str | None] | None] | None = None,
+               on_dict: Callable[[], None] | None = None) -> dict[str, Any]:
     """Tạo các file giọng đọc còn thiếu. Hết hạn mức thì dừng, lần sau làm tiếp phần còn lại.
+
+    1.36.7: `ready(chữ)` → (file, file chậm) đã có sẵn trong kho giọng (người dùng mở số báo trước khi tới lượt làm giọng
+    đọc) thì chép lại, không gọi Gemini nữa; `on_dict()` gọi sau mỗi câu chép làm xong để số báo đang mở nghe được ngay.
 
     Cả số dùng một model TTS (model đã dùng cho số này được ưu tiên) để giọng không đổi giữa chừng."""
     progress = progress or (lambda msg: None)
@@ -3279,6 +3318,13 @@ def make_audio(client: Gemini, base: str, date: str, mode: str, voice: str, mode
         speech = tts_text(text, raw.get("ngon_ngu") if raw.get("ngon_ngu") in ("en", "vi", "zh", "ko", "de", "fr") else "ja")
         if not speech:
             continue
+        have = ready(speech) if ready is not None and kind == "ct" else None
+        if have and _copy_voice(meta, folder, i, have):
+            out["made"] += 1
+            _write_json(meta_path, meta)
+            if on_dict is not None:
+                on_dict()
+            continue
         done_api += 1
         progress("Đang tạo giọng đọc %d/%d…" % (done_api, len(api)))
         if names is None:
@@ -3311,8 +3357,27 @@ def make_audio(client: Gemini, base: str, date: str, mode: str, voice: str, mode
             meta["bai"][i][j] = rel
         out["made"] += 1
         _write_json(meta_path, meta)
+        if kind == "ct" and on_dict is not None:
+            on_dict()
     out["left"] = len(audio_todo(base, date, mode))
     return out
+
+
+def _copy_voice(meta: dict[str, Any], folder: str, i: int, have: tuple[str, str | None]) -> bool:
+    """Chép giọng có sẵn trong kho thành audio/ct_<i>.wav (+ bản chậm) của số báo."""
+    cur = _ct_meta(meta, i)
+    rel, slow = "audio/ct_%d.wav" % (i + 1), "audio/ct_%d_cham.wav" % (i + 1)
+    try:
+        os.makedirs(os.path.join(folder, "audio"), exist_ok=True)
+        shutil.copyfile(have[0], os.path.join(folder, rel))
+        cur["thuong"] = rel
+        if have[1]:
+            shutil.copyfile(have[1], os.path.join(folder, slow))
+            cur["cham"] = slow
+            cur.pop("bo_cham", None)
+    except OSError:
+        return False
+    return True
 
 
 # ---------------------------------------------------------------------------
@@ -3336,8 +3401,10 @@ def cached_voice(base: str, speech: str, voice: str) -> tuple[str, str | None] |
 
 
 def make_voices(client: Gemini, base: str, speeches: list[str], voice: str, model: str = "",
-                progress: Callable[[str], None] | None = None, limit: int = 8) -> dict[str, Any]:
-    """Tạo giọng đọc (bản thường qua Gemini, bản chậm tại máy) cho các câu chưa có trong kho."""
+                progress: Callable[[str], None] | None = None, limit: int = 8,
+                on_each: Callable[[], None] | None = None) -> dict[str, Any]:
+    """Tạo giọng đọc (bản thường qua Gemini, bản chậm tại máy) cho các câu chưa có trong kho. 1.36.7: on_each() sau mỗi
+    câu làm xong (các lượt đọc cách nhau ≥ 21 giây — câu nào xong thì nghe được ngay, không đợi cả loạt)."""
     progress = progress or (lambda msg: None)
     voice = voice if voice in VOICES else VOICES[0]
     todo = [s for s in dict.fromkeys(speeches) if s and not cached_voice(base, s, voice)][:limit]
@@ -3362,6 +3429,8 @@ def make_voices(client: Gemini, base: str, speeches: list[str], voice: str, mode
         _wav(p, pcm, rate)
         make_slow(p, p[:-4] + "_cham.wav")
         out["made"] += 1
+        if on_each is not None and n + 1 < len(todo):
+            on_each()
     out["left"] = len([s for s in todo if not cached_voice(base, s, voice)])
     prune_voices(base)
     return out

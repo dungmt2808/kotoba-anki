@@ -104,6 +104,9 @@ LANG_NAME = {"ja": "tiếng Nhật", "en": "tiếng Anh", "vi": "tiếng Việt"
              "fr": "tiếng Pháp",
              "other": "ngôn ngữ khác"}
 _ai: dict[str, Any] = {"running": False, "testing": False, "msg": "", "lang": "ja", "why": "",
+                       # 1.36.7: giong = số báo vừa viết xong đang chờ làm giọng đọc [(báo, ngày, hồ sơ)]; cau = câu chép mà việc
+                       # giọng đọc đang chạy sẽ đọc; slow = model Gemini vừa quá giờ → lúc nào
+                       "giong": [], "cau": set(), "slow": {}, "job": "",
                        "key_gen": 0}    # 1.31.1 (F07): tăng mỗi lần xoá khoá — kết quả thử khoá cũ không lưu lại khoá
 _libraries: dict[str, paper.Library] = {}
 _dict_possible = False   # deck đang xem có câu / từ để chép chính tả không (cập nhật ở refresh)
@@ -569,6 +572,13 @@ def ai_waiting(cfg: dict[str, Any] | None = None) -> list[str]:
 # mai"). Trước: bỏ tick báo đang viết → Gemini vẫn viết xong (tốn lượt, gói báo vẫn tính) mà báo đó không còn hiện; tick
 # báo mới → chờ "Bắt đầu viết" (bấm là viết thêm một số ngay trong ngày).
 BUSY_MSG = "Gemini đang viết báo — xong mới đổi được."
+BUSY_VOICE_MSG = "Gemini đang làm giọng đọc — xong mới đổi được."       # 1.36.7: chữ đã về, còn giọng đọc
+
+
+def _busy_msg() -> str:
+    return BUSY_VOICE_MSG if _ai["job"] == "giong" else BUSY_MSG
+
+
 SYNC_MSG = "Anki đang đồng bộ — xong rồi bấm lại nhé."
 
 
@@ -661,7 +671,7 @@ def paper_summary(dialog: Any = None, **extra: Any) -> dict[str, Any]:
     lang = paper_lang(dialog)
     s.update(enabled=enabled, unread=len(unread), latest=max(unread) if unread else None, lang=lang)
     s["source"] = paper_source() if lang == "ja" else ("gemini" if _library(lang) is not None else "")
-    s["ai_busy"] = bool(_ai["running"])
+    s["ai_busy"] = bool(_ai["running"]) and _ai["job"] != "giong"      # 1.36.7: làm giọng đọc thì báo đã về rồi
     # 1.25.1: có gì để chép chính tả không (câu báo Nhật / Anh, câu / từ có audio của deck) — chỉ đọc báo tiếng Việt
     # thì thẻ Hôm nay không ghi "Chép 0/5"
     try:
@@ -833,7 +843,9 @@ def voice_start(speeches: list[str], after: Any = None) -> bool:
     cfg = config()
     o = _ai_opts(cfg)
     key = ai.clean_key(cfg.get("gemini_key"))
-    todo = [s for s in dict.fromkeys(speeches) if s and s not in _voice_job["tried"]][:8]
+    # 1.36.7: câu mà việc giọng đọc của số báo đang làm → không nhờ Gemini đọc lần nữa (hạn mức 10 lượt / ngày)
+    coming = _ai["cau"] if _ai["running"] else set()
+    todo = [s for s in dict.fromkeys(speeches) if s and s not in _voice_job["tried"] and s not in coming][:8]
     if not key or o["dict_voice"] != "auto" or not todo:
         return False
     try:
@@ -844,12 +856,21 @@ def voice_start(speeches: list[str], after: Any = None) -> bool:
     st = ai.load_status(base)
     if st.get("voice_fail_day") == ai_today():
         return False
-    client = ai.Gemini(key, exhausted=_shared_exhausted())
+    client = _gemini(key)
     _voice_job["running"] = True
     _voice_job["tried"].update(todo)
 
     def task() -> dict[str, Any]:
-        return ai.make_voices(client, base, todo, o["voice"], o["tts_model"])
+        return ai.make_voices(client, base, todo, o["voice"], o["tts_model"], on_each=each if after is not None else None)
+
+    def each() -> None:               # 1.36.7: xong câu nào hiện câu đó (đang đồng bộ thì đợi lần gọi cuối)
+        mw.taskman.run_on_main(lambda: None if _sync_hold() else show())
+
+    def show() -> None:
+        try:
+            after()
+        except Exception as err:
+            _warn("sau khi tạo giọng đọc", err)
 
     def done(fut: Any) -> None:
         _voice_job["running"] = False
@@ -865,10 +886,8 @@ def voice_start(speeches: list[str], after: Any = None) -> bool:
             st2["voice_error"] = str(res["error"])[:200]
         ai.save_status(base, st2)
         if after is not None:
-            try:
-                after()
-            except Exception as err:
-                _warn("sau khi tạo giọng đọc", err)
+            show()
+        _ai_audio_next()          # 1.36.7: giọng đọc của số báo vừa viết chờ việc này xong
 
     _bg(task, done)
     return True
@@ -1462,7 +1481,7 @@ def story_view() -> dict[str, Any]:
 def story_restart() -> dict[str, Any]:
     """Cất bộ nhớ truyện chung (user_files/bao_chung → truyen_cu/<ngày>_<n>/); số báo / xu / gói báo / tiến độ giữ nguyên."""
     if ai_busy():
-        return {"flash": BUSY_MSG, "ok": False}
+        return {"flash": _busy_msg(), "ok": False}
     today = ai_today()
     try:
         ai.ensure_dir(AI_DIR_SHARED)
@@ -1491,7 +1510,7 @@ def _story_export() -> None:
 
 def story_restart_undo() -> dict[str, Any]:
     if ai_busy():
-        return {"flash": BUSY_MSG, "ok": False}
+        return {"flash": _busy_msg(), "ok": False}
     try:
         ok = story_core.undo_restart(AI_DIR_SHARED)
     except OSError as err:
@@ -1538,6 +1557,7 @@ def ai_view(extra: dict[str, Any] | None = None, lang: str | None = None) -> dic
             "has_tts": any(v["tts"] for v in langs.values()),
             "running": bool(_ai["running"]), "run_lang": _ai.get("lang", "ja"), "testing": bool(_ai["testing"]),
             "busy": ai_busy(),        # 1.33.2: đang viết báo → khoá các lựa chọn của báo (xem BUSY_MSG)
+            "job": _ai["job"],        # 1.36.7: "viet" / "giong" (chữ đã về, đang làm giọng đọc)
             "truyen": story_view(),   # 1.35.2: kỳ truyện đang tới, Bắt đầu truyện mới / Lấy lại truyện cũ
             # báo chờ viết sau báo đang viết (chỉ khi đang viết — hàng chờ sót lại không hiện)
             "queue": [x for x in (_ai.get("queue") or []) if x in PAPER_LANGS] if _ai["running"] else [],
@@ -1596,6 +1616,23 @@ def _shared_exhausted(*bases: str) -> dict[str, float]:
             if isinstance(k, str) and isinstance(v, (int, float)):
                 out[k] = max(out.get(k, 0), float(v))
     return out
+
+
+def _gemini(key: str) -> Any:
+    """Client Gemini cho một việc nền: nhớ model hết hạn mức, và (1.36.7) model vừa quá thời gian chờ trong 1 giờ qua —
+    báo thứ hai / lượt sau không chờ lại model đang nghẽn."""
+    client = ai.Gemini(key, exhausted=_shared_exhausted())
+    now = time.time()
+    client.slow.update(m for m, t in list(_ai["slow"].items()) if 0 <= now - t < ai.SLOW_KEEP)
+    return client
+
+
+def _gemini_slow(client: Any) -> None:
+    """Ghi lại model vừa quá giờ (model đã ghi trước đó giữ giờ cũ: hết 1 giờ thì thử lại)."""
+    now = time.time()
+    for m in getattr(client, "slow", None) or ():
+        if not 0 <= now - _ai["slow"].get(m, -1e12) < ai.SLOW_KEEP:
+            _ai["slow"][m] = now
 
 
 def ai_test_key(key: str) -> None:
@@ -1785,7 +1822,7 @@ def _ai_progress(msg: str) -> None:
     _ai["msg"] = msg
     if _dialog is not None:
         try:
-            _dialog._js("aiProgress", {"msg": msg})
+            _dialog._js("aiProgress", {"msg": msg, "job": _ai["job"]})
         except Exception:
             pass
 
@@ -1794,7 +1831,7 @@ def ai_start(reason: str, dialog: Any = None, lang: str = "ja") -> bool:
     """Viết số hôm nay của báo `lang` (và / hoặc tạo giọng đọc còn thiếu) trong luồng nền.
 
     reason: "auto" (mở vườn / mở hồ sơ: có giới hạn số lần mỗi ngày), "manual" (bấm Viết số hôm nay),
-    "audio" (bấm Tạo giọng đọc). Trả về True nếu đã bắt đầu một việc (không thì lý do ở _ai["why"]).
+    "audio" (bấm Tạo giọng đọc), "giong" (1.36.7: số báo vừa viết xong → làm giọng đọc nối tiếp). Trả về True nếu đã bắt đầu một việc (không thì lý do ở _ai["why"]).
     1.19.1: ngôn ngữ do người gọi chọn (ai_start_all chạy lần lượt các báo đã tick), không theo deck đang xem.
     """
     _ai["why"] = ""
@@ -1834,7 +1871,7 @@ def ai_start(reason: str, dialog: Any = None, lang: str = "ja") -> bool:
             return False
         if has and (not need_audio or int(st.get("audio_tries") or 0) >= 2):
             return False
-    elif reason == "audio" and not need_audio:
+    elif reason in ("audio", "giong") and not need_audio:
         return False
     elif reason == "manual" and has and not need_audio:
         return False
@@ -1879,11 +1916,11 @@ def ai_start(reason: str, dialog: Any = None, lang: str = "ja") -> bool:
             _warn("truyện chung (Claude Code)", err)
         st["tries"] = int(st.get("tries") or 0) + 1
         st["scope"] = ai.describe_scope(scope)
-    else:
+    elif reason != "giong":         # 1.36.7: lượt nối ngay sau khi viết không tính là "thử lại"
         st["audio_tries"] = int(st.get("audio_tries") or 0) + 1
     st["last_try"] = time.time()
     ai.save_status(base, st)
-    client = ai.Gemini(key, exhausted=_shared_exhausted())
+    client = _gemini(key)
     voice = o["voice_en"] if lang in ("en", "zh", "ko", "de", "fr") else o["voice"]
     claude_story = _claude_story_dir(cfg)
 
@@ -1910,19 +1947,28 @@ def ai_start(reason: str, dialog: Any = None, lang: str = "ja") -> bool:
                 ai.export_story_for_claude(AI_DIR_SHARED, claude_story)
             except Exception as err:      # noqa: BLE001
                 res["export_err"] = str(err)[:200]
-        if res.get("ok") and o["audio"] != "tat" and lang != "vi":      # 1.25.1: báo tiếng Việt không có giọng đọc
+            return res            # 1.36.7: báo về ngay, giọng đọc là việc kế tiếp (_ai_audio_next)
+        if o["audio"] != "tat" and lang != "vi":      # 1.25.1: báo tiếng Việt không có giọng đọc
             try:
-                res["audio"] = ai.make_audio(client, base, date, o["audio"], voice, o["tts_model"], progress)
+                res["audio"] = ai.make_audio(client, base, date, o["audio"], voice, o["tts_model"], progress, ready, on_dict)
             except ai.AIError as err:
                 res["audio"] = {"made": 0, "error": str(err)}
         return res
 
-    _ai.update(running=True, msg="Đang chuẩn bị…", lang=lang)
+    def ready(speech: str) -> Any:
+        """Giọng đã có trong kho (mở số báo lúc chưa tới lượt làm giọng đọc thì câu chép được làm ở đó trước)."""
+        return ai.cached_voice(AI_DIR, speech, voice) or ai.cached_voice(AI_DIR, speech, o["voice"])
+
+    def on_dict() -> None:
+        mw.taskman.run_on_main(lambda: _ai_voice_made(lang, date))
+
+    _ai.update(running=True, msg="Đang chuẩn bị…", lang=lang, job="giong" if has else "viet",
+               cau=set(ai.dictation_speech(base, date)) if has else set())
     owner = _owner_now()      # 1.28 (audit 12/11 F09): việc nền gắn với hồ sơ bắt đầu viết
-    _bg(task, lambda fut: _ai_done(fut, base, date, client, owner))
+    _bg(task, lambda fut: _ai_done(fut, base, date, client, owner, lang, reason))
     _ai_push()
     if _dialog is not None:
-        _dialog._js("paperSummary", paper_summary(_dialog, ai_busy=True))
+        _dialog._js("paperSummary", paper_summary(_dialog, ai_busy=not has))
     return True
 
 
@@ -1955,6 +2001,33 @@ def _ai_queue_next() -> bool:
             return True
     _ai["queue"] = []
     return False
+
+
+def _ai_audio_next() -> bool:
+    """1.36.7: làm giọng đọc cho số báo vừa viết xong. Chờ hết lượt viết của các báo đã chọn (chữ trước, giọng sau) và chờ
+    việc đọc câu chép đang chạy (hai việc cùng đọc một câu thì tốn hạn mức). Đổi hồ sơ / sang ngày / đang đồng bộ thì bỏ:
+    lần tự kiểm sau (mở vườn) làm tiếp phần còn thiếu như trước."""
+    while _ai["giong"] and not _ai["running"] and not _ai["testing"] and not _voice_job["running"]:
+        lang, date, owner = _ai["giong"].pop(0)
+        if not _col_ready() or _sync_hold() or owner != _owner_now() or date != ai_today():
+            continue
+        try:
+            if ai_start("giong", None, lang):
+                return True
+        except Exception as err:
+            _warn("giọng đọc của báo (%s)" % lang, err)
+    return False
+
+
+def _ai_voice_made(lang: str, date: str) -> None:
+    """Một câu chép của số báo hôm nay vừa có giọng đọc → số đang mở nghe được ngay."""
+    if _dialog is None or _sync_hold():
+        return
+    try:
+        if paper_lang(_dialog) == lang and (lang != "ja" or getattr(_dialog, "_open_src", "") in ("", "gemini")):
+            _dialog._reissue(date)
+    except Exception as err:
+        _warn("vẽ lại số báo khi có giọng đọc", err)
 
 
 def _owner_now() -> str:
@@ -2024,8 +2097,10 @@ def sub_pending_settle() -> int:
 
 
 @_after_sync
-def _ai_done(fut: Any, base: str, date: str, client: Any = None, owner: str | None = None) -> None:
-    _ai.update(running=False, msg="")
+def _ai_done(fut: Any, base: str, date: str, client: Any = None, owner: str | None = None, lang: str = "",
+             reason: str = "") -> None:
+    _ai.update(running=False, msg="", job="", cau=set())
+    _gemini_slow(client)
     try:
         res = fut.result()
     except Exception as err:
@@ -2069,6 +2144,10 @@ def _ai_done(fut: Any, base: str, date: str, client: Any = None, owner: str | No
         msg = ""
     else:
         msg = "✗ Gemini chưa viết được báo%s: " % lname + str(res.get("error") or "")
+    if reason == "giong":
+        msg = ""                  # 1.36.7: đã báo "số … đã về hòm thư"; giọng đọc xong thì nút ▶ tự hiện, không báo thêm
+    if res.get("ok") and not res.get("audio_only") and lang and not moved:
+        _ai["giong"] = [x for x in _ai["giong"] if x[0] != lang] + [(lang, date, owner)]
     if moved:
         msg = ""                  # việc của hồ sơ khác: không báo trong vườn / thanh Anki của hồ sơ này
     # 1.33: "Bắt đầu viết" → viết tiếp báo đã chọn còn lại (trước: báo sau chỉ viết khi bật Tự viết). Báo này lỗi (hết
@@ -2089,6 +2168,10 @@ def _ai_done(fut: Any, base: str, date: str, client: Any = None, owner: str | No
         _ai_push({"flash": msg, "ok": bool(res.get("ok"))} if msg else None)
         if msg:     # 1.20: thông báo dài, vào hàng chờ (không bị "Gemini đã sửa bài…" thay mất và ngược lại)
             _dialog._js("notice", {"msg": msg, "ms": 8000})
+        if res.get("audio_only"):           # 1.36.7: số báo / lượt chép đang mở có nút ▶ mới, hoặc thôi chờ
+            _ai_voice_made(lang, date)
+            if getattr(_dialog, "_dict_wait", False):
+                _dialog._dict_open()
     else:
         if msg and config().get("show_tooltips", True):
             tooltip("ことば畑: " + msg, period=6000)
@@ -2098,6 +2181,7 @@ def _ai_done(fut: Any, base: str, date: str, client: Any = None, owner: str | No
             ai_start_all("auto")
         except Exception as err:
             _warn("Gemini (báo kế tiếp)", err)
+    _ai_audio_next()
 
 
 # ---------------------------------------------------------------------------
@@ -4201,15 +4285,18 @@ class GardenDialog(QDialog):
             raw_v = payload.get("v")
             variants = [v for v in (raw_v if isinstance(raw_v, list) else []) if isinstance(v, str)][:20]
             voice = _voice()
+            # 1.36.7: cách đọc của từ trong deck đang xem + cặp [chữ, kana đã gõ] từ bộ gõ → nhận kanji khi câu gốc viết kana
+            words = [(p["word"], p["reading"]) for p in self._plants or []
+                     if p.get("reading") and p.get("word") and p.get("kind", "vocab") == "vocab" and (p.get("lang") or "ja") == "ja"]
             if group == "paper" and action == "q" and lib is not None:
                 res = paper.answer_question(lib, st, str(payload.get("d")), int(payload.get("i")), int(payload.get("c")),
                                             voice)
             elif group == "paper" and action == "ct" and lib is not None:
                 res = paper.answer_issue_dictation(lib, st, str(payload.get("d")), int(payload.get("i")), variants,
-                                                   _today(), voice)
+                                                   _today(), voice, payload.get("k"), words)
             elif group == "dict" and action == "check":
                 res = paper.answer_daily(st, _today(), str(payload.get("id")), variants, lib, _note_item, voice,
-                                         _word_item)
+                                         _word_item, payload.get("k"), words)
             else:
                 return
         except paper.PaperError as err:
@@ -4266,7 +4353,7 @@ class GardenDialog(QDialog):
         refresh = False
         busy = ai_busy()
         if busy and (action in self.AI_LOCKED or (action == "key" and ai.clean_key(config().get("gemini_key")))):
-            self._js("aiStatus", ai_view({"flash": BUSY_MSG, "ok": False}))
+            self._js("aiStatus", ai_view({"flash": _busy_msg(), "ok": False}))
             return
         if action == "key":
             try:
@@ -4286,7 +4373,7 @@ class GardenDialog(QDialog):
             p = p if isinstance(p, dict) else {}
             if busy and any(k in p for k in self.AI_LOCKED_SET):
                 p = {k: v for k, v in p.items() if k not in self.AI_LOCKED_SET}
-                flash = {"flash": BUSY_MSG, "ok": False}
+                flash = {"flash": _busy_msg(), "ok": False}
             changes: dict[str, Any] = {}
             if isinstance(p.get("langs"), list):         # 1.19.1: ô tick "Báo muốn nhận"
                 cfg0 = config()
@@ -4401,7 +4488,7 @@ class GardenDialog(QDialog):
                                                      "Gemini đang bận, thử lại sau." if _ai["running"] else
                                                      "Chưa viết được: kiểm tra khoá và nguồn báo."), "ok": False}
             elif action == "audio" and not ai_start("audio", self, lang):
-                flash = {"flash": BUSY_MSG, "ok": False} if busy else {"flash": "Không còn giọng đọc nào cần tạo.", "ok": True}
+                flash = {"flash": _busy_msg(), "ok": False} if busy else {"flash": "Không còn giọng đọc nào cần tạo.", "ok": True}
         elif action == "sub":                             # 1.25.1: gói báo — mua / gia hạn, Tự gia hạn
             try:
                 p = json.loads(arg or "{}")
@@ -4485,7 +4572,8 @@ class GardenDialog(QDialog):
         view = paper.daily_view(st, lib, _note_item, voice, _word_item)
         pend = paper.daily_pending(st, lib, _note_item, voice, _word_item) if start_voice else []
         started = bool(pend) and voice_start(pend, lambda: self._dict_open(start_voice=False))
-        view["voicing"] = started or bool(_voice_job["running"])
+        view["voicing"] = started or bool(_voice_job["running"]) or (bool(pend) and _ai["job"] == "giong")
+        self._dict_wait = bool(view.get("pending")) and not started      # 1.36.7: chờ giọng đọc của số báo đang làm
         view["hint"] = self._dict_hint(voice, view)
         self._js("dictShow", view)
 

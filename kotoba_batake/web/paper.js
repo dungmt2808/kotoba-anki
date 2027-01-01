@@ -166,6 +166,38 @@ var GardenPaper = (function () {
     return out.slice(0, 20);
   }
 
+  // 1.36.7: bộ gõ tiếng Nhật đổi kana → kanji: nhớ cặp [chữ cuối cùng, kana đã gõ] để Python biết cách đọc của chữ vừa chọn
+  // (câu gốc viết ください mà gõ 下さい vẫn nhận). Ô đang ghép chữ thì chưa vẽ lại (holdDraw).
+  const KANA_RE = /^[\u3041-\u3096\u30a1-\u30fa\u30fc]+$/;
+  const HAN_RE = /[\u3400-\u9fff\uf900-\ufaff\u3005]/;
+  let composing = null, heldDraw = null;
+  function watchIme(inp) {
+    const got = [];
+    let kana = "";
+    inp.addEventListener("compositionstart", () => { kana = ""; composing = inp; });
+    inp.addEventListener("compositionupdate", (e) => { if (KANA_RE.test(e.data || "")) { kana = e.data; } });
+    inp.addEventListener("compositionend", (e) => {
+      const d = e.data || "";
+      if (kana && HAN_RE.test(d) && d.length <= 120) { got.push([d, kana]); if (got.length > 60) { got.shift(); } }
+      kana = "";
+      release(inp);
+    });
+    inp.addEventListener("blur", () => release(inp));
+    return function (text) { return got.filter((p) => text.indexOf(p[0]) >= 0).slice(-30); };
+  }
+  function release(inp) {
+    if (composing !== inp) { return; }
+    composing = null;
+    const f = heldDraw;
+    heldDraw = null;
+    if (f) { setTimeout(f, 0); }      // sau khi bộ gõ đã ghi chữ vào ô
+  }
+  function holdDraw(f) {
+    if (composing && document.contains(composing)) { heldDraw = f; return true; }
+    composing = null;
+    return false;
+  }
+
   let infoDefault = false;  // 1.23: ô thông tin đang là gợi ý mặc định (chưa bấm từ nào) → vẽ lại số báo thì cập nhật gợi ý
   function setInfo(nodeOrText, kind) {
     infoDefault = false;
@@ -186,9 +218,10 @@ var GardenPaper = (function () {
     fr: "tiếng Pháp", other: "ngôn ngữ khác" };
   function lvName(x) { return String(x || "").replace(/^(HSK|TOPIK)(\d)$/, "$1 $2"); }     // 1.33: HSK2 → HSK 2
   // 1.33.2: Gemini đang viết báo → khoá các lựa chọn làm đổi số đang viết (Python cũng từ chối); xong là mở lại
-  const BUSY = "Gemini đang viết báo — xong mới đổi được.";
+  const BUSY = "Gemini đang viết báo — xong mới đổi được.", BUSY_VOICE = "Gemini đang làm giọng đọc — xong mới đổi được.";
+  function busyMsg() { return aiView && aiView.gemini && aiView.gemini.job === "giong" ? BUSY_VOICE : BUSY; }      // 1.36.7
   function isBusy(v) { return !!(v && v.gemini && v.gemini.busy); }
-  function lock(e, busy) { if (e && busy) { e.disabled = true; e.title = BUSY; } return e; }
+  function lock(e, busy) { if (e && busy) { e.disabled = true; e.title = busyMsg(); } return e; }
   // 1.19.1: ngôn ngữ của báo đang đọc (nút chuyển ở Kệ báo; mở bảng thì Python chọn báo có số chưa đọc)
   function paperLang() {
     if (index && index.lang) { return index.lang; }
@@ -220,7 +253,7 @@ var GardenPaper = (function () {
     } else if (tab === "issue") { setInfo("Bấm từ gạch chân để tra nghĩa · gạch chấm: từ mới" + issueTip()); }
     else if (tab === "dict") {
       const dl = dictLang();
-      setInfo(dl === "ja" ? "Nghe rồi gõ lại câu (kana, kanji hoặc romaji) · Enter để kiểm tra."
+      setInfo(dl === "ja" ? "Nghe rồi gõ lại câu (kanji, kana hay romaji đều được) · Enter để kiểm tra."
         : dl === "zh" ? "Nghe rồi gõ lại bằng chữ Hán · Enter để kiểm tra."
           : dl === "ko" ? "Nghe rồi gõ lại bằng chữ Hàn · Enter để kiểm tra."
             : dl === "de" ? "Nghe rồi gõ lại câu (ä gõ ae, ß gõ ss cũng được) · Enter để kiểm tra."
@@ -431,7 +464,7 @@ var GardenPaper = (function () {
       const busyNow = (s && s.ai_busy) || (index && index.ai_busy) || (aiView && aiView.gemini.running && aiView.gemini.run_lang === paperLang());
       box.appendChild(el("div", "kb-p-empty-h", busyNow ? "Gemini đang viết số đầu tiên" + (ln ? " (" + ln.trim() + ")" : "") + "…"
         : "Chưa có số báo " + ln + "nào"));
-      if (busyNow) { box.appendChild(el("p", null, "Khoảng 1–2 phút. Xong sẽ về hòm thư.")); }
+      if (busyNow) { box.appendChild(el("p", null, "Thường vài phút. Xong sẽ về hòm thư.")); }
       else { acts.appendChild(btn("kb-p-go kb-ai-main", "Viết số hôm nay", () => { H.send("ai:write:" + JSON.stringify({ lang: paperLang() })); setTab("src"); })); }
     } else {
       box.appendChild(el("div", "kb-p-empty-h", "Chưa có số báo nào"));
@@ -551,7 +584,7 @@ var GardenPaper = (function () {
     box.appendChild(s2);
     const s3 = el("div", "kb-ai-step");
     s3.appendChild(el("b", "kb-ai-n", "3"));
-    s3.appendChild(el("div", "kb-ai-st", "Khoá đúng thì số đầu tiên về sau 1–2 phút."));
+    s3.appendChild(el("div", "kb-ai-st", "Khoá đúng thì số đầu tiên về sau vài phút."));
     box.appendChild(s3);
     setTimeout(() => { try { if (document.activeElement === document.body) { inp.focus(); } } catch (e) { /* bỏ qua */ } }, 30);
     return box;
@@ -575,7 +608,7 @@ var GardenPaper = (function () {
       cb.checked = on.indexOf(x[0]) >= 0;
       const none = !((v.decks || {})[x[0]] || []).length;
       const full = x[0] !== "vi" && !cb.checked && learnOn.length >= 2;
-      if (busy) { cb.disabled = true; lab.classList.add("is-off"); lab.title = BUSY; }
+      if (busy) { cb.disabled = true; lab.classList.add("is-off"); lab.title = busyMsg(); }
       else if (full) { cb.disabled = true; lab.classList.add("is-off"); lab.title = "Tối đa 2 báo: bỏ tick một báo trước"; }
       else if (x[0] === "vi") { lab.title = "Cho người không học ngoại ngữ: truyện + tin làng bằng tiếng Việt (thay cho các báo kia)"; }
       else if (none) { lab.title = "Chưa có deck " + LANG_NAME[x[0]] + ": báo viết theo trình độ"; }
@@ -593,7 +626,7 @@ var GardenPaper = (function () {
       lab.appendChild(document.createTextNode(" " + x[1]));
       val.appendChild(lab);
     });
-    if (busy) { val.appendChild(el("span", "kb-ai-hint kb-ai-busyhint", BUSY)); }
+    if (busy) { val.appendChild(el("span", "kb-ai-hint kb-ai-busyhint", busyMsg())); }
     else if (!on.length) { val.appendChild(el("span", "kb-ai-hint", "chưa chọn báo nào")); }
     else if (on.length > 1) { val.appendChild(el("span", "kb-ai-hint", "hai báo cùng kể một chuyện")); }
     else { val.appendChild(el("span", "kb-ai-hint", "tối đa 2 báo")); }
@@ -826,7 +859,8 @@ var GardenPaper = (function () {
       box.appendChild(rows);
       return box;
     }
-    if (L.running) {
+    const voicing = !!L.running && g.job === "giong" && !!L.today;      // 1.36.7: báo đã về, đang làm giọng đọc
+    if (L.running && !voicing) {
       const val = aiRow(rows, "Hôm nay", "[i:hourglass] " + (g.msg || "Đang viết…"), null, "is-busy");
       val.id = "kb-ai-busy";
     } else if (L.later) {                    // 1.33.2: thêm sau khi hôm nay đã viết xong báo khác
@@ -841,9 +875,10 @@ var GardenPaper = (function () {
       val.appendChild(t);
       aiRow(rows, "Hôm nay", val, [
         btn("kb-ai-main", "Đọc", () => readNow(lang, L.today.date)),
-        L.today.audio_left && g.audio !== "tat" ? lock(btn("", "Tạo giọng đọc (" + L.today.audio_left + ")", () => {
+        L.today.audio_left && g.audio !== "tat" && !voicing ? lock(btn("", "Tạo giọng đọc (" + L.today.audio_left + ")", () => {
           aiFlash = null; H.send("ai:audio:" + JSON.stringify({ lang: lang }));
         }), busy) : null]);
+      if (voicing) { aiRow(rows, "Giọng đọc", "[i:hourglass] " + (g.msg || "Đang làm…"), null, "is-busy").id = "kb-ai-busy"; }
     } else if ((g.waiting || []).indexOf(lang) >= 0 && !L.error) {   // 1.22.3 / 1.22.4: chờ bấm "Bắt đầu viết"
       aiRow(rows, "Hôm nay", "chờ bấm “Bắt đầu viết” bên dưới");
     } else if (L.sub_off && v.sub && !v.sub.active) {                 // 1.25.1: gói báo hết hạn
@@ -905,7 +940,7 @@ var GardenPaper = (function () {
     go.disabled = !langs.length || busy;
     box.appendChild(go);
     box.appendChild(el("span", "kb-ai-hint", busy ? "Gemini đang viết báo khác, xong thì bấm được" :
-      "Mỗi báo 1–2 phút, chạy nền · từ mai tự viết khi mở Anki" + (g.auto ? "" : " (đang tắt)")));
+      "Mỗi báo vài phút, chạy nền · từ mai tự viết khi mở Anki" + (g.auto ? "" : " (đang tắt)")));
     return box;
   }
   // 1.25.1: Gói báo — mua bằng xu (1 tuần 100 xu / 1 tháng 300 xu), lần đầu tặng 7 ngày, Tự gia hạn.
@@ -1165,6 +1200,7 @@ var GardenPaper = (function () {
     if (!aiView || !p) { return; }
     aiView.gemini.running = true;
     aiView.gemini.msg = p.msg || "";
+    if (p.job) { aiView.gemini.job = p.job; }
     const L = (aiView.gemini.langs || {})[aiView.gemini.run_lang];
     if (L) { L.running = true; }
     const b = document.getElementById("kb-ai-busy");
@@ -1215,9 +1251,78 @@ var GardenPaper = (function () {
   function refOf(v) { return (v && (v.ref || v.date)) || ""; }
   function isRef(want, v) { return want === refOf(v) || (want.indexOf("@") < 0 && want === v.date && (!v.src || v.src === (index && index.source) || !index)); }
   function onIssue(v) {
+    const same = issue && refOf(issue) === refOf(v);
     issue = v;
     wantDate = refOf(v);
-    if (isOpen && tab === "issue") { drawIssue(); }
+    if (isOpen && tab === "issue") { showIssue(same); }
+  }
+  // 1.36.7: số đang đọc được gửi lại (giọng đọc vừa xong, bản dịch vừa về). Chỉ có thêm giọng đọc → gắn nút ▶ / ô chép vào
+  // đúng chỗ, không vẽ lại cả số (trước: mất chữ đang gõ, đóng bản dịch đang mở). Khác phần khác → vẽ lại, giữ chữ đang gõ.
+  function showIssue(same) {
+    if (!same) { heldDraw = null; drawIssue(); return; }
+    if (patchIssue(issue) || holdDraw(() => { if (isOpen && tab === "issue" && issue) { showIssue(true); } })) { return; }
+    keepTyped(drawIssue);
+  }
+  function issueShape(v) {       // mọi thứ vẽ lên trang trừ giọng đọc và kết quả luyện tập (trang đã tự cập nhật)
+    return JSON.stringify([refOf(v), v.bai.map((b) => [b.tieu_de, b.doan, b.dich]), v.tu, v.cau_hoi.map((q) => [q.hoi, q.chon]),
+      v.chinh_ta.length, v.mau, v.has_dich, v.can_dich, v.dich_busy, v.fb, v.fb_ok]);
+  }
+  let drawnShape = "";
+  function patchIssue(v) {
+    const st = stage(), mast = st.querySelector(".kb-p-mast");
+    if (!mast || mast.getAttribute("data-ref") !== refOf(v) || drawnShape !== issueShape(v)) { return false; }
+    const arts = st.querySelectorAll(".kb-p-art");
+    v.bai.forEach((b, i) => {
+      const paras = arts[i] ? arts[i].querySelectorAll(".kb-p-text") : [];
+      b.doan.forEach((_p, j) => {
+        if (b.audio && b.audio[j] && paras[j] && !paras[j].querySelector(".kb-p-play:not(.kb-p-dbtn)")) {
+          paras[j].insertBefore(bodyPlay(v, i, j), paras[j].querySelector(".kb-p-dbtn"));
+        }
+      });
+    });
+    patchRows(st, v.chinh_ta, (c, i) => String(i), (c, i) => drawDictRow(c, i, { d: refOf(v), k: "ct", i: i }, "Chép câu " + (i + 1)));
+    const cr = st.querySelector(".kb-p-credit");
+    if (cr) { cr.textContent = creditText(v); }
+    updateCoins(v.coins);
+    if (infoDefault) { defaultInfo(); }
+    return true;
+  }
+  // Dòng chép chưa có ô gõ (đang chờ giọng đọc) mà nay nghe được / thôi chờ → thay đúng dòng đó
+  function patchRows(box, items, idOf, draw) {
+    const rows = {};
+    Array.prototype.forEach.call(box.querySelectorAll(".kb-p-ct"), (r) => { rows[r.getAttribute("data-ct")] = r; });
+    items.forEach((c, i) => {
+      const r = rows[idOf(c, i)];
+      if (r && !r.querySelector(".kb-p-in") && (c.audio || c.done || !c.pending === !!r.querySelector(".is-wait"))) {
+        r.parentNode.replaceChild(draw(c, i), r);
+      }
+    });
+  }
+  // Vẽ lại cả trang mà giữ chữ đang gõ, lời chấm, con trỏ và chỗ đang cuộn
+  function keepTyped(draw) {
+    const st = stage(), old = {}, top = st.scrollTop, act = document.activeElement;
+    Array.prototype.forEach.call(st.querySelectorAll(".kb-p-ct"), (r) => {
+      const inp = r.querySelector(".kb-p-in");
+      if (inp && (inp.value || inp === act)) {
+        old[r.getAttribute("data-ct")] = { v: inp.value, f: inp === act, a: inp.selectionStart, b: inp.selectionEnd,
+          fb: r.querySelector(".kb-p-fb"), ans: r.querySelector(".kb-p-ans") };
+      }
+    });
+    draw();
+    Array.prototype.forEach.call(st.querySelectorAll(".kb-p-ct"), (r) => {
+      const o = old[r.getAttribute("data-ct")], inp = r.querySelector(".kb-p-in");
+      if (!o || !inp) { return; }
+      inp.value = o.v;
+      if (o.fb && o.fb.textContent) {
+        const fb = r.querySelector(".kb-p-fb"), ans = r.querySelector(".kb-p-ans");
+        fb.className = o.fb.className;
+        fb.textContent = o.fb.textContent;
+        ans.textContent = "";
+        while (o.ans.firstChild) { ans.appendChild(o.ans.firstChild); }
+      }
+      if (o.f) { try { inp.focus({ preventScroll: true }); inp.setSelectionRange(o.a, o.b); } catch (e) { /* bỏ qua */ } }
+    });
+    st.scrollTop = top;
   }
 
   function playBtn(label, payload, title) {
@@ -1229,12 +1334,20 @@ var GardenPaper = (function () {
     return b;
   }
 
+  function bodyPlay(v, i, j) { return playBtn("▶", { d: refOf(v), k: "bai", i: i, j: j }, "Nghe đoạn này"); }
+  function creditText(v) {
+    return (v.credit ? "Giọng đọc: " + v.credit + ". " : "") + (v.voice_note ? v.voice_note + " " : "") +
+      "Báo do " + (v.may_viet || "Claude") + " viết tự động" + (v.lang === "vi" ? "." : ", có thể còn chỗ chưa tự nhiên.");
+  }
+
   function drawIssue() {
     const v = issue, st = stage();
     const en = v.lang === "en", vi = v.lang === "vi", lg = MAST[v.lang] ? v.lang : "ja";   // 1.19 / 1.25.1 / 1.33 (zh / ko)
     st.textContent = "";
     furiButton();
     const mast = el("div", "kb-p-mast");
+    mast.setAttribute("data-ref", refOf(v));
+    drawnShape = issueShape(v);
     // 1.35.5: tên báo chữ Latin (Anh / Việt / Đức / Pháp) cùng một kiểu chữ — trước đây Der Wortgarten / Le Jardin des Mots
     // dùng kiểu của 畑新聞 (44 px giãn chữ), lệch với The Garden Gazette / Báo Làng Kotoba
     const name = el("div", "kb-p-name" + (en || vi || lg === "de" || lg === "fr" ? " kb-p-name-en" : ""), MAST[lg]);
@@ -1276,7 +1389,7 @@ var GardenPaper = (function () {
       b.doan.forEach((p, j) => {
         const para = el("p", "kb-p-text");
         para.appendChild(md(p, v.tu));
-        if (b.audio && b.audio[j]) { para.appendChild(playBtn("▶", { d: refOf(v), k: "bai", i: i, j: j }, "Nghe đoạn này")); }
+        if (b.audio && b.audio[j]) { para.appendChild(bodyPlay(v, i, j)); }
         art.appendChild(para);
         if (hasD && b.dich[j]) {        // 1.23: bản dịch ẩn sẵn, bấm "Dịch" để xem đoạn này
           const tr = el("div", "kb-p-dich", b.dich[j]);
@@ -1320,9 +1433,7 @@ var GardenPaper = (function () {
       g.appendChild(chips);
       st.appendChild(g);
     }
-    st.appendChild(el("div", "kb-p-credit",
-      (v.credit ? "Giọng đọc: " + v.credit + ". " : "") + (v.voice_note ? v.voice_note + " " : "") +
-      "Báo do " + (v.may_viet || "Claude") + " viết tự động" + (vi ? "." : ", có thể còn chỗ chưa tự nhiên.")));
+    st.appendChild(el("div", "kb-p-credit", creditText(v)));
     updateCoins(v.coins);
     dichButton();
     if (infoDefault) { defaultInfo(); }
@@ -1467,8 +1578,8 @@ var GardenPaper = (function () {
     }
     const latin = !!c.lang && c.lang !== "ja";       // 1.17: câu / từ tiếng Anh (hoặc ngôn ngữ khác); 1.33: zh / ko
     const xx = c.lang === "zh" || c.lang === "ko";
-    if (c.kana_ok === false && !latin) {
-      row.appendChild(el("div", "kb-p-ct-hint", "Câu này không có furigana: gõ đúng chữ Hán."));
+    if (c.kana_ok === false && !latin) {          // 1.36.7: gõ kana vẫn nhận, chỉ không soát được cách đọc
+      row.appendChild(el("div", "kb-p-ct-hint", "Câu này không có furigana: chỗ nào gõ kana thì tự so lại nhé."));
     }
     const line = el("div", "kb-p-ct-line");
     const inp = el("input", "kb-p-in");
@@ -1478,8 +1589,10 @@ var GardenPaper = (function () {
     inp.spellcheck = false;
     inp.placeholder = (c.src === "word" ? "Gõ từ vừa nghe" : "Gõ câu vừa nghe") + (c.lang === "zh" ? " bằng chữ Hán (bộ gõ pinyin)"
       : c.lang === "ko" ? " bằng chữ Hàn (bộ gõ Hangul)" : c.lang === "de" ? " (ä = ae, ß = ss, hoa thường không tính)"
-        : c.lang === "fr" ? " (không dấu cũng được, hoa thường không tính)" : latin ? " (hoa thường, dấu câu không tính)" : "");
+        : c.lang === "fr" ? " (không dấu cũng được, hoa thường không tính)" : latin ? " (hoa thường, dấu câu không tính)"
+          : c.src === "word" ? "" : " (kanji, kana hay trộn đều được)");
     inp.setAttribute("aria-label", label);
+    const ime = latin ? null : watchIme(inp);
     const chk = btn("kb-p-check", "Kiểm tra", null);
     line.appendChild(inp);
     line.appendChild(chk);
@@ -1497,8 +1610,10 @@ var GardenPaper = (function () {
       busy[id] = true;
       fb.className = "kb-p-fb";
       fb.textContent = "Đang chấm…";
-      if (isDaily) { H.send("dict:check:" + JSON.stringify({ id: key.id, v: variants(raw, latin) })); }
-      else { H.send("paper:ct:" + JSON.stringify({ d: key.d, i: i, v: variants(raw, latin) })); }
+      const p = isDaily ? { id: key.id, v: variants(raw, latin) } : { d: key.d, i: i, v: variants(raw, latin) };
+      const pairs = ime ? ime(raw) : [];
+      if (pairs.length) { p.k = pairs; }
+      H.send((isDaily ? "dict:check:" : "paper:ct:") + JSON.stringify(p));
     }
     chk.addEventListener("click", check);
     inp.addEventListener("keydown", (e) => {
@@ -1517,7 +1632,9 @@ var GardenPaper = (function () {
       fb.textContent = res.prev ? "Đã chép đúng." : "Đã làm. Chép lại để luyện thêm (không tính xu).";
     } else if (res.ok) {
       fb.className = "kb-p-fb is-ok";
-      fb.textContent = "Đúng rồi" + (res.gained ? " +" + kbXu(res.gained) + " xu" : "") + ".";
+      // 1.36.7: nghe đúng nhưng chọn chữ khác câu gốc (箸 / 橋, 下さい / ください), hoặc gõ kana ở chữ Hán không có furigana
+      fb.textContent = "Đúng rồi" + (res.gained ? " +" + kbXu(res.gained) + " xu" : "") + "." +
+        (res.loose ? " So lại cách đọc chữ Hán nhé:" : res.khac ? " Câu gốc viết là:" : "");
     } else {
       fb.className = "kb-p-fb is-bad";
       fb.textContent = "Chưa đúng. Câu đúng là:";
@@ -1548,7 +1665,36 @@ var GardenPaper = (function () {
   // ---------------------------------------------------------------------
   function onDaily(v) {
     daily = v;
-    if (isOpen && tab === "dict") { defaultInfo(); furiButton(); drawDaily(); }
+    if (isOpen && tab === "dict") { showDaily(); }
+  }
+  // 1.36.7: giọng đọc vừa xong → chỉ thay dòng đang chờ (trước: vẽ lại cả lượt, mất chữ đang gõ ở câu khác)
+  function showDaily() {
+    const v = daily, st = stage(), rows = Array.prototype.map.call(st.querySelectorAll(".kb-p-ct"), (r) => r.getAttribute("data-ct"));
+    const on = !!st.querySelector(".kb-p-dhead");
+    if (!on || !rows.length) { heldDraw = null; defaultInfo(); furiButton(); drawDaily(); return; }
+    if (rows.length === v.items.length && v.items.every((c, i) => c.id === rows[i])) {
+      patchRows(st, v.items, (c) => c.id, (c, i) => drawDictRow(c, i, { id: c.id }, (i + 1) + ". " + c.label));
+      const old = st.querySelector(".kb-p-note"), note = waitNote(v);
+      if (old && note) { st.replaceChild(note, old); } else if (old) { st.removeChild(old); } else if (note) { st.insertBefore(note, st.querySelector(".kb-p-ct")); }
+      const det = st.querySelector(".kb-p-dhint");
+      if (det) { st.removeChild(det); }
+      dailyHint(v, st);
+      updateCoins(v.coins);
+      return;
+    }
+    if (holdDraw(() => { if (isOpen && tab === "dict" && daily) { showDaily(); } })) { return; }
+    keepTyped(drawDaily);
+  }
+  function waitNote(v) {
+    return v.voicing && v.pending
+      ? GardenIcons.fill(el("div", "kb-p-note"), "[i:hourglass] Gemini đang đọc " + v.pending + " câu — làm câu khác trước nhé.") : null;
+  }
+  function dailyHint(v, st) {
+    if (!v.hint || !v.hint.length) { return; }
+    const det = el("details", "kb-p-dhint");
+    det.appendChild(el("summary", null, "Có câu chưa nghe được"));
+    v.hint.forEach((h) => det.appendChild(GardenIcons.fill(el("p", "kb-p-hint"), h)));
+    st.appendChild(det);
   }
   function drawDaily() {
     const v = daily, st = stage();
@@ -1577,19 +1723,19 @@ var GardenPaper = (function () {
       updateCoins(v.coins);
       return;
     }
-    if (v.voicing && v.pending) {
-      st.appendChild(GardenIcons.fill(el("div", "kb-p-note"), "[i:hourglass] Gemini đang đọc " + v.pending + " câu — làm câu khác trước nhé."));
-    }
+    const note = waitNote(v);
+    if (note) { st.appendChild(note); }
     v.items.forEach((c, i) => st.appendChild(drawDictRow(c, i, { id: c.id }, (i + 1) + ". " + c.label)));
-    if (v.hint && v.hint.length) {
-      const det = el("details", "kb-p-dhint");
-      det.appendChild(el("summary", null, "Có câu chưa nghe được"));
-      v.hint.forEach((h) => det.appendChild(GardenIcons.fill(el("p", "kb-p-hint"), h)));
-      st.appendChild(det);
-    }
+    dailyHint(v, st);
     updateCoins(v.coins);
     const first = st.querySelector(".kb-p-in");
-    if (first) { setTimeout(() => { try { first.focus(); } catch (e) { /* bỏ qua */ } }, 30); }
+    if (first) {
+      setTimeout(() => {
+        const a = document.activeElement;       // 1.36.7: đang gõ dở ở câu khác thì để yên
+        if (a && a.classList && a.classList.contains("kb-p-in")) { return; }
+        try { first.focus(); } catch (e) { /* bỏ qua */ }
+      }, 30);
+    }
   }
 
   // ---------------------------------------------------------------------

@@ -67,7 +67,7 @@ const inside = (box, el) => js(`const e = ${el}; if (!e) return false; const r =
 (async () => {
   await py(KB + `kb.GREET_TEST_OFF = False
 kb.TOUR_TEST_OFF = False
-kb.save_config(show_tooltips=False, sound=False, music=False, ui={})
+kb.save_config(show_tooltips=False, sound=False, music=False, season_event=False, ui={})
 result = 1`);
   console.log('== 1. người mới: màn chào trước, rồi hướng dẫn bước 1');
   await reopen(NEWBIE, true);

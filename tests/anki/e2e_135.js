@@ -394,7 +394,7 @@ result = date`);
   const OLD = ['kotoba_batake_paper', 'kotoba_batake_paper_en', 'kotoba_batake_paper_vi', 'kotoba_batake_paper_nguon', 'kotoba_batake_paper_sub',
     'kotoba_batake_rev', 'kotoba_batake_words_src', 'kotoba_batake_events', 'kotoba_batake_guests', 'kotoba_batake_life', 'kotoba_batake_more',
     'kotoba_batake_state', 'kotoba_batake_fields', 'kotoba_batake_paper_src'];
-  ok(added.every((k) => OLD.indexOf(k) >= 0 || k === 'kotoba_batake_paper_de' || k === 'kotoba_batake_paper_fr'), 'khoá collection mới (trong lúc test): ' + added.join(', '));
+  ok(added.every((k) => OLD.indexOf(k) >= 0 || k === 'kotoba_batake_paper_de' || k === 'kotoba_batake_paper_fr' || k === 'kotoba_batake_le'), 'khoá collection mới (trong lúc test): ' + added.join(', '));
   ok(added.indexOf('kotoba_batake_paper_de') >= 0 && added.indexOf('kotoba_batake_paper_fr') >= 0, 'tiến độ báo tiếng Đức / Pháp ở kotoba_batake_paper_de / _fr');
   const jsErr = await js('return window.__errs || [];');
   ok(!jsErr.length, 'không lỗi JS' + (jsErr.length ? ': ' + jsErr.slice(0, 3).join(' | ') : ''));

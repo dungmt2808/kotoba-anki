@@ -2201,7 +2201,7 @@ var Garden = (function () {
     // 1.12: tab Nguồn báo (Gemini / Claude Code)
     aiStatus: function (v) { if (typeof GardenPaper !== "undefined") { GardenPaper.aiStatus(v); } },
     aiProgress: function (p) {
-      if (data && data.paper && !data.paper.ai_busy) { data.paper.ai_busy = true; drawPaperChip(); }
+      if (data && data.paper && !data.paper.ai_busy && !(p && p.job === "giong")) { data.paper.ai_busy = true; drawPaperChip(); }
       if (typeof GardenPaper !== "undefined") { GardenPaper.aiProgress(p); }
     },
     // 1.20: Lịch hoa / nhật ký / luyện viết

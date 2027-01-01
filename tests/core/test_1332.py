@@ -60,7 +60,7 @@ on_ai = init[init.index("    def _on_ai(self, cmd: str) -> None:"):init.index(" 
 ok("busy = ai_busy()" in on_ai and 'if busy and (action in self.AI_LOCKED or (action == "key" and ai.clean_key(config().get("gemini_key")))):' in on_ai,
    "lệnh bị khoá → trả BUSY_MSG, không làm gì (đổi khoá chỉ khoá khi đã có khoá)")
 ok("p = {k: v for k, v in p.items() if k not in self.AI_LOCKED_SET}" in on_ai, "ai:set: bỏ mục bị khoá, vẫn lưu mục khác (Tự viết, giọng câu chép)")
-ok('flash = {"flash": BUSY_MSG, "ok": False} if busy else {"flash": "Không còn giọng đọc nào cần tạo.", "ok": True}' in on_ai,
+ok('flash = {"flash": _busy_msg(), "ok": False} if busy else {"flash": "Không còn giọng đọc nào cần tạo.", "ok": True}' in on_ai,
    '"Tạo giọng đọc" khi bận nói đúng lý do')
 ok('"sub"' not in "".join(re.findall(r"AI_LOCKED[_A-Z]* = \(.*?\)", init)), "mua gói báo không bị khoá")
 
@@ -77,9 +77,10 @@ ok('"later": "" if today else ai_later().get(lang, ""),' in init and 'and not la
    "dữ liệu tab: báo \"từ mai\" không lọt vào danh sách chờ")
 
 print("== 3. Giao diện tab Nguồn báo khi đang viết")
-ok('const BUSY = "Gemini đang viết báo — xong mới đổi được.";' in pj and "function lock(e, busy)" in pj, "hàm lock()")
-for what, needle in (("ô Báo muốn nhận", 'if (busy) { cb.disabled = true; lab.classList.add("is-off"); lab.title = BUSY; }'),
-                     ("dòng đang viết", 'el("span", "kb-ai-hint kb-ai-busyhint", BUSY)'),
+# 1.36.7: lúc làm giọng đọc (báo đã về) thì câu này nói "đang làm giọng đọc" (busyMsg / _busy_msg)
+ok('const BUSY = "Gemini đang viết báo — xong mới đổi được."' in pj and "function busyMsg()" in pj and "function lock(e, busy)" in pj, "hàm lock()")
+for what, needle in (("ô Báo muốn nhận", 'if (busy) { cb.disabled = true; lab.classList.add("is-off"); lab.title = busyMsg(); }'),
+                     ("dòng đang viết", 'el("span", "kb-ai-hint kb-ai-busyhint", busyMsg())'),
                      ("Trình độ", 'aiRow(rows, "Trình độ", lock(pick('), ("Lấy từ", 'aiRow(rows, "Lấy từ", lock(sourcePicker(v, lang), busy));'),
                      ("Viết", 'lock(btn("kb-ai-main", L.error ? "Viết lại" : "Viết"'), ("Tạo giọng đọc", 'lock(btn("", "Tạo giọng đọc ('),
                      ("Đổi khoá", 'lock(btn("", "Đổi khoá"'), ("Xoá khoá", "det.appendChild(lock(f, busy));"),

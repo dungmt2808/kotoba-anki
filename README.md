@@ -228,7 +228,7 @@ Phím tắt trong vườn: **R** Tưới ngay · **N** Nhà · **T** Trò chơi 
 1. Mở báo (phím **B**) → tab **Nguồn báo** → **Mở trang lấy khoá** (aistudio.google.com/apikey).
 2. Đăng nhập Google → **Create API key** → **Copy**.
 3. Dán khoá vào ô → **Thử khoá**.
-4. Chọn báo muốn nhận (tối đa 2 trong tiếng Nhật, Anh, Trung, Hàn, Đức, Pháp; hoặc chỉ tiếng Việt — add-on chọn sẵn báo theo deck bạn đang học), trình độ và deck lấy từ (hoặc **Không dùng deck**) → **Bắt đầu viết**. Số đầu tiên về sau 1–2 phút. Từ hôm sau, Gemini tự viết khi bạn mở Anki.
+4. Chọn báo muốn nhận (tối đa 2 trong tiếng Nhật, Anh, Trung, Hàn, Đức, Pháp; hoặc chỉ tiếng Việt — add-on chọn sẵn báo theo deck bạn đang học), trình độ và deck lấy từ (hoặc **Không dùng deck**) → **Bắt đầu viết**. Số đầu tiên thường về sau vài phút; đọc được ngay khi chữ viết xong, giọng đọc làm tiếp sau. Từ hôm sau, Gemini tự viết khi bạn mở Anki.
 5. **Gói báo**: số đầu tiên được tặng 7 ngày. Sau đó mua ở thẻ **Gói báo** (1 tuần 100 xu, 1 tháng 300 xu); **Tự gia hạn** (bật sẵn) tự mua tiếp khi hết hạn nếu đủ xu. Hết gói thì không có số mới, số cũ vẫn đọc được.
 
 **Riêng tư:**

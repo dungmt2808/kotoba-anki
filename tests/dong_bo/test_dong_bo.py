@@ -108,7 +108,7 @@ _env = dict(os.environ, SYNC_BASE=os.path.join(TMP, "srv"), SYNC_PORT=str(PORT),
 for _i in range(1, USERS + 1):
     _env[f"SYNC_USER{_i}"] = f"u{_i}:p"
 SERVER = subprocess.Popen([sys.executable, "-m", "anki.syncserver"], env=_env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-for _ in range(60):
+for _ in range(300):              # 1.36.7: máy chậm băm mật khẩu 40 tài khoản mất ~15 giây mới mở cổng (trước chờ 12 giây)
     try:
         socket.create_connection(("127.0.0.1", PORT), timeout=0.5).close()
         break

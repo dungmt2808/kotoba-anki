@@ -8,6 +8,8 @@ Cập nhật: 2026-11-17. Add-on **1.34.1** (1.34.1: Đuổi quạ so đáp án 
 
 ## 0. Đọc nhanh (cho phiên chat mới)
 
+> 01/01/2027: **1.36.7 — báo về ngay khi viết xong, chép chính tả nhận cả kanji lẫn kana** (mục 2.6z32) + **bản mẫu động "bé trên mép khung"** (mục 10.0h, chờ người dùng duyệt). Người dùng: "báo mới làm hơi lâu, có thể thêm option đọc được dài hơn hoặc có nhiều câu hỏi hơn để trả lời, dictation tiếng nhật nhận cả kanji và hiragana · đổi font chữ … với cương vị là người tạo ra thì tớ thấy addon càng ngày càng chán dần rồi" → "làm 1.36.7 đi" + "muốn làm giống 1 bé giống claude á, ở khung màn hình ví dụ lúc đang pomodoro hoặc đang học thẻ … với cái xây người tuyết trên khung chat của claude web nữa". Lộ trình Claude đề xuất, **chưa được chọn**: 1.37 về báo (độ dài / số câu hỏi, chọn font, truyện có lựa chọn cuối kỳ, viết sẵn số mai) → Tết (mùng 1 = 6/2/2027, dùng lại khung `le_core`) → Làng bản nhỏ + Sổ ép hoa. Báo cáo: `docs/kiem_thu/1.36.7/BAO_CAO.md`.
+>
 > 27/11 (tối): **1.36.6 — ảnh trong thẻ "nháy" khi sang thẻ** (mục 2.6z31). Góp ý người chơi: "lúc t học lâu lâu nó giật giật kiểu mất ảnh cái hiện lại" → bảng ôn của vườn thay nội dung thẻ ngay nên chữ hiện trước, ảnh bật vào sau (Anki thật: 3 khung trống + 8 khung thiếu ảnh / 5 lần sang thẻ; màn ôn Anki 0). Sửa: tải sẵn + giải mã ảnh (≤ 200 ms) như Anki → 0 / 0. Không đổi lưu trữ. **Phát hành 1.36.6 thay 1.36.5.** Báo cáo + câu trả lời gợi ý cho người chơi: `docs/kiem_thu/1.36.6/BAO_CAO.md`.
 >
 > 27/11: **1.36.5 — kiểm tra 1.36.4 lần 2 trước phát hành cuối tuần** (mục 2.6z30). Người dùng: "review, kiểm tra kỹ addon lần cuối, cuối tuần này sẽ release. kiểm tra các kịch bản, test ngoài bộ test đã có sẵn. đánh giá mức độ hoàn thiện. về phần mỗi từ là 1 cây, tớ thấy addon này làm rất đẹp, ta có thể tham khảo không https://ankiweb.net/shared/info/1255432496" → bộ có sẵn đạt; kịch bản mới: **Anki 26.11 beta** + 4 bản ở giữa, giờ đổi ngày 0 / 23 giờ (đồng hồ máy giả), ngày rất xa / đồng hồ lùi, phiên ôn dài 310 lượt (không rò rỉ), ổ đĩa đầy, cài chung 6 add-on (đọc mã). **1 lỗi thật, đã sửa**: đóng cửa sổ vườn không dừng đồng hồ 60 giây → cửa sổ ma sang ngày mới nhận quà / cất đồ Giáng sinh thay người dùng. **Memory Forest** = một ngày học một cây (không phải mỗi từ), MIT — tham khảo ý tưởng, không chép (mục 10.0d). Báo cáo + đánh giá ~96%: `docs/kiem_thu/1.36.5/BAO_CAO.md`. **Phát hành 1.36.5 thay 1.36.4.**
@@ -447,6 +449,24 @@ Giờ thật / giờ game / cố định, 6 buổi trong ngày, thời tiết đ
 - **Tên gọi** (thử thật 09/11: Gemini đặt tên "Soncho" — phiên âm 村長 — cho ông trưởng làng, gọi quán là "Kotobaya", rồi báo Anh in "Mayor Soncho", "Grandma Hana"): lời nhắc dặn ông trưởng làng không có tên riêng, quán là "Quán Kotoba"; bảng tên của bước kể lại ghi Hana khoảng 30 tuổi (không "Grandma" / おばあさん); `story_core.fix_names_vi` đưa "Soncho" / "Kotobaya" về đúng tên trong bản gốc (truyện, tóm tắt, tin, mục thứ ba) trước khi lưu và kể lại; `clean_episode` sửa luôn phần tiếng Việt của bộ nhớ cũ (tóm tắt "quán trọ Kotobaya" của kỳ trước chính là chỗ Gemini học theo).
 - **Nhận xét Hay / Nhạt** (`ai.feedback_bases`): số viết từ truyện chung mang `"truyen_chung": true` trong `bao.json` → nhận xét vào `bao_chung/truyen.json`; số cũ (trước 1.25.2) → thư mục của báo đó, và cả `bao_chung` nếu kỳ ấy đã được chép sang (cùng kỳ, ngày, tóm tắt). Không bao giờ tạo `bao_chung` từ một nhận xét — trước đây bấm Nhạt ở số cũ trước lần viết đầu của 1.25.2 tạo `truyen.json` chung chỉ có một dòng, `migrate_story` thấy đã có nên không chép truyện cũ sang → truyện bắt đầu lại (tìm thấy khi chạy lại `e2e_123`).
 - Test: `core/test_1251.py` (viết lại: bản gốc + 3 báo cùng ngày với Gemini giả, thời tiết khớp `sky.js` 80 khung, nối kỳ / nối tin hôm sau, dự phòng khi bận / kể lại hỏng, chép bộ nhớ), `anki/e2e_1251.js` (48 kiểm tra), Gemini thật một ngày (bản gốc → Nhật N4 + Anh A2 + Việt) — `docs/kiem_thu/1.25.2/BAO_CAO.md`.
+
+### 2.6z32 Bản 1.36.7 — báo về ngay khi viết xong, chép chính tả nhận cả kanji lẫn kana (01/01/2027)
+- **Chép chính tả tiếng Nhật** — `ja_core.py` (mới, thuần Python): `norm` (NFKC, bỏ dấu câu, katakana → hiragana), số ba kiểu chữ,
+  `align` chia cách đọc theo từng chữ Hán, `COMMON` (chữ hay viết hai kiểu: 下さい, 事, 時…), `Line.cost` = quy hoạch động so chữ gõ với
+  từng ô của câu (kanji hoặc cách đọc), `grade` → `{ok, loose, khac}`. `paper_core.grade_ja` so nguyên câu như ≤ 1.36.6 **trước** nên
+  câu nào bản cũ chấm đúng thì vẫn đúng. `loose`: câu deck không furigana mà gõ kana — không có gì để đối chiếu cách đọc nên nhận và nhắc
+  tự so lại. Bộ gõ: `watchIme` (`web/paper.js`) bắt `compositionstart / update / end` → cặp `[chữ, kana]`, chỉ dùng để biết **cách
+  đọc chữ người dùng vừa gõ**, không bao giờ làm câu sai thành đúng khi kana khác.
+- **Chữ về trước, giọng đọc sau**: `ai_start` viết xong là trả về ngay; `_ai["giong"]` là hàng chờ `(tiếng, ngày, chủ)`; `_ai_audio_next`
+  chỉ chạy khi không còn việc viết, không còn `voice_start`, đúng hồ sơ và đúng ngày. `_ai["job"]` = "viet" / "giong": lúc "giong" nút
+  Báo không ghi đang viết, tab Nguồn báo ghi "✓ Số N [Đọc]" + dòng Giọng đọc, lựa chọn vẫn khoá (câu "Gemini đang làm giọng đọc — xong
+  mới đổi được."). `make_audio(ready, on_dict)` / `make_voices(on_each)`: dùng lại giọng trong kho, xong câu nào báo câu đó.
+- **Không dựng lại khi chỉ thêm giọng**: `showIssue` / `patchIssue` / `patchRows` chỉ thay dòng đang chờ; đang ghép chữ thì `holdDraw` đợi
+  ghép xong; phải dựng lại cả trang (danh sách câu đổi) thì `keepTyped` trả lại chữ + con trỏ.
+- **Thời gian chờ Gemini**: `TIMEOUT_CLASS` (Hydrogen 120, Flash 180, Flash-Lite 120 giây; trước 240), `slow_last` (≥ 2 model quá giờ →
+  Flash-Lite lên trước), `_ai["slow"]` nhớ 1 giờ trong bộ nhớ.
+- Test: `core/test_1367.py` (78), `anki/e2e_1367.js` (39, bộ gõ thật qua CDP). Không thêm khoá / mục config. **Chi tiết Claude chọn, người
+  dùng chưa xem trên máy.**
 
 ### 2.6z31 Bản 1.36.6 — ảnh trong thẻ không còn "nháy" khi sang thẻ ở bảng ôn của vườn (27/11)
 
@@ -1313,6 +1333,7 @@ Nguyên tắc:
 | `web/ui.js`, `web/pets.js`, `web/seeds.js`, `web/joy.js` | ~240 / 200 / 70 / 200 | 1.14: `GardenUI` (chế độ đang xem, lớp `kb-ui-*`, bảng Giao diện, nút Ẩn vườn), `GardenPets` (hình + đi lại của 6 thú), `GardenSeeds` (8 giống × 5 giai đoạn; 1.22: giống tự vẽ đọc từ `catalog.myseeds`, `pal(wilted, v)`), `GardenJoy` (huy hiệu, dải chúc mừng, hiệu ứng trên ruộng / sân) |
 | `ai_en.py` | ~1030 | 1.19, thuần Python: báo tiếng Anh — phạm vi từ deck tiếng Anh, ngữ pháp CEFR A1–C1, máy nối tra từ theo dạng gốc (`LinkIndex`, `link_texts`), `autofix`, `check`, lời nhắc viết / sửa / soát; `ai_core.Job` gọi khi `scope["lang"] == "en"` |
 | `journal_core.py` | ~1150 | 1.20, thuần Python: Lịch hoa / nhật ký / luyện viết / cuốn nhật ký — `revlog_days` (đếm revlog theo ngày), `level`, giao diện mùa theo ngày (`theme_spans`, `theme_on`, `month_bands`, `upcoming`, `SPECIES`), `JournalStore` (khoá theo tháng, giữ khoá lạ, sao lưu), `clean_month`, `count_units` / `clip_units`, `pick_hints` / `used_hints` / `word_spans`, `diff_marks` / `segments`, `fix_prompt` / `FIX_SCHEMA` / `check_fix` / `run_fix`, `month_view` / `year_view` / `month_summary` / `book_rows` / `shelf`, ảnh vườn. Cầu nối + luồng nền sửa bài + Xuất PDF ở `__init__.py` (`cal_*`, `fix_start`, `_fix_done`, `fix_auto`, `export_pdf`) |
+| `ja_core.py` | ~430 | 1.36.7, thuần Python: chấm câu chép tiếng Nhật — `norm`, `run_labels` (số), `align`, `COMMON`, `lexicon`, `Line` (so từng ô kanji / cách đọc), `grade` → `{ok, loose, khac}` |
 | `le_core.py` | ~1.000 | 1.36, thuần Python: sự kiện Giáng sinh 2026 — 24 ngăn `DOORS`, `phase` / `active`, `door_state` / `open_door` / `makeup_left` / `makeup_next`, `open_box`, `plan_sync` (tặng / bù quà), `expected_items` / `expected_tiles`, `view` / `news_line` / `soon_line`, `simulate` (xem thử), `LeStore` (khoá `kotoba_batake_le`, gộp hai máy). Cầu nối `le_view`, `_le_settle`, `_on_le` ở `__init__.py`; món ở `garden_core.LE_ITEMS`, `le_auto_spot`, `GardenState.le_apply`; mẫu Noel ở `decor_core.NOEL_TILES`; JS `web/le.js` + `web/le_art.js`. 1.36.1: thiệp (`clean_card`, `save_card` / `hang_card`, `card_code` / `decode_card`, `recv_*`, `fix_*`), ông già Noel (`santa_view`, `letter`, `facts`), cất đồ 1/1 (`pack_plan`, `remember_prev`), `view_more`; JS `web/le_card.js` (xưởng thiệp, `drawCard`) + `web/le_noel.js` (cảnh đêm 24, thư, cất đồ, Kỷ niệm) |
 | `finds_core.py` | ~390 | 1.28, thuần Python: chỗ lấp lánh (`open_count`, `plan_spots` / `ensure_day`, `pick`, `choose`), 42 món `FINDS` / 7 bộ, `SET_REWARD`, gánh hàng rong (`is_market`, `market_no`, `ped_only_of`, `stock`, `disc`), `EventStore` (khoá `kotoba_batake_events`), `box_view`, `new_between`. Cầu nối `finds_view`, `_ped_goods`, `_on_find` ở `__init__.py`; món trang trí mới ở `garden_core.FIND_ITEMS` |
 | `ngay_core.py` | ~70 | 1.28, thuần Python: ngày Anki theo lịch địa phương (`Days`: `today`, `date_of`, `start_of`, `sql_day` cho SQLite `localtime`) — dùng chung cho chuỗi, tổng ngày có ôn, Lịch hoa, bù xu, vé giữ chuỗi |
@@ -1502,6 +1523,9 @@ Add-on chỉ **ghi hai file** trong `bao_dir`: `tien_do.json` và (1.25.8) `truy
 
 ## 7. Quyết định đã chốt (đừng đảo ngược khi chưa hỏi người dùng)
 
+- **1.36.7 (Claude chọn, người dùng chưa xem — `docs/kiem_thu/1.36.7/BAO_CAO.md`)**: chép chính tả tiếng Nhật nhận kanji, kana hay trộn;
+  khác mặt chữ câu gốc vẫn đúng + hiện câu gốc; câu không furigana gõ kana thì nhận + nhắc tự so. Báo mới báo tin khi viết xong chữ, không
+  báo thêm khi xong giọng đọc; hai báo thì viết cả hai rồi mới làm giọng đọc.
 - **1.36.3 (vẽ tay — người dùng duyệt ảnh phác 25/11 "duyệt"; chi tiết theo `docs/ke_hoach_ve_tay/KE_HOACH.md`)**: vẽ lên thiệp ở thẻ
   ✎ Vẽ, hình vẽ trên sticker dưới chữ, 32 màu của Xưởng, mã thiệp tối đa 6.000 ký tự (quá thì gửi ảnh PNG — thiệp vẫn lưu); quả châu
   3 quả 8 × 8, nút ở tủ lịch, 3 chỗ treo cố định trên mọi cây thông, quả mới vẽ tự treo, 1/1 cất (giữ ở Kỷ niệm), không gửi qua mã.
@@ -1749,6 +1773,13 @@ Người dùng 07/11: "chốt những cái mình sẽ phát triển tiếp đi, 
 - **"Tiếng trong vườn"** (người dùng hỏi: đồ vật / sinh hoạt StackChan theo tiếng mình chọn): ⚙ chọn tiếng (tự theo deck nhiều cây nhất, có "Chỉ tiếng Việt"); dữ liệu ≈ 200 mục mỗi tiếng — 67 sinh hoạt (`life_core.ACTS` ja / kana / vi), 42 đồ nhặt (`finds_core`), 16 khách (`guest_core`), 21 tường / sàn (`decor_core`), 15 giao diện mùa (`season_core` jp), ~40 câu StackChan nói (`fx.js`, `home.js`); tuỳ chọn thêm 170 tên đồ cửa hàng. Sổ sinh hoạt / Hộp sưu tầm lưu theo mã nên đổi tiếng không mất gì. Đề xuất giữ chữ vẽ trong tranh pixel (学, ゆ, ことば畑, 畑新聞) và bối cảnh làng Nhật. Câu tiếng Trung / Hàn cần người giỏi tiếng đó đọc lại. Đổi **cả giao diện** sang tiếng khác (người nước ngoài) là việc khác, lớn hơn nhiều (~5.000 câu chữ tiếng Việt trong mã).
 - Đề xuất thứ tự (người dùng chọn làm 1.31.4 trước): **1.32** = Tiếng trong vườn + tiếng Trung / Hàn bước 1, làm ảnh phác cho người dùng duyệt trước khi viết mã.
 
+### 10.0h Bé trên mép khung — bản mẫu động 01/01/2027, **chờ người dùng duyệt**, chưa vào add-on
+Người dùng (kèm ảnh claude.ai có linh vật ngồi trên mép khung nhập): "muốn làm giống 1 bé giống claude á, ở khung màn hình ví dụ lúc đang
+pomodoro hoặc đang học thẻ" + "bé đó có nhiều chuyển động hay lắm … với cái xây người tuyết trên khung chat". Bản mẫu dùng **StackChan nhỏ của
+vườn** (không chép linh vật của Claude): `docs/ke_hoach_be_khung/` — `index.html` + `be.js` (mở bằng trình duyệt, bấm thử được), 3 GIF quay
+trên bảng ôn thật (`tests/anki/mock_be_khung.js`), `KE_HOACH.md`. Bé đứng ở khoảng trống sẵn có giữa tên cây và số thẻ. 8 việc, 4 kiểu phản
+ứng khi chấm thẻ; pomodoro: đi tới lá cờ = giờ học, đắp người tuyết = giờ nghỉ.
+
 ### 10.0e Thiệp Giáng sinh + Tô tranh theo số + các ý 20–21/11 — ảnh phác; **thiệp gộp vào 1.36.1 (bản gộp 23/11, bỏ lịch mở quà riêng + dây treo thiệp), Tô tranh để sau Noel**
 - **Thiệp Giáng sinh** (sự kiện 1/12 – 31/12, lịch mở quà 24 ô) và **Tô tranh theo số** (ô thứ 6 của bảng Trò chơi, tranh lấy từ hình có sẵn của vườn): ảnh phác + thiết kế + câu hỏi ở `docs/ke_hoach_thiep_to_mau/KE_HOACH.md`.
 - Ý đã bàn, chưa chọn làm: **1.35.7 báo về nhanh hơn** (sửa câu "1–2 phút" → thường 3–5 phút, cho đọc báo trước khi làm giọng đọc, tiến độ theo bước, lưu từng bước + tự viết tiếp khi tắt Anki giữa chừng — hiện mở lại trong 10 phút không tự viết, tối đa 2 lần tự viết / ngày, số báo mẫu cho người mới); **giờ nghỉ kiểu pomodoro** (đồng hồ chỉ chạy khi ôn, StackChan nhắc sau thẻ đang làm, màn nghỉ gợi ý rời màn hình, thưởng việc nghỉ chứ không thưởng ngồi lâu); **Khoe vườn / Vườn cộng đồng** bằng mã trên trang web chung (không máy chủ), nhóm học chung theo chuỗi ngày chỉ khi cộng đồng đủ đông (cần máy chủ); không làm bảng xếp hạng toàn bộ theo xu (gian lận được, khuyến khích bấm "Dễ").
@@ -1905,6 +1936,7 @@ Kế hoạch + cách làm: **`KE_HOACH_VUON_3D.md`**. Phạm vi người dùng c
 ---
 
 ## 11. Lịch sử phiên bản
+- **1.36.7** (01/01/2027): báo về ngay khi viết xong chữ, giọng đọc làm sau; chép chính tả tiếng Nhật nhận kanji, kana hay trộn cả hai (`ja_core.py`); Google nghẽn thì sang Flash-Lite sớm hơn; "1–2 phút" → "vài phút".
 - **1.36.6**: ảnh trong thẻ không còn "nháy" khi sang thẻ ở bảng ôn của vườn — tải sẵn + giải mã ảnh (tối đa 200 ms) rồi mới thay nội dung, như màn ôn của Anki (góp ý người chơi 27/11) — mục 2.6z31.
 - **1.36.5**: kiểm tra lần 2 trước phát hành — cửa sổ vườn đã đóng không còn chạy ngầm (sang ngày mới không nhận quà / cất đồ Giáng sinh thay người dùng, không lỗi "Garden is not defined"); kịch bản mới: Anki 26.11 beta + 4 bản ở giữa, giờ đổi ngày 0 / 23 giờ, ngày rất xa, phiên ôn dài, cài chung với add-on phổ biến — mục 2.6z30.
 - **1.36.4**: kiểm tra lần cuối trước phát hành — người mới cài trong mùa Giáng sinh có hướng dẫn 3 bước, cảnh ông già Noel tối 24 / thư sáng 25 chờ màn chào xong; 6 kịch bản test mới (đồng hồ máy giả, quét giao diện, bấm bừa, người mới, dữ liệu tối đa, cập nhật từ 1.35.6) — mục 2.6z29.

@@ -26,6 +26,10 @@ try:
     from . import garden_core as core
 except ImportError:  # chạy test: thư mục add-on nằm trong sys.path
     import garden_core as core  # type: ignore[no-redef]
+try:
+    from . import ja_core
+except ImportError:
+    import ja_core  # type: ignore[no-redef]
 text = core.text      # 1.17: chuẩn hoá chữ (furigana, tiếng Anh) — text_core
 
 PAPER_KEY = "kotoba_batake_paper"
@@ -785,8 +789,31 @@ def matches(markup: str, extra: list[str], variants: list[str], kana_ok: bool = 
             else (lambda x: text.lang_words(x, lang))      # noqa: E731
         ok_set = [norm(surface(x)) for x in [markup] + list(extra or [])]   # 1.19: câu báo tiếng Anh có {chữ||từ gốc}
         return any(isinstance(v, str) and norm(v) in ok_set and norm(v) for v in variants)
+    return grade_ja(markup, extra, variants, kana_ok)["ok"]
+
+
+def grade_ja(markup: str, extra: list[str], variants: list[str], kana_ok: bool = True,
+             words: Any = ()) -> dict[str, bool]:
+    """1.36.7: chấm câu chép tiếng Nhật — kanji, hiragana hay trộn hai kiểu đều được (ja_core). words: cặp (chữ, cách đọc)
+    của deck / báo / bộ gõ, để nhận câu gốc viết kana mà gõ kanji. Trả {"ok", "loose", "khac"} như ja_core.grade.
+    Câu nào bản ≤ 1.36.6 chấm đúng thì vẫn đúng (so nguyên câu trước)."""
     ok = _accepted(markup, extra, kana_ok)
-    return any(norm_answer(v) in ok for v in variants if isinstance(v, str))
+    if any(norm_answer(v) in ok for v in variants if isinstance(v, str)):
+        return {"ok": True, "loose": False, "khac": False}
+    return ja_core.grade(tokenize(markup or ""), list(extra or []), list(variants or []), words)
+
+
+def _ja_words(lib: "Library | None", words: Any, ime: Any, issue: dict[str, Any] | None = None) -> list[Any]:
+    """Cặp (chữ, cách đọc) cho grade_ja: bộ gõ của người học (trang gửi kèm) → từ mới của số báo → bảng từ của báo → deck."""
+    out: list[Any] = []
+    for row in _list(ime, 40):
+        if isinstance(row, list) and len(row) == 2 and all(isinstance(x, str) and 0 < len(x) <= 120 for x in row):
+            out.append((row[0], row[1]))
+    if issue:
+        out += [(w["w"], w["r"]) for w in issue["tu_moi"]] + [(w[0], w[1]) for w in issue["tra_tu"].values()]
+    if lib is not None and lib.lang == "ja":
+        out += [(w[0], w[1]) for w in lib.scope()["vocab"].values()]
+    return out + list(words or [])
 
 
 _ZH_KEEP = re.compile(r"[\u3400-\u9fff\uf900-\ufaff0-9A-Za-z]")
@@ -1069,7 +1096,8 @@ def _remember_miss(st: dict[str, Any], words: list[str], today: int) -> None:
 
 
 def answer_issue_dictation(lib: Library, st: dict[str, Any], date: str, i: int,
-                           variants: list[str], today: int, voice: Voice | None = None) -> dict[str, Any]:
+                           variants: list[str], today: int, voice: Voice | None = None,
+                           ime: Any = None, words: Any = ()) -> dict[str, Any]:
     iss = lib.issue(date)
     if not 0 <= i < len(iss["chinh_ta"]):
         raise PaperError("Không có câu này.")
@@ -1080,7 +1108,8 @@ def answer_issue_dictation(lib: Library, st: dict[str, Any], date: str, i: int,
         raise PaperError("Gõ câu bạn nghe được trước đã.")
     mark_read(st, date)
     r = st["read"][date]
-    ok = matches(c["cau"], c["them"], variants, lang=iss["lang"])
+    ja = grade_ja(c["cau"], c["them"], variants, True, _ja_words(lib, words, ime, iss)) if iss["lang"] == "ja" else None
+    ok = ja["ok"] if ja else matches(c["cau"], c["them"], variants, lang=iss["lang"])
     sid = "p:%s:%d" % (date, i)
     first = str(i) not in r["ct"]
     gained = 0
@@ -1097,6 +1126,8 @@ def answer_issue_dictation(lib: Library, st: dict[str, Any], date: str, i: int,
     bonus = _check_issue_done(lib, st, iss, date, voice) if first else 0
     out = {"kind": "ct", "date": date, "i": i, "ok": ok, "cau": c["cau"], "first": first,
            "gained": gained + bonus, "bonus": bonus, "complete": r["bonus"], "lang": iss["lang"]}
+    if ja and ok:
+        out.update(loose=ja["loose"], khac=ja["khac"])
     if iss["lang"] in ("zh", "ko"):       # 1.33: tô từng chữ (tiếng Trung) / từng cụm (tiếng Hàn) đúng – sai
         typed = next((v for v in variants if isinstance(v, str) and v.strip()), "")
         out["grade"] = grade_answer(c["cau"], typed, iss["lang"])
@@ -1345,7 +1376,8 @@ def daily_view(st: dict[str, Any], lib: Library | None, note_item: Resolver, voi
 
 
 def answer_daily(st: dict[str, Any], today: int, sid: str, variants: list[str], lib: Library | None,
-                 note_item: Resolver, voice: Voice | None = None, word_item: Resolver | None = None) -> dict[str, Any]:
+                 note_item: Resolver, voice: Voice | None = None, word_item: Resolver | None = None,
+                 ime: Any = None, words: Any = ()) -> dict[str, Any]:
     d = st["dict"]
     if d["day"] != today or sid not in d["items"]:
         raise PaperError("Lượt chép chính tả đã sang ngày mới, mở lại bảng nhé.")
@@ -1354,7 +1386,9 @@ def answer_daily(st: dict[str, Any], today: int, sid: str, variants: list[str], 
         raise PaperError("Không còn câu này (note hoặc số báo đã bị xoá).")
     if not any(isinstance(v, str) and v.strip() for v in variants):
         raise PaperError("Gõ câu bạn nghe được trước đã.")
-    ok = matches(info["markup"], info["extra"], variants, info["kana_ok"], info.get("lang", "ja"))
+    lang = info.get("lang", "ja")
+    ja = grade_ja(info["markup"], info["extra"], variants, info["kana_ok"], _ja_words(lib, words, ime)) if lang == "ja" else None
+    ok = ja["ok"] if ja else matches(info["markup"], info["extra"], variants, info["kana_ok"], lang)
     first = sid not in d["res"]
     gained = 0
     if first:
@@ -1372,9 +1406,12 @@ def answer_daily(st: dict[str, Any], today: int, sid: str, variants: list[str], 
         d["bonus"] = True
         d["coins"] += DICT_BONUS
         bonus = DICT_BONUS
-    return {"kind": "dict", "id": sid, "ok": ok, "cau": info["markup"], "meaning": info["meaning"],
-            "first": first, "gained": gained + bonus, "bonus": bonus, "complete": d["bonus"],
-            "done": len(d["res"]), "total": len(d["items"])}
+    out = {"kind": "dict", "id": sid, "ok": ok, "cau": info["markup"], "meaning": info["meaning"],
+           "first": first, "gained": gained + bonus, "bonus": bonus, "complete": d["bonus"],
+           "done": len(d["res"]), "total": len(d["items"])}
+    if ja and ok:
+        out.update(loose=ja["loose"], khac=ja["khac"])
+    return out
 
 
 SLOW_SPEED = 0.75

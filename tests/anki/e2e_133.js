@@ -428,7 +428,8 @@ result = 1`);
   const added = keys1.filter((k) => keys0.indexOf(k) < 0);
   // khoá có từ trước (bản đã phát hành tạo khi dùng tới) + đúng 2 khoá mới của 1.33
   const OLD = ['kotoba_batake_paper', 'kotoba_batake_paper_en', 'kotoba_batake_paper_vi', 'kotoba_batake_paper_nguon', 'kotoba_batake_paper_sub',
-    'kotoba_batake_rev', 'kotoba_batake_words_src', 'kotoba_batake_events', 'kotoba_batake_guests', 'kotoba_batake_life', 'kotoba_batake_more', 'kotoba_batake_state'];
+    'kotoba_batake_rev', 'kotoba_batake_words_src', 'kotoba_batake_events', 'kotoba_batake_guests', 'kotoba_batake_life', 'kotoba_batake_more', 'kotoba_batake_state',
+    'kotoba_batake_le'];     // 1.36: sự kiện Giáng sinh — có khi ngày máy chạy test nằm trong mùa
   ok(added.every((k) => OLD.indexOf(k) >= 0 || k === 'kotoba_batake_paper_zh' || k === 'kotoba_batake_paper_ko'),
     'khoá collection mới (trong lúc test): ' + (added.join(', ') || 'không có'));
   ok(added.indexOf('kotoba_batake_paper_zh') >= 0 && added.indexOf('kotoba_batake_paper_ko') >= 0, 'tiến độ báo tiếng Trung / tiếng Hàn lưu ở kotoba_batake_paper_zh / _ko');
