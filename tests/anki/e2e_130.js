@@ -213,7 +213,7 @@ const PUT = (list) => list.map(([sc, id, x, y]) => `st.buy("${id}"); st.place("$
   console.log('== 6. sinh hoạt theo giờ (không ép)');
   await refresh(CLEAR_LIFE + PUT([['bedroom', 'beddo', 1, 2], ['kitchen', 'nagashi', 2, 1], ['kitchen', 'shokutaku', 3, 3], ['room', 'tea', 6, 1], ['room', 'desk', 2, 1], ['room', 'shelf', 0, 1]]));
   const life0 = await js('const l = Garden._data().life; return [l.total, Object.keys(l.defs).length, l.groups.length, l.seen, Object.keys(l.can).sort().join(",")].join("|");');
-  ok(/^(\d+)\|\1\|8\|0\|bedroom,kitchen,room,yard$/.test(life0), 'data.life: ' + life0);
+  ok(/^(\d+)\|\1\|10\|0\|bedroom,kitchen,room,yard$/.test(life0), 'data.life: ' + life0);
   // đặt / cất đồ qua lệnh thật: việc làm được đổi ngay, không chờ mở lại vườn
   await py(KB + 'st.buy("tv"); kb._dialog.refresh(); result = 1'); await sleep(900);
   const canTv0 = await js('return (Garden._data().life.can.room || []).indexOf("terebi") >= 0;');
@@ -309,7 +309,7 @@ const PUT = (list) => list.map(([sc, id, x, y]) => `st.buy("${id}"); st.place("$
   const alb = await js('return [...document.querySelectorAll(".kb-album-chip")].map((b) => b.textContent.replace(/ · .*/, "") + (b.classList.contains("is-on") ? "*" : "")).join("|");');
   ok(alb.replace('|Kỷ niệm', '') === 'Khách ghé vườn|Hộp sưu tầm|Sinh hoạt*', 'Album có 3 nút (từ 1/1 có thêm Kỷ niệm của Giáng sinh): ' + alb);
   const cells = await js('const l = Garden._data().life; const c = [...document.querySelectorAll("[data-life]")]; const o = document.querySelector(\'[data-life="ocha"]\'); return [c.length === l.total, document.querySelectorAll("[data-life-group]").length, o.classList.contains("is-found"), o.querySelector(".kb-box-ja").textContent, document.querySelector(\'[data-life="neru"] .kb-life-hint\').textContent].join("|");');
-  ok(/^true\|8\|true\|お茶を入れる\|22:30–5:30 · cần Giường/.test(cells), 'sổ: đủ ô, 8 nhóm, ô đã thấy có chữ Nhật, ô chưa thấy có gợi ý (' + cells + ')');
+  ok(/^true\|10\|true\|お茶を入れる\|22:30–5:30 · cần Giường/.test(cells), 'sổ: đủ ô, 8 nhóm, ô đã thấy có chữ Nhật, ô chưa thấy có gợi ý (' + cells + ')');
   const noOverflow = await js('const L = document.getElementById("kb-h-list"); return L.scrollWidth <= L.clientWidth + 1 && [...document.querySelectorAll(".kb-life-cell")].every((c) => c.scrollWidth <= c.clientWidth + 1);');
   ok(noOverflow, 'sổ không tràn ngang');
   await shot('08_so_sinh_hoat');

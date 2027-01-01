@@ -331,8 +331,10 @@ def _tin(top, **kw):
     return [x["id"] for x in EV.news(dict(c, **kw))["today"]]
 ok(_tin(True)[0] == "vil" and _tin(False).index("vil") > _tin(False).index("pet_away") and "vil" not in _tin(False, vil=None),
    "Tin làng: vừa xây xong / mới có Làng thì lên đầu, còn lại nhường tin báo, thú nuôi")
-ok(V.view(V.empty(), D0, {})["fresh"] and V.view(dict(V.empty(), **{"from": (D0 - dt.timedelta(days=2)).isoformat()}), D0, {})["fresh"]
-   and not V.view(dict(V.empty(), **{"from": (D0 - dt.timedelta(days=3)).isoformat()}), D0, {})["fresh"], "câu mời đầu tiên chỉ đứng đầu 3 ngày")
+d_ = lambda k: (D0 - dt.timedelta(days=k)).isoformat()
+ok([V.fresh(False, x, D0) for x in (None, d_(0), d_(2), d_(3), d_(400), "hỏng", d_(-5))]
+   == [(True, d_(0)), (True, d_(0)), (True, d_(2)), (False, d_(3)), (False, d_(400)), (True, d_(0)), (True, d_(0))]
+   and V.fresh(True, None, D0)[0] is False, "câu mời đầu tiên chỉ đứng đầu 3 ngày, đã khởi công thì thôi")
 nl = V.news_line(V.empty(), D0, {}); nl2 = V.news_line(dict(sv, cur="panya"), D0, {})
 ok(nl and nl2 and "Tiệm bánh mì" in nl2, "Tin làng: “%s” / “%s”" % (nl, nl2))
 

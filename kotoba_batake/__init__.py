@@ -2281,7 +2281,16 @@ def _vil_news(v: dict[str, Any] | None) -> dict[str, Any] | None:
     """1.39: dòng Tin làng của công trình — đang xây bình thường thì chỉ là tin phụ."""
     if not v or v.get("damaged") or not v.get("news"):
         return None
-    top = bool(v.get("show") or v.get("fresh"))
+    new = False
+    try:
+        d = datetime.date.fromisoformat(str(v.get("today")))
+        seen = more_core.clean_prefs((mw.addonManager.getConfig(__name__) or {}).get("prefs")).get("kb-vil-new")
+        new, day = vil_core.fresh(bool(v.get("b")), seen, d)
+        if new and day != seen:
+            save_prefs(json.dumps({"kb-vil-new": day}))
+    except Exception as err:
+        _warn("làng: tin mới", err)
+    top = bool(v.get("show")) or new
     return {"text": v["news"], "low": not top, "top": top}
 
 

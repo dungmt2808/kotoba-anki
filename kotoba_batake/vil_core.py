@@ -353,6 +353,17 @@ def cong_text(pts: int) -> str:
     return ("%d" % v) if v == int(v) else ("%.1f" % v).replace(".", ",")
 
 
+def fresh(has_any: bool, seen: Any, today: _dt.date) -> tuple[bool, str]:
+    """Làng vừa có ở máy này (`seen` = ngày đầu thấy Làng, nhớ ở prefs "kb-vil-new"): câu mời đứng đầu Tin làng FRESH_DAYS ngày.
+    Trả (còn mới không, ngày cần nhớ)."""
+    if has_any or FRESH_DAYS <= 0:
+        return False, str(seen or "")
+    d = _date(seen)
+    if d is None or d > today:
+        return True, today.isoformat()
+    return (today - d).days < FRESH_DAYS, d.isoformat()
+
+
 def news_line(st: dict[str, Any], today: _dt.date, counts: dict[str, int]) -> str:
     """Một dòng cho Tin làng ("" = không có gì đáng nói)."""
     for bid in st["show"]:
@@ -387,8 +398,7 @@ def view(st: dict[str, Any], today: _dt.date, counts: dict[str, int]) -> dict[st
     return {"scenes": open_scenes(st), "names": dict(SCENE_NAMES), "order": list(ORDER), "defs": defs, "b": bs, "cur": st["cur"], "level": lv,
             "usual": usual(counts, today), "today": ds, "n": n, "day": sum(st["log"].get(ds, {}).values()),
             "opts": options(st), "price": {b: start_price(st, b) for b in options(st)}, "done": len(done_ids(st)), "total": TOTAL,
-            "show": list(st["show"]), "bank": cong_text(banked(st, today, counts)), "fresh": not st["b"] and (not _date(st["from"]) or (today - _date(st["from"])).days < FRESH_DAYS),      # Làng vừa có: mời lên đầu Tin làng 3 ngày
-            "news": news_line(st, today, counts),
+            "show": list(st["show"]), "bank": cong_text(banked(st, today, counts)), "news": news_line(st, today, counts),
             "damaged": bool(st.get("_damaged"))}
 
 

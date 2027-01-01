@@ -41,7 +41,8 @@ kb.open_garden(); result = 1`); await sleep(2500);
 
   console.log('== 1. người mới');
   ok(await js('const v = Garden._data().vil; return v && v.opts.length === 3 && v.total === 12 && v.scenes.join() === "village";'), 'dữ liệu làng có trong vườn: 3 lựa chọn, mới có cảnh Làng');
-  ok(await js('const n = Garden._data().news; return (n.today || [])[0].id === "vil" && /Làng|làng/.test((n.line || {}).text || "");'), 'Tin làng + thẻ Hôm nay mời chọn công trình đầu tiên');
+  const nw = await js('const n = Garden._data().news; return JSON.stringify([(n.today || []).map((x) => x.id), n.line]);');
+  ok(/^\[\["vil"/.test(nw) && /àng có bãi đất trống/.test(JSON.parse(nw)[1] && JSON.stringify(JSON.parse(nw)[1])), 'Tin làng + thẻ Hôm nay mời chọn công trình đầu tiên', nw);
   await js('GardenHome.showMain("village"); return 1;'); await sleep(1200); await settle();
   ok(await js('return GardenHome.mainScene() === "village" && document.getElementById("kb-yard-name").textContent.startsWith("Làng") && !document.getElementById("kb-vil-chip").hidden;'), '◂ ▸ tới cảnh Làng, có chip công trình');
   await sceneClick('tokei'); await sleep(500);
