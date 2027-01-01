@@ -325,6 +325,14 @@ ph = V.pseudo_home(sv)
 ok(ph == {"village": [], "hill": [{"id": "vil_buranko"}]} or ph.get("hill") == [{"id": "vil_buranko"}], "chỉ công trình đã xong mới tính")
 ok(V.open_scenes(sv) == ["village", "hill"] and V.open_scenes(V.empty()) == ["village"], "Đồi trên làng mở khi có công trình đầu tiên ở đó")
 ok("hill" in life.open_scenes(dict(ph, house=0), 5), "StackChan tới được cảnh có công trình")
+import event_core as EV
+def _tin(top, **kw):
+    c = {"today": D0, "paper": {"enabled": True, "unread": 1}, "pets": [{"name": "Mít", "state": "away"}], "vil": {"text": "Làng", "low": False, "top": top}}
+    return [x["id"] for x in EV.news(dict(c, **kw))["today"]]
+ok(_tin(True)[0] == "vil" and _tin(False).index("vil") > _tin(False).index("pet_away") and "vil" not in _tin(False, vil=None),
+   "Tin làng: vừa xây xong / mới có Làng thì lên đầu, còn lại nhường tin báo, thú nuôi")
+ok(V.view(V.empty(), D0, {})["fresh"] and V.view(dict(V.empty(), **{"from": (D0 - dt.timedelta(days=2)).isoformat()}), D0, {})["fresh"]
+   and not V.view(dict(V.empty(), **{"from": (D0 - dt.timedelta(days=3)).isoformat()}), D0, {})["fresh"], "câu mời đầu tiên chỉ đứng đầu 3 ngày")
 nl = V.news_line(V.empty(), D0, {}); nl2 = V.news_line(dict(sv, cur="panya"), D0, {})
 ok(nl and nl2 and "Tiệm bánh mì" in nl2, "Tin làng: “%s” / “%s”" % (nl, nl2))
 

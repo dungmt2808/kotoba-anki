@@ -20,6 +20,8 @@ try:
     if _kb is not None:
         _kb.GREET_TEST_OFF = True
         _kb.TOUR_TEST_OFF = True      # 1.26.1: hướng dẫn 3 bước cho người mới (e2e_1261.js bật lại)
+        if hasattr(_kb, "vil_core"):
+            _kb.vil_core.FRESH_DAYS = 0   # 1.39: 3 ngày đầu câu mời chọn công trình đứng đầu Tin làng — chen tin của kịch bản cũ (e2e_139.js bật lại)
         _kb.ASK_TEST_OFF = True       # 1.30.1: hộp "Hỏi trước khi trả xu" — kịch bản cũ bấm Mua là mua ngay (e2e_1301.js bật lại)
         _kb.LIFE_TEST_OFF = True      # 1.30: tắt StackChan sinh hoạt (không vẽ, không chip, không ghi sổ) cho kịch bản cũ —
         #                               thông báo "Sinh hoạt mới" chen vào hàng chờ thông báo (e2e_1259 F07), StackChan đứng trúng

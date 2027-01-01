@@ -32,6 +32,7 @@ except ImportError:  # chạy test: thư mục add-on nằm trong sys.path
     import backup_core as backup  # type: ignore[no-redef]
 
 VIL_KEY = "kotoba_batake_village"
+FRESH_DAYS = 3                              # Làng vừa có: câu mời đứng đầu Tin làng mấy ngày
 DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 ID_RE = re.compile(r"^[a-z][a-z0-9_]{1,23}$")
 FULL = 100                 # 1 ngày công = 100 phần trăm
@@ -386,7 +387,8 @@ def view(st: dict[str, Any], today: _dt.date, counts: dict[str, int]) -> dict[st
     return {"scenes": open_scenes(st), "names": dict(SCENE_NAMES), "order": list(ORDER), "defs": defs, "b": bs, "cur": st["cur"], "level": lv,
             "usual": usual(counts, today), "today": ds, "n": n, "day": sum(st["log"].get(ds, {}).values()),
             "opts": options(st), "price": {b: start_price(st, b) for b in options(st)}, "done": len(done_ids(st)), "total": TOTAL,
-            "show": list(st["show"]), "bank": cong_text(banked(st, today, counts)), "news": news_line(st, today, counts),
+            "show": list(st["show"]), "bank": cong_text(banked(st, today, counts)), "fresh": not st["b"] and (not _date(st["from"]) or (today - _date(st["from"])).days < FRESH_DAYS),      # Làng vừa có: mời lên đầu Tin làng 3 ngày
+            "news": news_line(st, today, counts),
             "damaged": bool(st.get("_damaged"))}
 
 

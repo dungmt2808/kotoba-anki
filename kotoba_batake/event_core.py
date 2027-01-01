@@ -157,11 +157,12 @@ def news(ctx: dict[str, Any]) -> dict[str, Any]:
     if isinstance(le, dict) and le.get("text"):
         items.append({"id": str(le.get("id") or "le"), "icon": "gift", "text": le["text"], "short": le.get("short") or le["text"],
                       "dup": True, "low": bool(le.get("low"))})
-    # 1c. 1.39: công trình của làng
+    # 1c. 1.39: công trình của làng — vừa xây xong / mới có Làng thì lên đầu, còn lại nhường tin trong ngày (mục 6b)
     vl = ctx.get("vil")
-    if isinstance(vl, dict) and vl.get("text"):
-        items.append({"id": "vil", "icon": "hammer", "text": vl["text"], "short": vl["text"][:1].lower() + vl["text"][1:],
-                      "dup": False, "low": bool(vl.get("low"))})
+    vl = ({"id": "vil", "icon": "hammer", "text": vl["text"], "short": vl["text"][:1].lower() + vl["text"][1:],
+           "dup": False, "low": bool(vl.get("low"))}, bool(vl.get("top"))) if isinstance(vl, dict) and vl.get("text") else None
+    if vl and vl[1]:
+        items.append(vl[0])
     # 2. báo mới (đã có dòng Báo trong thẻ)
     paper = ctx.get("paper") or {}
     if paper.get("enabled") and int(paper.get("unread") or 0) > 0:
@@ -219,6 +220,9 @@ def news(ctx: dict[str, Any]) -> dict[str, Any]:
         step = wear["steps"][-1]
         step = step.get("name") if isinstance(step, dict) else str(step)
         items.append({"id": "repair", "icon": "wrench", "text": "Nhà hơi cũ (%s)" % step.lower(), "hint": "Sửa ở Xây nhà", "dup": True})
+    # 6b. công trình của làng: nhắc chọn / đang xây
+    if vl and not vl[1]:
+        items.append(vl[0])
     # 7. vé giữ chuỗi đang có
     if int(fz.get("n") or 0) > 0 and not used:
         items.append({"id": "freeze", "icon": "snow", "text": "Có %d vé giữ chuỗi" % int(fz["n"]), "dup": False, "low": True})

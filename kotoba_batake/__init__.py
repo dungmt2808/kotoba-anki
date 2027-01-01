@@ -2281,8 +2281,8 @@ def _vil_news(v: dict[str, Any] | None) -> dict[str, Any] | None:
     """1.39: dòng Tin làng của công trình — đang xây bình thường thì chỉ là tin phụ."""
     if not v or v.get("damaged") or not v.get("news"):
         return None
-    cur = (v.get("b") or {}).get(v.get("cur") or "")
-    return {"text": v["news"], "low": bool(cur and not v.get("show") and cur["k"] < 0.9)}
+    top = bool(v.get("show") or v.get("fresh"))
+    return {"text": v["news"], "low": not top, "top": top}
 
 
 def _news_and_greet(data: dict[str, Any], today: dict[str, Any], cfg: dict[str, Any]) -> tuple[dict[str, Any], Any]:

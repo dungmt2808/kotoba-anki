@@ -23,6 +23,7 @@ for i in range(40):
     n = mw.col.new_note(m); n.fields[0] = "word%d" % i; n.fields[1] = "nghĩa %d" % i; mw.col.add_note(n, did)
 mw.col.decks.select(did); c = mw.col.decks.config_dict_for_deck_id(did); c["new"]["perDay"] = 200; mw.col.decks.save(c)
 d = st.load(); d["coins"] = 30000; st.save(d)
+V.FRESH_DAYS = 3
 kb.open_garden(); result = 1`); await sleep(2500);
   let page = null;
   const find = async () => { page = null; for (let k = 0; k < 40 && !page; k++) { for (const i of (await pages(CDP)).filter((x) => !['top toolbar', 'bottom toolbar', 'main webview'].includes(x.title))) { const p = await Page.open(i.webSocketDebuggerUrl); if (await p.eval('typeof GardenHome !== "undefined" && !!(window.Garden && Garden._data && Garden._data())').catch(() => false)) { page = p; break; } p.close(); } if (!page) { await sleep(300); } } };
@@ -40,7 +41,7 @@ kb.open_garden(); result = 1`); await sleep(2500);
 
   console.log('== 1. người mới');
   ok(await js('const v = Garden._data().vil; return v && v.opts.length === 3 && v.total === 12 && v.scenes.join() === "village";'), 'dữ liệu làng có trong vườn: 3 lựa chọn, mới có cảnh Làng');
-  ok(await js('const n = Garden._data().news; return (n.today || []).some((x) => x.id === "vil");'), 'Tin làng có dòng mời chọn công trình đầu tiên');
+  ok(await js('const n = Garden._data().news; return (n.today || [])[0].id === "vil" && /Làng|làng/.test((n.line || {}).text || "");'), 'Tin làng + thẻ Hôm nay mời chọn công trình đầu tiên');
   await js('GardenHome.showMain("village"); return 1;'); await sleep(1200); await settle();
   ok(await js('return GardenHome.mainScene() === "village" && document.getElementById("kb-yard-name").textContent.startsWith("Làng") && !document.getElementById("kb-vil-chip").hidden;'), '◂ ▸ tới cảnh Làng, có chip công trình');
   await sceneClick('tokei'); await sleep(500);

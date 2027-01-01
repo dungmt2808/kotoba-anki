@@ -55,7 +55,9 @@ const RESET = `cfg = kb.config(); pr = dict(cfg.get("prefs") or {}); pr.pop("kb-
 const greetState = () => js('return GardenGreet._state();');
 
 (async () => {
-  await py(KB + `kb.GREET_TEST_OFF = False
+  // không phụ thuộc ngày máy: 1–3/1 cả nhà chúc năm mới
+  await py(KB + `kb.event_core.festival = lambda d: None
+kb.GREET_TEST_OFF = False
 kb.save_config(show_tooltips=False, sound=False, music=False, season_event=False)      # không phụ thuộc ngày máy (thư Giáng sinh tới 1/1)
 d = st.load(); d["coins"] = 5000; d["home"]["house"] = 7; st.save(d)
 try:
