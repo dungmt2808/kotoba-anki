@@ -300,7 +300,7 @@ var GardenVilArt = (function () {
     },
     buranko: (ctx, S, x, y, now, e) => {
       [[12, 0], [24, 1.3]].forEach(([sx, ph], i) => {
-        const rider = e.rider && i === 0, amp = rider ? 0.62 : e.ring && now - e.ring < 5000 ? 0.5 : e.windy ? 0.3 : 0.08;
+        const rider = e.rider && i === 0, amp = rider ? 0.42 : e.ring && now - e.ring < 5000 ? 0.5 : e.windy ? 0.3 : 0.08;
         const a = e.still ? 0 : Math.sin(now / (rider ? 620 : 800) + ph) * amp, L = 15, ex = x + 1 + sx + Math.sin(a) * L, ey = y + 4 + Math.cos(a) * L;
         line(ctx, x + sx - 1, y + 4, ex - 2, ey, "#d9c9a0", S); line(ctx, x + sx + 3, y + 4, ex + 2, ey, "#d9c9a0", S);
         bx(ctx, ex - 3, ey, 7, 2, K, S); bx(ctx, ex - 2, ey, 5, 1, i ? C.blue3 : C.red, S);

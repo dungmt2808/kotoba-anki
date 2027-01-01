@@ -200,9 +200,9 @@ ok(all(re.search(r"[぀-ヿ一-鿿]", a["ja"]) and not re.search(r"[A-Za-z]", a[
 ok(len({a["name"] for a in L.ACTS.values()}) == len(L.ACTS) and len({a["ja"] for a in L.ACTS.values()}) == len(L.ACTS), "tên / câu Nhật không trùng nhau")
 bad_h = [k for k, a in L.ACTS.items() if not a["hours"] or any(not (0 <= h0 < h1 <= 24) for h0, h1 in a["hours"])]
 ok(not bad_h, "giờ hợp lệ 0 ≤ từ < đến ≤ 24" + (" — sai: " + ",".join(bad_h) if bad_h else ""))
-bad_n = sorted({i for a in L.ACTS.values() for i in a.get("need", ()) if i not in core.CATALOG})
+bad_n = sorted({i for a in L.ACTS.values() for i in a.get("need", ()) if i not in core.CATALOG and not i.startswith("vil_")})      # 1.39: công trình của làng (test_139.py soát)
 ok(not bad_n, "món cần đều có trong CATALOG" + (" — lạ: " + ",".join(bad_n) if bad_n else ""))
-bad_s = [k for k, a in L.ACTS.items() for i in a.get("need", ()) if (core.CATALOG[i]["scene"] == "room") != (a["where"] == "home")]
+bad_s = [k for k, a in L.ACTS.items() for i in a.get("need", ()) if not i.startswith("vil_") and (core.CATALOG[i]["scene"] == "room") != (a["where"] == "home")]
 ok(not bad_s, "việc trong nhà cần đồ trong nhà, việc ngoài trời cần đồ ngoài trời" + (" — sai: " + ",".join(bad_s) if bad_s else ""))
 ok(all(not a.get("months") or all(1 <= m <= 12 for m in a["months"]) for a in L.ACTS.values()), "tháng 1–12")
 js = src("web/life.js")

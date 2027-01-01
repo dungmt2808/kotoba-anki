@@ -23,7 +23,7 @@ var GardenVillage = (function () {
   function ui(k) { return typeof GardenUI !== "undefined" && GardenUI.get ? GardenUI.get(k) : "full"; }
   function still() { return ui("yard") !== "full"; }
   function sfx(n) { if (typeof GardenFX !== "undefined" && GardenFX.sound) { GardenFX.sound(n); } }
-  function xu(n) { return typeof kbXu === "function" ? kbXu(n) : String(n); }
+  
   function ddmm(s) { const p = String(s || "").split("-"); return p.length === 3 ? p[2] + "/" + p[1] + "/" + p[0] : ""; }
   function def(id) { const v = vil(); return v && v.defs ? v.defs[id] : null; }
   function rec(id) { const v = vil(); return (v && v.b && v.b[id]) || null; }
@@ -180,12 +180,14 @@ var GardenVillage = (function () {
   }
   // StackChan đi trên cầu / ngồi xích đu: vị trí theo công trình (gọi mỗi khung hình, sửa chỗ vẽ — không đổi sổ)
   function lifeAt(e, act, now) {
+    const on = act.indexOf("v_") === 0 && ON[act.slice(2)] ? A.POS[act.slice(2)] : null;
+    if (on) { e.base = on.b + 0.5; }                 // đứng trên cầu / sàn: vẽ sau công trình
     if (still()) { return e; }
     if (act === "v_hashi") {
       const p = A.POS.hashi, t = (now / 11000) % 2, k = t < 1 ? t : 2 - t, x = 3 + k * 32;
       e.lx = p.x + x; e.y = p.b - p.h + 13 - 7 * Math.sin(Math.PI * (x + 0.5) / 38); e.base = p.b + 0.5; e.turn = t < 1 ? 1 : -1;
     } else if (act === "v_buranko") {
-      const p = A.POS.buranko, a = Math.sin(now / 620) * 0.62; e.lx = p.x + 13 + Math.sin(a) * 15; e.y = p.b - p.h + 5 + Math.cos(a) * 15; e.base = p.b + 0.5;
+      const p = A.POS.buranko, a = Math.sin(now / 620) * 0.42; e.lx = p.x + 13 + Math.sin(a) * 15; e.y = p.b - p.h + 5 + Math.cos(a) * 15; e.base = p.b + 0.5;
     }
     return e;
   }
@@ -235,11 +237,11 @@ var GardenVillage = (function () {
     top.appendChild(t);
     const x = top.appendChild(el("button", "kb-pin-x", "✕")); x.type = "button"; x.setAttribute("aria-label", "Đóng"); x.addEventListener("click", closeCard);
     c.appendChild(el("div", "kb-find-line", d.use));
-    if (id === "tosho") { c.appendChild(el("div", "kb-find-line", "Trên kệ: " + xu(known()) + " cuốn")); }
+    if (id === "tosho") { c.appendChild(el("div", "kb-find-line", "Trên kệ: " + kbXu(known()) + " cuốn")); }
     c.appendChild(el("div", "kb-find-line kb-vil-when", "Xây xong " + ddmm(r.d)));
     const row = c.appendChild(el("div", "kb-life-btns"));
     if (PLAY[id]) { btn(row, PLAY[id][1], () => play(id)); }
-    if (!r.u) { btn(row, "Trang hoàng · " + xu(d.up) + " xu", () => { closeCard(); askUp(id); }); }
+    if (!r.u) { btn(row, "Trang hoàng · " + kbXu(d.up) + " xu", () => { closeCard(); askUp(id); }); }
     btn(row, "Công trình ▸", () => { closeCard(); open(); });
     c.hidden = false;
     const M = 8, cw = c.offsetWidth, ch = c.offsetHeight, px = ev && ev.clientX !== undefined ? ev.clientX : innerWidth / 2, py = ev && ev.clientY !== undefined ? ev.clientY : innerHeight / 3;
@@ -337,8 +339,8 @@ var GardenVillage = (function () {
     c.appendChild(el("div", "kb-vil-use", d.use));
     c.appendChild(el("div", "kb-vil-line", r ? "Đã góp " + r.t + " / " + d.cong + " ngày công" : d.cong + " ngày công"));
     const short = price > coins();
-    const b = btn(c, r ? "Xây tiếp" : "Khởi công · " + xu(price) + " xu", () => askStart(id), "kb-vil-go");
-    b.disabled = short; if (short) { c.appendChild(el("div", "kb-vil-sub kb-vil-short", "Thiếu " + xu(price - coins()) + " xu")); }
+    const b = btn(c, r ? "Xây tiếp" : "Khởi công · " + kbXu(price) + " xu", () => askStart(id), "kb-vil-go");
+    b.disabled = short; if (short) { c.appendChild(el("div", "kb-vil-sub kb-vil-short", "Thiếu " + kbXu(price - coins()) + " xu")); }
     return c;
   }
   function cell(id) {
@@ -356,10 +358,10 @@ var GardenVillage = (function () {
     if (r && r.d) {
       b.appendChild(el("div", "kb-vil-line", "Xây xong " + ddmm(r.d) + (r.u ? " · trang hoàng " + ddmm(r.u) : "")));
       const row = b.appendChild(el("div", "kb-life-btns"));
-      if (!r.u) { const u = btn(row, "Trang hoàng · " + xu(d.up) + " xu", () => askUp(id), "kb-vil-up"); u.disabled = d.up > coins(); u.title = "Thêm đèn, hoa, cờ cho công trình"; if (u.disabled) { b.appendChild(el("div", "kb-vil-sub", "Thiếu " + xu(d.up - coins()) + " xu")); } }
+      if (!r.u) { const u = btn(row, "Trang hoàng · " + kbXu(d.up) + " xu", () => askUp(id), "kb-vil-up"); u.disabled = d.up > coins(); u.title = "Thêm đèn, hoa, cờ cho công trình"; if (u.disabled) { b.appendChild(el("div", "kb-vil-sub", "Thiếu " + kbXu(d.up - coins()) + " xu")); } }
       btn(row, "Ra xem ▸", () => go(d.scene));
     } else if (r) { b.appendChild(el("div", "kb-vil-line", (v.cur === id ? "Đang xây: " : "Tạm dừng: ") + r.t + " / " + d.cong + " ngày công")); }
-    else { b.appendChild(el("div", "kb-vil-line", d.sizeName + " · " + d.cong + " ngày công · " + xu(d.xu) + " xu" + (v.opts.indexOf(id) >= 0 ? "" : " · chưa tới lượt chọn"))); }
+    else { b.appendChild(el("div", "kb-vil-line", d.sizeName + " · " + d.cong + " ngày công · " + kbXu(d.xu) + " xu" + (v.opts.indexOf(id) >= 0 ? "" : " · chưa tới lượt chọn"))); }
     return b;
   }
   function pay(o) { if (o.price > 0 && typeof GardenUI !== "undefined" && GardenUI.ask) { GardenUI.ask(o); } else { o.then(); } }

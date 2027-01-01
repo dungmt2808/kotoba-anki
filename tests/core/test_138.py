@@ -299,7 +299,7 @@ ok("decor2" not in col0.c[core.MORE_KEY] and not set(col0.c[core.NHA_KEY].get("r
 
 print("== F. việc mới của StackChan")
 new = {"gorogoro": "parlor", "honerabi": "library", "tenmado": "attic"}
-ok(all(life.ACTS[k].get("rooms") == (r,) or list(life.ACTS[k].get("rooms")) == [r] for k, r in new.items()) and len(life.ACTS) == 84, "3 việc, mỗi gian một việc, tổng %d" % len(life.ACTS))
+ok(all(life.ACTS[k].get("rooms") == (r,) or list(life.ACTS[k].get("rooms")) == [r] for k, r in new.items()) and len([k for k in life.ACTS if not k.startswith("v_")]) == 84, "3 việc, mỗi gian một việc, tổng %d" % len(life.ACTS))
 ok(all(lang_core.item(lang_core.ACTS, k, g)[0] for k in new for g in ("en", "zh", "ko", "de", "fr")), "đủ chữ ở 5 thứ tiếng")
 
 print("== G. thú + StackChan (node)")
@@ -317,6 +317,7 @@ if subprocess.run(["git", "-C", ROOT, "cat-file", "-e", REF], capture_output=Tru
     for f in os.listdir(od):
         if f.endswith(".py"):
             old_keys |= set(KEY.findall(open(os.path.join(od, f), encoding="utf-8").read()))
+    now_keys -= {"kotoba_batake_village"}     # 1.39: công trình của làng — khoá mới, test_139.py soát
     ok(now_keys == old_keys, "không thêm / bớt khoá collection %s" % sorted(now_keys ^ old_keys))
     ok(src("config.json") == open(os.path.join(od, "config.json"), encoding="utf-8").read(), "config.json y nguyên 1.37.0")
 shutil.rmtree(tmp, ignore_errors=True)

@@ -511,7 +511,7 @@ ok(paper.dict_len("{Nächste|Nächste|nächst} Woche gibt es ein Herbstfest.", "
 
 # =========================================================================================================================
 print("== 8. Ngôn ngữ trong vườn: bảng EU")
-TABLES = {"acts": L.ACTS, "finds": L.FINDS, "guests": L.GUESTS, "decor": L.DECOR, "seasons": L.SEASONS, "titles": L.TITLES,
+TABLES = {"acts": L.ACTS, "vil": L.VIL, "finds": L.FINDS, "guests": L.GUESTS, "decor": L.DECOR, "seasons": L.SEASONS, "titles": L.TITLES,
           "say": L.SAY}
 for lang in ("de", "fr"):
     miss = {k: sorted(set(t) - set(L.EU[lang].get(k, {}))) for k, t in TABLES.items()}
@@ -602,7 +602,7 @@ ok(not (rk - nk), "không bỏ khoá collection nào của bản đã phát hàn
 if "1.34.1" in OLD:
     prev = os.path.join(TMP, "fc9b1e5", "kotoba_batake")
     pk_ = coll_keys(prev)
-    ok(sorted(nk - pk_ - {"kotoba_batake_le"}) == ["kotoba_batake_paper_de", "kotoba_batake_paper_fr"] and not (pk_ - nk),     # 1.36: test_136.py
+    ok(sorted(nk - pk_ - {"kotoba_batake_le", "kotoba_batake_village"}) == ["kotoba_batake_paper_de", "kotoba_batake_paper_fr"] and not (pk_ - nk),     # 1.36: test_136.py
        "so với 1.34.1: chỉ thêm kotoba_batake_paper_de / _fr (%s)" % sorted(nk ^ pk_))
     c_new = json.load(open(os.path.join(ADDON, "config.json"), encoding="utf-8"))
     c_new.pop("season_event", None)       # 1.36: ⚙ Sự kiện mùa — test_136.py soát

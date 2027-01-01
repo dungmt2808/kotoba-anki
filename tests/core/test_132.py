@@ -40,7 +40,7 @@ import hangul_rr  # noqa: E402
 import ma_cu  # noqa: E402
 import lang_core as L  # noqa: E402
 import fields_core as F  # noqa: E402
-import life_core, finds_core, guest_core, decor_core, season_core, event_core  # noqa: E401,E402
+import life_core, finds_core, guest_core, decor_core, season_core, event_core, vil_core  # noqa: E401,E402
 
 results: list[bool] = []
 
@@ -50,7 +50,7 @@ def ok(cond: bool, msg: str) -> None:
     print(("  ✓ " if cond else "  ✗ ") + msg)
 
 
-TABLES = {"ACTS": L.ACTS, "FINDS": L.FINDS, "GUESTS": L.GUESTS, "DECOR": L.DECOR, "SEASONS": L.SEASONS, "TITLES": L.TITLES}
+TABLES = {"ACTS": L.ACTS, "VIL": L.VIL, "FINDS": L.FINDS, "GUESTS": L.GUESTS, "DECOR": L.DECOR, "SEASONS": L.SEASONS, "TITLES": L.TITLES}
 KANA = re.compile(r"[\u3040-\u30ff]")
 HAN = re.compile(r"[\u3400-\u9fff\uf900-\ufaff]")
 HANGUL = re.compile(r"[\uac00-\ud7a3]")
@@ -60,7 +60,7 @@ JAMO = re.compile(r"[\u1100-\u11ff\u3130-\u318f]")
 print("== 1. bảng chữ đủ mục")
 decor_ids = set(decor_core.WALLS) | set(decor_core.FLOORS)
 season_ids = {t["id"] for t in season_core.THEMES} if hasattr(season_core, "THEMES") else set()
-want = {"ACTS": set(life_core.ACTS) | {"_idle"}, "FINDS": set(finds_core.FINDS), "GUESTS": set(guest_core.GUESTS),
+want = {"ACTS": set(life_core.ACTS) | {"_idle"}, "VIL": set(vil_core.BUILDINGS), "FINDS": set(finds_core.FINDS), "GUESTS": set(guest_core.GUESTS),
         "DECOR": decor_ids, "SEASONS": season_ids}
 for name, ids in want.items():
     have = set(TABLES[name])

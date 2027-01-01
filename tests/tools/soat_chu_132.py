@@ -20,7 +20,7 @@ from pypinyin import Style, pinyin  # noqa: E402
 
 def zh_texts() -> list[str]:
     out = []
-    for name in ("ACTS", "FINDS", "GUESTS", "DECOR", "SEASONS", "TITLES", "SAY"):
+    for name in ("ACTS", "VIL", "FINDS", "GUESTS", "DECOR", "SEASONS", "TITLES", "SAY"):
         for row in getattr(lang_core, name).values():
             if row[1] and row[1] not in out:
                 out.append(row[1])

@@ -216,6 +216,7 @@ if old_ok:
     for f in subprocess.run(["git", "-C", ROOT, "ls-tree", "--name-only", REF, "kotoba_batake/"], capture_output=True, text=True, check=True).stdout.split():
         if f.endswith(".py"):
             old_keys |= set(KEY.findall(subprocess.run(["git", "-C", ROOT, "show", REF + ":" + f], capture_output=True, text=True, check=True).stdout))
+    now_keys -= {"kotoba_batake_village"}     # 1.39: công trình của làng — khoá mới, test_139.py soát
     ok(now_keys == old_keys, "không thêm / bớt khoá collection %s" % sorted(now_keys ^ old_keys))
     ok(src("config.json") == subprocess.run(["git", "-C", ROOT, "show", REF + ":kotoba_batake/config.json"], capture_output=True, text=True, check=True).stdout, "config.json y nguyên 1.36.7")
 ok(src("__init__.py").index("be.js") < src("__init__.py").index("be_acts.js") and "do_art.js" in src("__init__.py"), "trang nạp be.js, be_acts.js, do_art.js")

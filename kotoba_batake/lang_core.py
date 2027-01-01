@@ -105,6 +105,19 @@ ACTS: dict[str, tuple[str, str, str, str, str]] = {
     "suberidai": ("play on the slide", "玩滑梯", "wán huátī", "미끄럼틀을 타다", "mikkeureomteureul tada"),
     "aisu": ("eat ice cream", "吃冰淇淋", "chī bīngqílín", "아이스크림을 먹다", "aiseukeurimeul meokda"),
     "tento": ("put up the tent", "搭帐篷", "dā zhàngpeng", "텐트를 치다", "tenteureul chida"),
+    # 1.39: công trình của làng
+    "v_hashi": ("cross the bridge", "过桥", "guò qiáo", "다리를 건너다", "darireul geonneoda"),
+    "v_funsui": ("rest by the fountain", "在喷泉旁休息", "zài pēnquán páng xiūxi", "분수 옆에서 쉬다", "bunsu yeopeseo swida"),
+    "v_fune": ("wait for the boat", "等船", "děng chuán", "배를 기다리다", "baereul gidarida"),
+    "v_panya": ("buy bread", "买面包", "mǎi miànbāo", "빵을 사다", "ppangeul sada"),
+    "v_tokei": ("look at the clock", "看钟", "kàn zhōng", "시계를 보다", "sigyereul boda"),
+    "v_tosho": ("borrow a book", "借书", "jiè shū", "책을 빌리다", "chaegeul billida"),
+    "v_buranko": ("play on the swing", "荡秋千", "dàng qiūqiān", "그네를 타다", "geunereul tada"),
+    "v_ido": ("draw water", "打水", "dǎ shuǐ", "물을 긷다", "mureul gitda"),
+    "v_onshitsu": ("grow flowers", "养花", "yǎng huā", "꽃을 가꾸다", "kkocheul gakkuda"),
+    "v_ki": ("climb up to the treehouse", "爬上树屋", "pá shàng shùwū", "나무집에 올라가다", "namujibe ollagada"),
+    "v_fusha": ("grind flour", "磨面粉", "mó miànfěn", "가루를 빻다", "garureul ppata"),
+    "v_tenmon": ("count the stars", "数星星", "shǔ xīngxing", "별을 세다", "byeoreul seda"),
     "_idle": ("take a break", "休息一下", "xiūxi yíxià", "잠깐 쉬다", "jamkkan swida"),
 }
 
@@ -359,11 +372,42 @@ TAGS: dict[str, dict[str, str]] = {
 }
 
 
+# 1.39: tên 12 công trình của làng (village.js) — mã như vil_core.BUILDINGS
+VIL: dict[str, tuple[str, str, str, str, str]] = {
+    "hashi": ("stone bridge", "石桥", "shíqiáo", "돌다리", "doldari"),
+    "tokei": ("clock tower", "钟楼", "zhōnglóu", "시계탑", "sigyetap"),
+    "panya": ("bakery", "面包店", "miànbāodiàn", "빵집", "ppangjip"),
+    "funsui": ("fountain", "喷泉", "pēnquán", "분수", "bunsu"),
+    "tosho": ("library", "图书馆", "túshūguǎn", "도서관", "doseogwan"),
+    "fune": ("boat landing", "码头", "mǎtou", "나루터", "naruteo"),
+    "buranko": ("swing", "秋千", "qiūqiān", "그네", "geune"),
+    "onshitsu": ("greenhouse", "温室", "wēnshì", "온실", "onsil"),
+    "fusha": ("windmill", "风车", "fēngchē", "풍차", "pungcha"),
+    "ido": ("well", "水井", "shuǐjǐng", "우물", "umul"),
+    "ki": ("treehouse", "树屋", "shùwū", "나무집", "namujip"),
+    "tenmon": ("observatory", "天文台", "tiānwéntái", "천문대", "cheonmundae"),
+}
+
+
 # 1.35: tiếng Đức / tiếng Pháp — {ngôn ngữ: {bảng: {khoá: chữ}}}, cùng khoá với các bảng trên (không có cách đọc riêng: chữ
 # Latin). Danh từ kèm mạo từ (der / die / das · le / la / l') để người học thấy giống của từ. Claude soạn; core/test_135.py
 # soát chính tả bằng từ điển hunspell de_DE / fr_FR (bảng đối chiếu tests/fixtures/chu_135_ref.json) + đủ mục, không lẫn chữ.
 EU: dict[str, dict[str, dict[str, str]]] = {
     "de": {
+        "vil": {          # 1.39: tên công trình của làng
+            "hashi": "die Steinbrücke",
+            "tokei": "der Uhrturm",
+            "panya": "die Bäckerei",
+            "funsui": "der Springbrunnen",
+            "tosho": "die Bibliothek",
+            "fune": "die Anlegestelle",
+            "buranko": "die Schaukel",
+            "onshitsu": "das Gewächshaus",
+            "fusha": "die Windmühle",
+            "ido": "der Brunnen",
+            "ki": "das Baumhaus",
+            "tenmon": "die Sternwarte",
+        },
         "acts": {
             "neru": "schlafen",
             "taisou": "Morgengymnastik machen",
@@ -449,6 +493,18 @@ EU: dict[str, dict[str, dict[str, str]]] = {
             "suberidai": "auf der Rutsche spielen",
             "aisu": "ein Eis essen",
             "tento": "das Zelt aufbauen",
+            "v_hashi": "über die Brücke gehen",
+            "v_funsui": "am Brunnen ausruhen",
+            "v_fune": "auf das Boot warten",
+            "v_panya": "Brot kaufen",
+            "v_tokei": "auf die Uhr schauen",
+            "v_tosho": "ein Buch ausleihen",
+            "v_buranko": "schaukeln",
+            "v_ido": "Wasser schöpfen",
+            "v_onshitsu": "Blumen pflegen",
+            "v_ki": "ins Baumhaus klettern",
+            "v_fusha": "Mehl mahlen",
+            "v_tenmon": "die Sterne zählen",
             "_idle": "eine Pause machen",
         },
         "finds": {
@@ -653,6 +709,20 @@ EU: dict[str, dict[str, dict[str, str]]] = {
         },
     },
     "fr": {
+        "vil": {          # 1.39: tên công trình của làng
+            "hashi": "le pont de pierre",
+            "tokei": "la tour de l'horloge",
+            "panya": "la boulangerie",
+            "funsui": "la fontaine",
+            "tosho": "la bibliothèque",
+            "fune": "l'embarcadère",
+            "buranko": "la balançoire",
+            "onshitsu": "la serre",
+            "fusha": "le moulin à vent",
+            "ido": "le puits",
+            "ki": "la cabane dans l'arbre",
+            "tenmon": "l'observatoire",
+        },
         "acts": {
             "neru": "dormir",
             "taisou": "faire sa gym du matin",
@@ -738,6 +808,18 @@ EU: dict[str, dict[str, dict[str, str]]] = {
             "suberidai": "faire du toboggan",
             "aisu": "manger une glace",
             "tento": "monter la tente",
+            "v_hashi": "traverser le pont",
+            "v_funsui": "se reposer près de la fontaine",
+            "v_fune": "attendre le bateau",
+            "v_panya": "acheter du pain",
+            "v_tokei": "regarder l'horloge",
+            "v_tosho": "emprunter un livre",
+            "v_buranko": "faire de la balançoire",
+            "v_ido": "puiser de l'eau",
+            "v_onshitsu": "cultiver des fleurs",
+            "v_ki": "monter dans la cabane",
+            "v_fusha": "moudre la farine",
+            "v_tenmon": "compter les étoiles",
             "_idle": "faire une pause",
         },
         "finds": {
@@ -947,7 +1029,7 @@ EU: dict[str, dict[str, dict[str, str]]] = {
 def bundle() -> dict:
     """Bảng chữ gửi cho trang một lần (glang.js). Mục ACTS / FINDS… giữ dạng mảng [en, zh, pinyin, ko, romaja]."""
     return {"choices": list(CHOICES), "names": LANG_NAMES, "pref": PREF_KEY,
-            "acts": {k: list(v) for k, v in ACTS.items()}, "finds": {k: list(v) for k, v in FINDS.items()},
+            "acts": {k: list(v) for k, v in ACTS.items()}, "vil": {k: list(v) for k, v in VIL.items()}, "finds": {k: list(v) for k, v in FINDS.items()},
             "guests": {k: list(v) for k, v in GUESTS.items()}, "decor": {k: list(v) for k, v in DECOR.items()},
             "seasons": {k: list(v) for k, v in SEASONS.items()}, "say": {k: list(v) for k, v in SAY.items()},
             "titles": {k: list(v) for k, v in TITLES.items()}, "sub": VI_SUB, "games": GAMES, "ask": ASK, "tags": TAGS,
